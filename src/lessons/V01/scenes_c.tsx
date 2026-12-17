@@ -3,7 +3,7 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {
   ALL_ELS, AppWindow, Arrow, Big, CheckIn, Code, ConceptTag, Console, Counter, Deeper, Next, Opener, Panel, Pause, Pill, Question, Snip,
-  Station, Tree, Txt, boardLogs, fnRange, lineOf, stepVal, useBeats, C, MONO, Icon,
+  Station, Tree, Txt, boardLogs, fnRange, lineOf, stepVal, useBeats, C, MONO, Icon, Interview,
 } from './parts';
 import {BuildSplit} from '../../edu/diagrams';
 
@@ -350,18 +350,7 @@ const E2: React.FC = () => {
     </>}
   </AbsoluteFill>;
 };
-export const Interview: React.FC<{n: string; q: string; qAt: number; pauseAt: number; ansAt: number; answer: {t: string; at: number}[]}> = ({n, q, qAt, pauseAt, ansAt, answer}) => {
-  const f = useCurrentFrame();
-  return <>
-    <Pill at={qAt} x={120} y={70} accent={C.cyan} size={26}>INTERVIEW CORNER · {n}</Pill>
-    <Big at={qAt} y={150} size={58}>{q}</Big>
-    {f >= pauseAt && f < ansAt && <Pause at={pauseAt} />}
-    {f >= ansAt && <Panel at={ansAt} x={120} y={380} w={1680} h={400} accent={C.green} pad={34}>
-      <div style={{fontSize: 26, letterSpacing: 4, color: C.green, fontWeight: 700}}>MY ANSWER</div>
-      {answer.map((a, i) => <Txt key={i} at={a.at} x={34} y={70 + i * 110} w={1600} size={36} color={C.text}>{a.t}</Txt>)}
-    </Panel>}
-  </>;
-};
+export {Interview}; // moved to edu/lesson.tsx (shared with later videos); re-exported for scenes_r9
 const E3: React.FC = () => {
   const {b, f} = useBeats();
   return <AbsoluteFill>

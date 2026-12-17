@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm}
       - run: npm ci
+      - name: colour emoji font (👍 ✅ in code lines and badges; without it they draw as boxes)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji && fc-cache -f
       - name: placeholder voice (the real voice is added after the render; the picture is rendered muted)
         run: |
           mkdir -p public/lessons/${{ inputs.composition }}
