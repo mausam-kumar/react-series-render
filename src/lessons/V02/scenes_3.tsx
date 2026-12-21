@@ -214,7 +214,7 @@ const REVIEWS: Rv[] = [
   {title: 'a chat', label: '2 · chat (illustration)', bug: 'async function send(m) {\n  await post(m)\n  setMessages(\n    [...messages, m])\n}',
     fix: 'setMessages(\n  (prev) => [...prev, m])', chip: 'chapters 2 and 3 · updater'},
   {title: 'a settings form', bug: "const next = { ...user }\nnext.settings.theme = 'dark'\nsetUser(next)",
-    fix: "{\n  ...user,\n  settings: {\n    ...user.settings,\n    theme: 'dark',\n  },\n}", chip: 'chapter 4 · copy each level'},
+    fix: "{ ...user,\n  settings: {\n    ...user.settings,\n    theme: 'dark' } }", chip: 'chapter 4 · copy each level'},
 ];
 const X1: React.FC = () => {
   const {b, f} = useBeats();
