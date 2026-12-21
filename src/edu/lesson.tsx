@@ -78,24 +78,26 @@ export const Big: React.FC<{at: number; children: React.ReactNode; x?: number; y
   return <div style={{position: 'absolute', left: x, top: y, width: w, fontSize: size, fontWeight: 780, lineHeight: 1.2, letterSpacing: -1, color,
     textAlign: center ? 'center' : 'left', opacity: p, transform: `translateY(${(1 - p) * 18}px)`}}>{children}</div>;
 };
-export const Txt: React.FC<{at: number; children: React.ReactNode; x: number; y: number; w?: number; size?: number; color?: string; weight?: number; mono?: boolean; out?: number}> = ({
-  at, children, x, y, w, size = 34, color = '#C9CFDC', weight = 550, mono, out,
+/** noLig (optional, V02+): turn font ligatures off, so `=>` never draws as an arrow. Unset = the original V01 style. */
+const NO_LIG: React.CSSProperties = {fontVariantLigatures: 'none', fontFeatureSettings: '"liga" 0, "calt" 0'};
+export const Txt: React.FC<{at: number; children: React.ReactNode; x: number; y: number; w?: number; size?: number; color?: string; weight?: number; mono?: boolean; out?: number; noLig?: boolean}> = ({
+  at, children, x, y, w, size = 34, color = '#C9CFDC', weight = 550, mono, out, noLig,
 }) => {
   const f = useCurrentFrame();
   const p = useOn(at);
   const o = out !== undefined ? 1 - fade(f, out) : 1;
   return <div style={{position: 'absolute', left: x, top: y, width: w, fontSize: size, lineHeight: 1.35, fontWeight: weight, color,
-    fontFamily: mono ? MONO : FONT, opacity: p * o, transform: `translateY(${(1 - p) * 14}px)`}}>{children}</div>;
+    fontFamily: mono ? MONO : FONT, opacity: p * o, transform: `translateY(${(1 - p) * 14}px)`, ...(noLig ? NO_LIG : {})}}>{children}</div>;
 };
-export const Pill: React.FC<{at: number; children: React.ReactNode; x: number; y: number; accent?: string; size?: number; mono?: boolean; out?: number}> = ({
-  at, children, x, y, accent = C.blue, size = 30, mono, out,
+export const Pill: React.FC<{at: number; children: React.ReactNode; x: number; y: number; accent?: string; size?: number; mono?: boolean; out?: number; noLig?: boolean}> = ({
+  at, children, x, y, accent = C.blue, size = 30, mono, out, noLig,
 }) => {
   const f = useCurrentFrame();
   const p = useOn(at);
   const o = out !== undefined ? 1 - fade(f, out) : 1;
   return <div style={{position: 'absolute', left: x, top: y, padding: '12px 26px', borderRadius: 999, fontSize: size, fontWeight: 650, whiteSpace: 'nowrap',
     fontFamily: mono ? MONO : FONT, color: C.text, background: `${accent}22`, border: `1px solid ${accent}88`, boxShadow: `0 0 30px -10px ${accent}`,
-    opacity: p * o, transform: `translateY(${(1 - p) * 12}px) scale(${0.92 + 0.08 * p})`}}>{children}</div>;
+    opacity: p * o, transform: `translateY(${(1 - p) * 12}px) scale(${0.92 + 0.08 * p})`, ...(noLig ? NO_LIG : {})}}>{children}</div>;
 };
 /** "→ video N" pointer chip */
 export const Next: React.FC<{at: number; x: number; y: number; topic: string; n: number | string}> = ({at, x, y, topic, n}) => (
@@ -165,11 +167,12 @@ export const Question: React.FC<{at: number; q: React.ReactNode; y?: number; lab
     <div style={{marginTop: 16, fontSize: 52, fontWeight: 700, lineHeight: 1.25}}>{q}</div>
   </div>;
 };
-export const Pause: React.FC<{at: number}> = ({at}) => {
+/** x / y are optional (V02+); the defaults are V01's position. */
+export const Pause: React.FC<{at: number; x?: number; y?: number}> = ({at, x = 900, y = 700}) => {
   const f = useCurrentFrame();
   const p = useOn(at);
   const pulse = 0.85 + 0.15 * Math.sin((f - at) / 6);
-  return <div style={{position: 'absolute', left: 900, top: 700, width: 120, height: 120, borderRadius: 60, ...glass(`${C.amber}66`), opacity: p,
+  return <div style={{position: 'absolute', left: x, top: y, width: 120, height: 120, borderRadius: 60, ...glass(`${C.amber}66`), opacity: p,
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, transform: `scale(${pulse})`}}>
     <div style={{width: 16, height: 52, background: C.amber, borderRadius: 4}} /><div style={{width: 16, height: 52, background: C.amber, borderRadius: 4}} />
   </div>;
@@ -283,15 +286,18 @@ export const Strike: React.FC<{at: number; x: number; y: number; w: number}> = (
 };
 
 /** Interview-corner card: question, a pause, then "my answer" lines (moved from V01 scenes_c). */
-export const Interview: React.FC<{n: string; q: string; qAt: number; pauseAt: number; ansAt: number; answer: {t: string; at: number}[]}> = ({n, q, qAt, pauseAt, ansAt, answer}) => {
+/** `layout` is optional (V02+): answer panel top/height, answer text size and line step. Unset = V01's layout. */
+export const Interview: React.FC<{n: string; q: string; qAt: number; pauseAt: number; ansAt: number; answer: {t: string; at: number}[];
+  layout?: {y: number; h: number; size: number; step: number}}> = ({n, q, qAt, pauseAt, ansAt, answer, layout}) => {
   const f = useCurrentFrame();
+  const L = layout ?? {y: 380, h: 400, size: 36, step: 110};
   return <>
     <Pill at={qAt} x={120} y={70} accent={C.cyan} size={26}>INTERVIEW CORNER · {n}</Pill>
     <Big at={qAt} y={150} size={58}>{q}</Big>
-    {f >= pauseAt && f < ansAt && <Pause at={pauseAt} />}
-    {f >= ansAt && <Panel at={ansAt} x={120} y={380} w={1680} h={400} accent={C.green} pad={34}>
+    {f >= pauseAt && f < ansAt && <Pause at={pauseAt} y={layout ? L.y + (L.h - 120) / 2 : undefined} />}
+    {f >= ansAt && <Panel at={ansAt} x={120} y={L.y} w={1680} h={L.h} accent={C.green} pad={34}>
       <div style={{fontSize: 26, letterSpacing: 4, color: C.green, fontWeight: 700}}>MY ANSWER</div>
-      {answer.map((a, i) => <Txt key={i} at={a.at} x={34} y={70 + i * 110} w={1600} size={36} color={C.text}>{a.t}</Txt>)}
+      {answer.map((a, i) => <Txt key={i} at={a.at} x={34} y={70 + i * L.step} w={1600} size={L.size} color={C.text}>{a.t}</Txt>)}
     </Panel>}
   </>;
 };

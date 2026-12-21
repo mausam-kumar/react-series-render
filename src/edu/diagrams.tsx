@@ -162,8 +162,8 @@ export const BuildSplit: React.FC<{x?: number; y: number; w?: number; at: number
 export type Branch = {q: string; a: string; at: number; leaf?: string; leafAt?: number};
 /** "Why did this render?" — the root, then one branch per beat, each with an optional grey side leaf; a final leaf under all of them. */
 export const DecisionTree: React.FC<{at: number; branches: Branch[]; final?: {text: string; at: number}; shrink?: number;
-  root?: string; gap?: number; top?: number; size?: number; widths?: [number, number, number]}> = ({at, branches, final, shrink,
-  root = 'Why did this render?', gap = 200, top = 130, size = 34, widths = [620, 420, 520]}) => {
+  root?: string; gap?: number; top?: number; size?: number; widths?: [number, number, number]; leafSize?: number; finalColor?: string}> = ({at, branches, final, shrink,
+  root = 'Why did this render?', gap = 200, top = 130, size = 34, widths = [620, 420, 520], leafSize, finalColor = C.commit}) => {
   const f = useCurrentFrame();
   const s = 1 - 0.55 * on(f, shrink, 20);
   return <div style={{position: 'absolute', left: 120, top: 110, width: 1680, height: 900, opacity: on(f, at), transform: `scale(${s})`, transformOrigin: 'top right', fontFamily: FONT}}>
@@ -176,17 +176,21 @@ export const DecisionTree: React.FC<{at: number; branches: Branch[]; final?: {te
         <div style={{width: widths[0], padding: '18px 24px', borderRadius: 18, border: `2px solid ${C.react}88`, background: 'rgba(255,255,255,0.05)', fontSize: size, fontWeight: 700}}>{b.q}</div>
         <div style={{fontSize: 40, color: C.dim}}>→</div>
         <div style={{width: widths[1], padding: '18px 24px', borderRadius: 18, border: `2px solid ${C.amber}`, background: `${C.amber}1f`, fontSize: size, fontWeight: 700}}>{b.a}</div>
-        {b.leaf && <div style={{width: widths[2], padding: '16px 22px', borderRadius: 18, border: `2px dashed ${GREY}`, color: '#C9CFDC', fontSize: size - 4, opacity: pl}}>{b.leaf}</div>}
+        {b.leaf && <div style={{width: widths[2], padding: '16px 22px', borderRadius: 18, border: `2px dashed ${GREY}`, color: '#C9CFDC', fontSize: leafSize ?? size - 4, opacity: pl}}>{b.leaf}</div>}
       </div>;
     })}
     {final && <div style={{position: 'absolute', left: 0, top: top + branches.length * gap, width: 1680, padding: '20px 30px', borderRadius: 20, textAlign: 'center',
-      border: `3px solid ${C.commit}`, background: `${C.commit}1c`, fontSize: 38, fontWeight: 800, opacity: on(f, final.at)}}>{final.text}</div>}
+      border: `3px solid ${finalColor}`, background: `${finalColor}1c`, fontSize: 38, fontWeight: 800, opacity: on(f, final.at)}}>{final.text}</div>}
   </div>;
 };
 
 /* ================================================================ V02 diagram types (DG11–DG13) and two DG6/DG8 variants */
+/** V02 rule: no font ligatures on screen (`=>` must not draw as an arrow). */
+const NOLIG: React.CSSProperties = {fontVariantLigatures: 'none', fontFeatureSettings: '"liga" 0, "calt" 0'};
 
 /* ---------------------------------------------------------------- DG11 SNAPSHOT-STRIP */
+/** Render cards are neutral (blue means server, STANDARDS §4). SnapshotStrip is V02-only. */
+const RENDER = '#C9CFDC';
 /** One render card: the values that render saw, and the handlers it created. `photo` turns it into a photo print (the snapshot analogy),
  *  `grey` greys it out (an old render that still exists), `stale` stamps it, `label` shows "snapshot" over it. */
 export type SnapVal = {k: string; v: string; at?: number; hi?: number; strike?: number};
@@ -196,7 +200,7 @@ export const SnapshotStrip: React.FC<{x: number; y: number; at: number; cards: S
   x, y, at, cards, w = 440, gap = 80, out, size = 34}) => {
   const f = useCurrentFrame();
   const o = on(f, at) * (out === undefined ? 1 : 1 - on(f, out, 10));
-  return <div style={{position: 'absolute', left: x, top: y, opacity: o, fontFamily: FONT}}>
+  return <div style={{position: 'absolute', left: x, top: y, opacity: o, fontFamily: FONT, ...NOLIG}}>
     {cards.map((c, i) => {
       const p = on(f, c.at, 14), g = on(f, c.grey), ph = on(f, c.photo, 16), lb = on(f, c.label), st = on(f, c.stale, 8);
       return <div key={i} style={{position: 'absolute', left: i * (w + gap), top: 0, width: w, opacity: p * (1 - 0.5 * g),
@@ -206,8 +210,8 @@ export const SnapshotStrip: React.FC<{x: number; y: number; at: number; cards: S
         </div>}
         <div style={{padding: ph ? `${14 * ph}px ${14 * ph}px ${46 * ph}px` : 0, borderRadius: 10, background: ph ? `rgba(244,246,251,${0.92 * ph})` : undefined,
           boxShadow: ph ? '0 24px 60px -20px #000' : undefined}}>
-          <div style={{borderRadius: 20, border: `3px solid ${C.react}`, background: 'rgba(10,14,24,0.92)', padding: '18px 24px', boxSizing: 'border-box'}}>
-            <div style={{fontSize: 28, fontWeight: 800, letterSpacing: 2, color: C.react}}>render #{c.n}</div>
+          <div style={{borderRadius: 20, border: `3px solid ${RENDER}`, background: 'rgba(10,14,24,0.92)', padding: '18px 24px', boxSizing: 'border-box'}}>
+            <div style={{fontSize: 28, fontWeight: 800, letterSpacing: 2, color: RENDER}}>render #{c.n}</div>
             {c.vals.map((v) => {
               const vp = v.at === undefined ? 1 : on(f, v.at), hi = on(f, v.hi), sk = on(f, v.strike);
               return <div key={v.k} style={{position: 'relative', marginTop: 12, fontFamily: MONO, fontSize: size, opacity: vp * (1 - 0.6 * sk), padding: '2px 10px', borderRadius: 8,
@@ -228,7 +232,7 @@ export const SnapshotStrip: React.FC<{x: number; y: number; at: number; cards: S
           {ph > 0 && <div style={{position: 'absolute', left: 0, right: 0, bottom: 8, textAlign: 'center', fontSize: 26, fontWeight: 700, color: '#334155', opacity: ph}}>
             {c.caption ?? `photo · render #${c.n}`}</div>}
         </div>
-        {c.stale !== undefined && <div style={{position: 'absolute', right: -10, top: 40, padding: '6px 18px', border: `4px solid ${C.red}`, borderRadius: 10, color: C.red,
+        {c.stale !== undefined && <div style={{position: 'absolute', right: -24, top: -34, padding: '6px 18px', border: `4px solid ${C.red}`, borderRadius: 10, color: C.red,
           fontSize: 40, fontWeight: 900, letterSpacing: 4, transform: `rotate(-12deg) scale(${1.6 - 0.6 * st})`, opacity: st, background: 'rgba(5,6,10,0.7)'}}>STALE</div>}
       </div>;
     })}
@@ -239,11 +243,12 @@ export const SnapshotStrip: React.FC<{x: number; y: number; at: number; cards: S
 /** One entry per set call ("replace with 1" = a value, "l → l + 1" = an updater), then React's running value, step by step, in the next render. */
 export type QEntry = {text: string; kind: 'value' | 'fn' | 'other'; at: number; hi?: number};
 export const UpdateQueue: React.FC<{x: number; y: number; at: number; entries: QEntry[]; start?: {v: string; at: number}; steps?: {v: string; at: number}[];
-  title?: string; w?: number; out?: number; rowH?: number}> = ({x, y, at, entries, start, steps = [], title = 'update queue → next render', w = 900, out, rowH = 92}) => {
+  title?: string; w?: number; out?: number; rowH?: number; resultColor?: string}> = ({x, y, at, entries, start, steps = [], title = 'update queue → next render', w = 900, out, rowH = 92,
+  resultColor = C.commit}) => {
   const f = useCurrentFrame();
   const o = on(f, at) * (out === undefined ? 1 : 1 - on(f, out, 10));
   const col = (k: QEntry['kind']) => (k === 'value' ? C.amber : k === 'fn' ? C.cyan : GREY);
-  return <div style={{position: 'absolute', left: x, top: y, width: w, opacity: o, fontFamily: FONT}}>
+  return <div style={{position: 'absolute', left: x, top: y, width: w, opacity: o, fontFamily: FONT, ...NOLIG}}>
     <div style={{fontSize: 28, fontWeight: 750, letterSpacing: 3, color: C.dim}}>{title.toUpperCase()}</div>
     <div style={{display: 'flex', alignItems: 'center', gap: 18, marginTop: 14, height: 60, opacity: on(f, start?.at)}}>
       <div style={{width: w - 300, fontSize: 30, color: C.dim, textAlign: 'right'}}>start</div>
@@ -258,7 +263,7 @@ export const UpdateQueue: React.FC<{x: number; y: number; at: number; entries: Q
           <span style={{fontFamily: FONT, fontSize: 24, color: C.dim, marginRight: 14}}>{i + 1}</span>{e.text}
         </div>
         <div style={{fontSize: 36, color: C.dim, opacity: sp}}>→</div>
-        <div style={{fontFamily: MONO, fontSize: last ? 52 : 40, fontWeight: 800, color: last ? C.commit : C.text, opacity: sp}}>{st?.v}</div>
+        <div style={{fontFamily: MONO, fontSize: last ? 52 : 40, fontWeight: 800, color: last ? resultColor : C.text, opacity: sp}}>{st?.v}</div>
       </div>;
     })}
     <div style={{display: 'flex', gap: 26, marginTop: 10, fontSize: 26, color: C.dim}}>
@@ -276,7 +281,8 @@ export type RHouse = {id: string; x: number; y: number; at: number; addr: string
 export type RCard = {id: string; name: string; x: number; y: number; at: number; to: string; addr: string; color?: string; w?: number};
 const ROOF = 64, ROOM = 58;
 const houseH = (h: RHouse) => ROOF + 70 + Math.max(1, h.rooms?.length ?? 0) * ROOM + 20;
-export const ReferenceMap: React.FC<{at: number; houses: RHouse[]; cards?: RCard[]; out?: number}> = ({at, houses, cards = [], out}) => {
+/** `edgeStart` (V02 A15): a room's arrow starts on the house's outer wall at the room's height, so it visibly leaves from its own room. */
+export const ReferenceMap: React.FC<{at: number; houses: RHouse[]; cards?: RCard[]; out?: number; edgeStart?: boolean}> = ({at, houses, cards = [], out, edgeStart}) => {
   const f = useCurrentFrame();
   const o = on(f, at) * (out === undefined ? 1 : 1 - on(f, out, 10));
   const H = (id: string) => houses.find((h) => h.id === id)!;
@@ -292,10 +298,11 @@ export const ReferenceMap: React.FC<{at: number; houses: RHouse[]; cards?: RCard
     if (!r.to) return;
     const t = H(r.to);
     const right = t.x > h.x;
-    links.push({x1: right ? h.x + hw(h) - 30 : h.x + 30, y1: roomY(h, i), x2: right ? t.x - 6 : t.x + hw(t) + 6, y2: t.y + ROOF + 40,
+    const inset = edgeStart ? 0 : 30;
+    links.push({x1: right ? h.x + hw(h) - inset : h.x + inset, y1: roomY(h, i), x2: right ? t.x - 6 : t.x + hw(t) + 6, y2: t.y + ROOF + 40,
       p: on(f, r.at ?? h.at) * on(f, t.at) * on(f, h.at), color: r.color ?? C.dim});
   });
-  return <div style={{position: 'absolute', inset: 0, opacity: o, fontFamily: FONT}}>
+  return <div style={{position: 'absolute', inset: 0, opacity: o, fontFamily: FONT, ...NOLIG}}>
     <svg width={1920} height={1080} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
       {links.map((l, i) => {
         const ang = Math.atan2(l.y2 - l.y1, l.x2 - l.x1), ex = l.x1 + (l.x2 - l.x1) * l.p, ey = l.y1 + (l.y2 - l.y1) * l.p;
@@ -347,20 +354,30 @@ export const TimeAxis: React.FC<{x: number; y: number; w: number; t0: number; t1
   const f = useCurrentFrame();
   const o = on(f, at) * (out === undefined ? 1 : 1 - on(f, out, 10));
   const X = (t: number) => ((t - t0) / (t1 - t0)) * w;
-  return <div style={{position: 'absolute', left: x, top: y, width: w, opacity: o, fontFamily: FONT}}>
+  const geo = events.map((e) => {
+    const row = e.row ?? 0;
+    return {row, top: row >= 0 ? -24 - (row + 1) * rowH : 60 + (-row - 1) * rowH, bw: e.w ?? 260, p: on(f, e.at, 12), g: on(f, e.grey), hi: on(f, e.hi)};
+  });
+  return <div style={{position: 'absolute', left: x, top: y, width: w, opacity: o, fontFamily: FONT, ...NOLIG}}>
     {title && <div style={{position: 'absolute', left: 0, top: -rowH * 3 - 40, fontSize: 28, color: C.dim, fontWeight: 700}}>{title}</div>}
     <div style={{position: 'absolute', left: 0, top: 0, width: w, height: 4, background: 'rgba(255,255,255,0.35)'}} />
     <div style={{position: 'absolute', left: w + 12, top: -18, fontSize: 28, color: C.dim, whiteSpace: 'nowrap'}}>time →</div>
-    {ticks.map((t) => <div key={t} style={{position: 'absolute', left: X(t) - 60, width: 120, top: 14, textAlign: 'center', fontSize: 26, color: C.dim, fontFamily: MONO}}>{t} {unit}</div>)}
+    {/* tick labels sit just left of their tick, so a stem going down never runs through the text */}
+    {ticks.map((t) => <div key={t} style={{position: 'absolute', left: X(t) - 170, width: 160, top: 12, textAlign: 'right', fontSize: 28, color: C.dim, fontFamily: MONO}}>{t} {unit}</div>)}
+    {/* all stems first, so every card is drawn on top of any stem that passes behind it */}
     {events.map((e, i) => {
-      const p = on(f, e.at, 12), g = on(f, e.grey), hi = on(f, e.hi), row = e.row ?? 0, bw = e.w ?? 260;
-      const top = row >= 0 ? -24 - (row + 1) * rowH : 60 + (-row - 1) * rowH;
+      const {row, top, p, g} = geo[i];
+      return <div key={`s${i}`} style={{position: 'absolute', left: X(e.t) - 1, top: row >= 0 ? top + rowH - 30 : 14, width: 2, height: row >= 0 ? -top - rowH + 30 : top - 14,
+        background: `${e.color}88`, opacity: p * (1 - 0.6 * g)}} />;
+    })}
+    {events.map((e, i) => {
+      const {top, bw, p, g, hi} = geo[i];
       return <React.Fragment key={i}>
         <div style={{position: 'absolute', left: X(e.t) - 9, top: -7, width: 18, height: 18, borderRadius: 9, background: e.color, opacity: p * (1 - 0.6 * g)}} />
-        <div style={{position: 'absolute', left: X(e.t), top: row >= 0 ? top + rowH - 30 : 14, width: 2, height: row >= 0 ? -top - rowH + 30 : top - 14, background: `${e.color}88`, opacity: p * (1 - 0.6 * g)}} />
         <div style={{position: 'absolute', left: X(e.t) - bw / 2, top, width: bw, boxSizing: 'border-box', padding: '8px 12px', borderRadius: 14, textAlign: 'center', fontSize: size, fontWeight: 650,
-          lineHeight: 1.2, border: `3px solid ${e.color}`, background: `${e.color}${hi ? '40' : '1c'}`, opacity: p * (1 - 0.55 * g), transform: `translateY(${(1 - p) * 12}px) scale(${1 + 0.05 * hi})`,
-          boxShadow: hi ? `0 0 40px -6px ${e.color}` : undefined}}>{e.label}</div>
+          lineHeight: 1.2, border: `3px solid ${e.color}`, background: `linear-gradient(${e.color}${hi ? '40' : '1c'}, ${e.color}${hi ? '40' : '1c'}), #0B0E16`, opacity: p * (1 - 0.55 * g),
+          transform: `translateY(${(1 - p) * 12}px) scale(${1 + 0.05 * hi})`,
+          boxShadow: hi ? `0 0 0 ${5 * hi}px ${C.amber}, 0 0 40px -4px ${C.amber}` : undefined}}>{e.label}</div>
       </React.Fragment>;
     })}
   </div>;
@@ -369,21 +386,23 @@ export const TimeAxis: React.FC<{x: number; y: number; w: number; t0: number; t1
 /* ---------------------------------------------------------------- DG8 BAIL-OUT-GATE · Object.is variant */
 /** The gate React runs on a set call: Object.is(old, new)? Same → stop (grey, no commit); different → render and commit (pink). */
 export const SameCheckGate: React.FC<{x: number; y: number; at: number; oldV?: React.ReactNode; newV?: React.ReactNode; inputs?: number;
-  same?: number; diff?: number; out?: number; w?: number}> = ({x, y, at, oldV, newV, inputs, same, diff, out, w = 1100}) => {
+  same?: number; diff?: number; out?: number; w?: number; below?: boolean}> = ({x, y, at, oldV, newV, inputs, same, diff, out, w = 1500, below}) => {
   const f = useCurrentFrame();
   const o = on(f, at) * (out === undefined ? 1 : 1 - on(f, out, 10));
   const pi = on(f, inputs), ps = on(f, same), pd = on(f, diff);
-  return <div style={{position: 'absolute', left: x, top: y, width: w, height: 420, opacity: o, fontFamily: FONT}}>
+  // gate: 480 wide so `Object.is(old, new)?` stays on one line; results to its right (w ≥ 1280) or stacked under it (`below`)
+  const rx = below ? 400 : 920, rw = below ? 480 : Math.max(360, w - 920), ry = below ? 150 : -10, rstep = below ? 96 : 120;
+  return <div style={{position: 'absolute', left: x, top: y, width: w, height: 420, opacity: o, fontFamily: FONT, ...NOLIG}}>
     <div style={{position: 'absolute', left: 0, top: 0, width: 300, opacity: pi}}>
       <div style={{padding: '14px 18px', borderRadius: 14, border: '2px solid rgba(255,255,255,0.3)', fontSize: 30, marginBottom: 18}}><span style={{color: C.dim}}>old:</span> {oldV}</div>
       <div style={{padding: '14px 18px', borderRadius: 14, border: '2px solid rgba(255,255,255,0.3)', fontSize: 30}}><span style={{color: C.dim}}>new:</span> {newV}</div>
     </div>
     <div style={{position: 'absolute', left: 340, top: 50, fontSize: 40, color: C.dim, opacity: pi}}>→</div>
-    <div style={{position: 'absolute', left: 400, top: 20, width: 380, padding: '30px 20px', borderRadius: 24, textAlign: 'center', border: `4px solid ${C.react}`, background: `${C.react}1a`,
-      fontFamily: MONO, fontSize: 36, fontWeight: 800}}>Object.is(old, new)?</div>
-    <div style={{position: 'absolute', left: 820, top: -10, width: w - 820, padding: '16px 20px', borderRadius: 16, border: `3px solid ${GREY}`, background: `${GREY}22`,
-      fontSize: 30, fontWeight: 700, opacity: ps}}>same → stop · <span style={{color: C.dim}}>no commit</span></div>
-    <div style={{position: 'absolute', left: 820, top: 110, width: w - 820, padding: '16px 20px', borderRadius: 16, border: `3px solid ${C.commit}`, background: `${C.commit}22`,
-      fontSize: 30, fontWeight: 700, opacity: pd}}>different → render · commit</div>
+    <div style={{position: 'absolute', left: 400, top: 20, width: 480, boxSizing: 'border-box', padding: '30px 20px', borderRadius: 24, textAlign: 'center', border: `4px solid ${C.react}`, background: `${C.react}1a`,
+      fontFamily: MONO, fontSize: 36, fontWeight: 800, whiteSpace: 'nowrap'}}>Object.is(old, new)?</div>
+    <div style={{position: 'absolute', left: rx, top: ry, width: rw, boxSizing: 'border-box', padding: '16px 20px', borderRadius: 16, border: `3px solid ${GREY}`, background: `${GREY}22`,
+      fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', opacity: ps}}>same → stop · <span style={{color: C.dim}}>no commit</span></div>
+    <div style={{position: 'absolute', left: rx, top: ry + rstep, width: rw, boxSizing: 'border-box', padding: '16px 20px', borderRadius: 16, border: `3px solid ${C.commit}`, background: `${C.commit}22`,
+      fontSize: 30, fontWeight: 700, whiteSpace: 'nowrap', opacity: pd}}>different → render · commit</div>
   </div>;
 };

@@ -5,7 +5,7 @@ import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {CL} from '../../theme';
 import {
   App2, Arrow, Big, CheckIn, Code, Console, Deeper2, Label, ListCard, M, Next, Opener, Panel, Pill, Question, SF, Snip, Strike, TASKS3, Tag, Term,
-  Thumb, Txt, allEls, boardRendered, innerFn, lineOf, stepVal, useBeats, C, MONO, Icon,
+  Thumb, Txt, allEls, appPt, boardRendered, innerFn, lineOf, stepVal, useBeats, C, MONO, Icon,
 } from './parts';
 import type {LogLine} from './parts';
 import {SnapshotStrip, TimeAxis, Timeline} from '../../edu/diagrams';
@@ -57,11 +57,11 @@ const C2: React.FC = () => {
           v={{likes: stepVal(f, [[0, 0], [plusAt, 3]]), plus3: true, toolbar: {text: 'Ghost task'}, tasks: f >= plusAt ? [...TASKS3, {t: 'Ghost task'}] : TASKS3}} />
       </Clip>
       <Clip at={b(2)} x={120} y={640} label="3 · Undo doesn't undo" out={out}>
-        <App2 at={b(2)} out={out} x={120} y={640} w={830} h={360} s={0.54} clicks={{undo: [undoAt]}}
+        <App2 at={b(2)} out={out} x={120} y={640} w={830} h={330} s={0.54} clicks={{undo: [undoAt]}}
           v={{likes: 0, plus3: true, toolbar: {text: '', undo: true}, checks: true, tasks: [{t: 'Write the plan', done: true}, TASKS3[1], TASKS3[2]]}} />
       </Clip>
       <Clip at={b(2, 20)} x={1000} y={640} label="4 · the scroll stops one short" out={out}>
-        <App2 at={b(2, 20)} out={out} x={1000} y={640} w={800} h={360} s={0.52}
+        <App2 at={b(2, 20)} out={out} x={1000} y={640} w={800} h={330} s={0.52}
           v={{likes: 0, plus3: true, toolbar: {text: '', undo: true, sort: true}, checks: true, del: true, scroll: 5,
             tasks: [...TASKS3, {t: 'Task 4'}, {t: 'Task 5'}, {t: 'Task 6'}]}} />
       </Clip>
@@ -123,8 +123,8 @@ const N1: React.FC = () => {
       {f >= b(5) && <Code file={SF.b02} lines={BOARD2} at={b(5)} x={120} y={130} w={1680} size={30}
         reveal={[b(5), b(5), b(5), b(5), b(5), b(5, 10), b(5, 20), b(5, 10), b(5, 10)]}
         focus={[{lines: [lineOf(SF.b02, "console.log('likes is', likes)")], at: b(5, 30)}]} />}
-      <App2 at={b(1)} x={120} y={620} w={1000} h={370} s={0.62} v={{likes: 0, tasks: TASKS3}} flashes={flashes} badge={{last: null, total: 0}} badgeHi={b(2)} />
-      <Console at={b(1)} x={1160} y={620} w={640} h={370} lines={boardRendered(b(1, 6))} />
+      <App2 at={b(1)} x={120} y={650} w={1000} h={340} s={0.62} v={{likes: 0, tasks: TASKS3}} flashes={flashes} badge={{last: null, total: 0}} badgeHi={b(2)} />
+      <Console at={b(1)} x={1160} y={650} w={640} h={340} lines={boardRendered(b(1, 6))} />
     </Opener>
   </AbsoluteFill>;
 };
@@ -143,9 +143,9 @@ const N2: React.FC = () => {
       <Pill at={b(1, 20)} x={1240} y={930} accent={C.amber} size={34}>console: likes is 0</Pill>
     </>}
     <Tag at={b(2, 60)} out={b(3)} x={680} y={930} color={C.amber} size={32}>the log is always one step behind</Tag>
-    <Label at={b(3)} out={b(4)} x={1180} y={930}>dev · Strict Mode on · Board rendered ×2 per click</Label>
+    <Label at={b(3)} out={b(4)} x={1130} y={930}>dev · Strict Mode on · Board rendered ×2 per click</Label>
     <Tag at={b(4, 10)} out={b(5)} x={1240} y={930} color={C.commit}>one round of flashes = 1 commit</Tag>
-    <Tag at={b(5, 20)} x={1240} y={930} color={C.green}>handlers run once · likes is … ×1 per click</Tag>
+    <Tag at={b(5, 20)} x={1060} y={930} color={C.green}>handlers run once · likes is … ×1 per click</Tag>
   </AbsoluteFill>;
 };
 const N3: React.FC = () => {
@@ -185,13 +185,14 @@ const N3: React.FC = () => {
 const N4: React.FC = () => {
   const {b} = useBeats();
   return <AbsoluteFill>
-    <Kick at={b(0)}>DG11 · ONE CARD PER RENDER</Kick>
-    <SnapshotStrip x={160} y={230} at={b(0)} cards={[
+    <Kick at={b(0)}>ONE CARD PER RENDER</Kick>
+    <SnapshotStrip x={160} y={230} at={b(0)} gap={160} cards={[
       {n: 0, at: b(0), vals: [{k: 'likes', v: '0'}], handlers: [{name: 'onLike', hi: b(3)}], grey: b(4)},
       {n: 1, at: b(2), vals: [{k: 'likes', v: '1'}], handlers: [{name: 'onLike', at: b(3), hi: b(3)}]},
     ]} />
-    <Arrow at={b(2)} x={612} y={330} w={120} color={C.react} label="renders again" />
-    <ListCard at={b(1)} x={1240} y={230} w={560} title="INSIDE RENDER #0 · THE CLICK" accent={C.amber} size={34} lines={[
+    <Arrow at={b(2)} x={608} y={330} w={140} color={C.react} />
+    <Txt at={b(2)} x={608} y={238} w={140} size={28} color={C.dim}><div style={{textAlign: 'center', lineHeight: 1.15}}>renders<br />again</div></Txt>
+    <ListCard at={b(1)} x={1240} y={230} w={560} title="THE CLICK, STEP BY STEP" accent={C.amber} size={34} lines={[
       {t: <>1 · <M>setLikes(0 + 1)</M></>, at: b(1, 30)},
       {t: <>2 · <M>log → 'likes is 0'</M></>, at: b(1, 90)},
       {t: <span style={{color: C.dim}}>3 · handler ends</span>, at: b(1, 150)},
@@ -217,7 +218,7 @@ const N5: React.FC = () => {
       <Code file={SF.b02} lines={[14, 17]} at={b(3)} x={1000} y={220} w={820} size={30} title="Board.tsx · real code" />
       <Snip at={b(3, 40)} x={1000} y={520} w={820} title="the same handler in render #0 (likes → 0)" size={32}
         code={"onLike={() => {\n  setLikes(0 + 1)\n  console.log('likes is', 0)\n}}"} focus={[{lines: [3], at: b(4)}]} />
-      <Tag at={b(4, 10)} x={1000} y={830} color={C.commit}>can't possibly log 1</Tag>
+      <Tag at={b(4, 10)} x={1000} y={830} color={C.red}>can't possibly log 1</Tag>
     </>}
     {f >= b(5) && <>
       <Snip at={b(5)} x={1000} y={220} w={820} title={`Board.tsx · Header (line ${lineOf(SF.b02, '<button onClick={onLike}>')})`} size={30} code={'<button onClick={onLike}>👍 {likes}</button>'} />
@@ -226,8 +227,24 @@ const N5: React.FC = () => {
     </>}
   </AbsoluteFill>;
 };
+/** An elbow arrow (SVG polyline) that draws itself from `at`; `label` sits above the last segment. */
+const Elbow: React.FC<{at: number; pts: [number, number][]; color: string; label?: string; out?: number}> = ({at, pts, color, label, out}) => {
+  const f = useCurrentFrame();
+  const p = interpolate(f, [at, at + 18], [0, 1], CL) * (out !== undefined ? 1 - interpolate(f, [out, out + 10], [0, 1], CL) : 1);
+  const len = pts.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0);
+  const [ax, ay] = pts[pts.length - 2], [ex, ey] = pts[pts.length - 1];
+  const ang = Math.atan2(ey - ay, ex - ax);
+  return <>
+    <svg width={1920} height={1080} style={{position: 'absolute', inset: 0, opacity: p > 0 ? 1 : 0}}>
+      <polyline points={pts.map((q) => q.join(',')).join(' ')} fill="none" stroke={color} strokeWidth={4} strokeLinejoin="round" strokeDasharray={len} strokeDashoffset={len * (1 - p)} />
+      {p > 0.95 && <polygon points={`${ex},${ey} ${ex - 20 * Math.cos(ang - 0.45)},${ey - 20 * Math.sin(ang - 0.45)} ${ex - 20 * Math.cos(ang + 0.45)},${ey - 20 * Math.sin(ang + 0.45)}`} fill={color} />}
+    </svg>
+    {label && <div style={{position: 'absolute', left: Math.min(ax, ex), width: Math.abs(ex - ax), top: Math.min(ay, ey) - 48, textAlign: 'center', fontSize: 30, color: C.dim, opacity: p}}>{label}</div>}
+  </>;
+};
 const N4B: React.FC = () => {
   const {b} = useBeats();
+  const like = appPt(620, 0.72, {likes: 1, tasks: TASKS3}, 'like');
   return <AbsoluteFill>
     <SnapshotStrip x={120} y={200} at={b(0)} w={440} gap={80} cards={[
       {n: 0, at: b(0), vals: [{k: 'likes', v: '0'}], handlers: [{name: 'onLike', hi: b(2)}]},
@@ -235,11 +252,13 @@ const N4B: React.FC = () => {
     ]} />
     <Txt at={b(0)} x={120} y={140} size={28} color={C.dim}>handler from render #0</Txt>
     <Txt at={b(0, 10)} x={640} y={140} size={28} color={C.dim}>button from render #1</Txt>
-    <App2 at={b(0)} x={1180} y={150} w={620} h={400} s={0.72} v={{likes: 1, tasks: TASKS3}} />
+    {/* b1: zoom on the like button so 👍 1 is big; the arrow runs from render #1's button row to it (G7 F-4) */}
+    <App2 at={b(0)} x={1180} y={150} w={620} h={400} s={0.72} v={{likes: 1, tasks: TASKS3}} zoom={{at: b(1), scale: 2.4, ...like}} />
     <Console at={b(0)} x={1180} y={580} w={620} h={200} count={false} lines={[{t: 'likes is 0', at: b(0)}]} />
-    <Arrow at={b(1, 10)} x={1090} y={300} w={80} color={C.commit} />
-    <Tag at={b(1, 30)} out={b(3)} x={1180} y={480} color={C.commit} size={26}>drawn by render #1</Tag>
-    <Arrow at={b(2, 10)} x={580} y={660} w={590} color={C.amber} label="render #0's onLike logged this" />
+    <Arrow at={b(1, 10)} x={1090} y={346} w={545} rot={-5.5} color={C.commit} />
+    <Tag at={b(1, 30)} out={b(3)} x={640} y={490} color={C.commit} size={30}>drawn by render #1</Tag>
+    {/* b2: from render #0's onLike, down and across to the console line it logged (G7 F-5) */}
+    <Elbow at={b(2, 10)} pts={[[206, 388], [206, 690], [1168, 690]]} color={C.amber} label="render #0's onLike logged this" />
     {/* b3 */}
     <Code file={SF.b02} lines={[7, 7]} at={b(3)} x={120} y={800} w={1000} size={32} focus={[{lines: [7], at: b(3, 10)}]} />
     <Tag at={b(3, 30)} x={1180} y={830} color={C.react}>useState(0): initial value · first render only</Tag>
@@ -258,15 +277,16 @@ const N5B: React.FC = () => {
       <Snip at={b(2)} x={660} y={220} w={1100} title="what if likes changed mid-handler? (not how React works)" size={34}
         code={'console.log(likes)   // 0\nsetLikes(likes + 1)\nconsole.log(likes)   // 1 ?'} />
       <Strike at={b(2, 80)} x={680} y={380} w={1060} />
+      <Txt at={b(2, 80)} x={1340} y={388} size={52} color={C.red} weight={900}>✗</Txt>
       <Tag at={b(2, 100)} x={660} y={560} color={C.red}>two lines disagree = a hard bug to read</Tag>
     </>}
     {f >= b(3) && f < b(4) && <>
-      <Panel at={b(3)} x={660} y={200} w={420} accent={C.violet} pad={30}>
-        <div style={{fontSize: 26, color: C.violet, fontWeight: 750, letterSpacing: 3}}>REACT'S STORE</div>
+      <Panel at={b(3)} x={660} y={200} w={420} accent={C.green} pad={30}>
+        <div style={{fontSize: 26, color: C.green, fontWeight: 750, letterSpacing: 3}}>REACT'S STORE</div>
         <div style={{fontFamily: MONO, fontSize: 40, marginTop: 10}}>likes: 0 → 1 → …</div>
         <div style={{fontSize: 28, color: C.dim, marginTop: 8}}>outside your function</div>
       </Panel>
-      <Arrow at={b(3, 30)} x={1100} y={290} w={100} color={C.violet} />
+      <Arrow at={b(3, 30)} x={1100} y={290} w={100} color={C.green} />
       <SnapshotStrip x={1220} y={200} at={b(3, 40)} w={280} gap={30} size={30} cards={[{n: 0, at: b(3, 40), vals: [{k: 'likes', v: '0'}]}, {n: 1, at: b(3, 60), vals: [{k: 'likes', v: '1'}]}]} />
     </>}
     {f >= b(4) && <>
@@ -297,7 +317,7 @@ const N6: React.FC = () => {
     </>}
     {f >= b(4) && <>
       <App2 at={b(4)} x={1240} y={300} w={560} h={330} s={0.6} v={{likes: 1, tasks: TASKS3}} />
-      <Pill at={b(4, 10)} x={1240} y={660} accent={C.red} size={28}>cold open: 3 clicks → 1</Pill>
+      <Pill at={b(4, 10)} x={1240} y={760} accent={C.red} size={30}>cold open: 3 clicks → 1</Pill>
     </>}
   </AbsoluteFill>;
 };
@@ -369,7 +389,7 @@ const L2: React.FC = () => {
   return <AbsoluteFill>
     <App2 at={0} x={120} y={150} w={1000} h={760} v={{likes: f >= save ? 1 : 0, tasks: TASKS3}} clicks={{like: clicks}} cursor="like" flashes={[{at: save + 2, els: allEls()}]} />
     <Console at={0} lines={saves(save)} />
-    <Label at={b(0)} x={140} y={940}>three clicks · 100 ms apart</Label>
+    <Label at={b(0)} x={140} y={922}>three clicks · 100 ms apart</Label>
     <Tag at={b(1, 20)} x={1180} y={560} color={C.red} size={34}>3 saved · button says 1</Tag>
   </AbsoluteFill>;
 };
@@ -382,13 +402,13 @@ const L3: React.FC = () => {
       focus={[{lines: [lineOf(SF.noawait, 'saveLike()')], at: b(0, 20)}]} />}
     {f >= b(4) && <Code file={SF.b03} lines={innerFn(SF.b03, 'handleLike')} at={b(4)} x={120} y={150} w={1000} size={32} title="Board.tsx · await restored (s03)"
       focus={[{lines: [lineOf(SF.b03, 'await saveLike()')], at: b(4, 10)}]} />}
-    {f < b(3) && <App2 at={b(1)} out={b(3)} x={120} y={420} w={1000} h={560} s={1.0} v={{likes, tasks: TASKS3}} clicks={{like: clicks}} cursor="like"
+    {f < b(3) && <App2 at={b(1)} out={b(3)} x={120} y={470} w={1000} h={510} s={1.0} v={{likes, tasks: TASKS3}} clicks={{like: clicks}} cursor="like"
       flashes={clicks.map((c) => ({at: c + 4, els: allEls()}))} />}
     <Console at={b(1)} x={1160} y={150} w={640} h={600} lines={saves(clicks[0] + 24)} />
     <Tag at={b(2)} out={b(3)} x={1160} y={800} color={C.amber}>counted before the server said yes</Tag>
     {f >= b(3) && <>
-      <SnapshotStrip x={120} y={520} at={b(3)} w={300} gap={40} size={32} cards={[0, 1, 2].map((n) => ({n, at: b(3, n * 20), vals: [{k: 'likes', v: String(n)}]}))} />
-      <Txt at={b(3, 60)} x={120} y={830} w={1000} size={32} color={C.commit} weight={700}>3 commits, right after the 3 clicks · each click ran a newer handler</Txt>
+      <SnapshotStrip x={120} y={520} at={b(3)} out={b(4)} w={300} gap={40} size={32} cards={[0, 1, 2].map((n) => ({n, at: b(3, n * 20), vals: [{k: 'likes', v: String(n)}]}))} />
+      <Txt at={b(3, 60)} out={b(4)} x={120} y={830} w={1000} size={32} color={C.commit} weight={700}>3 commits, right after the 3 clicks · each click ran a newer handler</Txt>
     </>}
     <Tag at={b(4, 30)} x={1160} y={800} color={C.green}>the server isn't broken: 3 saves</Tag>
   </AbsoluteFill>;
@@ -400,12 +420,12 @@ const L3B: React.FC = () => {
       code={'async function handleLike() {\n  await saveLike()\n  const current = likes\n  setLikes(likes + 1)\n}'} focus={[{lines: [3], at: b(0, 30)}]} />
     <Pill at={b(1)} x={1260} y={330} accent={C.red} size={40}>current → 0</Pill>
     <Tag at={b(1, 40)} x={1260} y={450} color={C.grey}>same const · same call of Board</Tag>
-    <Txt at={b(1, 80)} x={120} y={560} w={1500} size={38} color={C.text} weight={650}>Waiting doesn't swap it for a newer one.</Txt>
+    <Txt at={b(1, 80)} x={120} y={630} w={1500} size={38} color={C.text} weight={650}>Waiting doesn't swap it for a newer one.</Txt>
   </AbsoluteFill>;
 };
-const Bubble: React.FC<{at: number; x: number; y: number; text: string; pin?: number; color?: string}> = ({at, x, y, text, pin, color = C.violet}) => <>
+const Bubble: React.FC<{at: number; x: number; y: number; text: string; pin?: number; color?: string}> = ({at, x, y, text, pin, color = C.grey}) => <>
   <Pill at={at} x={x} y={y} accent={color} size={36}><M>{text}</M></Pill>
-  {pin !== undefined && <Pill at={pin} x={x + 300} y={y} accent={C.grey} size={26}>pinned</Pill>}
+  {pin !== undefined && <Pill at={pin} x={x + 24} y={y - 66} accent={C.react} size={28}>pinned</Pill>}
 </>;
 const L4: React.FC = () => {
   const {b, f} = useBeats();
@@ -424,7 +444,7 @@ const L4: React.FC = () => {
       <Console at={b(3, 60)} x={1280} y={440} w={520} h={220} count={false} lines={[{t: 'Ana', at: b(3, 80)}]} />
       <Bubble at={b(4)} x={1280} y={180} text="name = Ana" />
       <Bubble at={b(4, 20)} x={1280} y={290} text="name = Ben" />
-      <Tag at={b(4, 40)} x={120} y={800} color={C.violet}>each closure keeps its own name</Tag>
+      <Tag at={b(4, 40)} x={120} y={800} color={C.grey}>each closure keeps its own name</Tag>
     </>}
     {f >= b(5) && <>
       <SnapshotStrip x={160} y={240} at={b(5)} cards={[{n: 0, at: b(5), photo: b(6), vals: [{k: 'likes', v: '0'}], handlers: [{name: 'handleLike'}]}]} />
@@ -435,25 +455,34 @@ const L4: React.FC = () => {
   </AbsoluteFill>;
 };
 
-/** The three-clicks timeline (DG6), shared by L5 and L5B. `t` = beat frames. */
-const ColdTimeline: React.FC<{t: {axis: number; clicks: number; none: number; photo: number; s1: number; s2: number; s3: number; ans: number}; hi2?: number; hi3?: number}> = ({t, hi2, hi3}) => {
+/** The three-clicks timeline (DG6), shared by L5 and L5B. `t` = beat frames.
+ *  `compact` (L5B): only the axis and the three saves, full size, with the axis at `compact.y` (no clicks, photo or dashed lines). */
+const ColdTimeline: React.FC<{t: {axis: number; clicks: number; none: number; photo: number; s1: number; s2: number; s3: number; ans: number}; hi2?: number; hi3?: number;
+  compact?: {y: number}}> = ({t, hi2, hi3, compact}) => {
   const f = useCurrentFrame();
   const lineO = (at: number) => interpolate(f, [at, at + 12], [0, 1], CL) * (f >= t.ans ? 1 : 0.7);
-  const ax = {x: 160, y: 520, w: 1500};
+  // compact (L5B): a 60 px shorter axis, so save 2's highlighted card and its glow stay inside the frame (G7 r2 N-3)
+  const ax = {x: 160, y: compact ? compact.y : 520, w: compact ? 1440 : 1500};
   const X = (ms: number) => ax.x + (ms / 1100) * ax.w;
+  // save cards are wide enough for one line each, so the rows never run into each other (G7 F-8)
+  const saveEvents = [
+    {t: 800, at: t.s1, label: <>like saved (#1) → <M>setLikes(0 + 1)</M> → <span style={{color: C.commit}}>commit · <Thumb size={26} /> 1</span></>, color: C.commit, row: -1, w: 840},
+    {t: 900, at: t.s2, label: <>like saved (#2) → <M>setLikes(0 + 1)</M> → same value · no commit</>, color: C.grey, row: -2, w: 960, hi: hi2},
+    {t: 1000, at: t.s3, label: <>like saved (#3) → nothing</>, color: C.grey, row: -3, w: 420, hi: hi3},
+  ];
   return <>
     <TimeAxis x={ax.x} y={ax.y} w={ax.w} t0={0} t1={1100} at={t.axis} ticks={[0, 800]} rowH={86} events={[
-      ...[0, 1, 2].map((i) => ({t: i * 100, at: t.clicks + i * 6, label: `click ${i + 1}`, color: C.cyan, w: 130, row: i})),
-      {t: 800, at: t.s1, label: <>like saved (#1) → <M>setLikes(0 + 1)</M> → <span style={{color: C.commit}}>commit · <Thumb size={26} /> 1</span></>, color: C.commit, row: -1, w: 600},
-      {t: 900, at: t.s2, label: <>like saved (#2) → <M>setLikes(0 + 1)</M> → same value · no commit</>, color: C.grey, row: -2, w: 640, hi: hi2},
-      {t: 1000, at: t.s3, label: <>like saved (#3) → nothing</>, color: C.grey, row: -3, w: 400, hi: hi3},
+      ...(compact ? [] : [0, 1, 2].map((i) => ({t: i * 100, at: t.clicks + i * 6, label: `click ${i + 1}`, color: C.cyan, w: 130, row: i}))),
+      ...saveEvents,
     ]} />
-    <Label at={t.none} x={ax.x} y={ax.y + 60}>no renders between the clicks</Label>
-    <SnapshotStrip x={760} y={110} at={t.photo} w={380} size={32} cards={[{n: 0, at: t.photo, photo: t.photo, vals: [{k: 'likes', v: '0', hi: t.ans}], handlers: [{name: 'handleLike'}]}]} />
-    <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
-      {[0, 1, 2].map((i) => <line key={i} x1={X(i * 100)} y1={ax.y - 24 - (i + 1) * 86 + 4} x2={850 + i * 100} y2={420} stroke={C.cyan} strokeWidth={3}
-        strokeDasharray="8 8" opacity={lineO(t.photo + 10 + i * 6)} />)}
-    </svg>
+    {!compact && <>
+      <Label at={t.none} x={ax.x} y={ax.y + 60}>no renders between the clicks</Label>
+      <SnapshotStrip x={760} y={110} at={t.photo} w={380} size={32} cards={[{n: 0, at: t.photo, photo: t.photo, vals: [{k: 'likes', v: '0', hi: t.ans}], handlers: [{name: 'handleLike'}]}]} />
+      <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
+        {[0, 1, 2].map((i) => <line key={i} x1={X(i * 100)} y1={ax.y - 24 - (i + 1) * 86 + 4} x2={850 + i * 100} y2={420} stroke={C.cyan} strokeWidth={3}
+          strokeDasharray="8 8" opacity={lineO(t.photo + 10 + i * 6)} />)}
+      </svg>
+    </>}
   </>;
 };
 const L5: React.FC = () => {
@@ -464,21 +493,21 @@ const L5: React.FC = () => {
     <Txt at={b(7, 20)} x={160} y={150} w={560} size={36} color={C.text} weight={700}>all three clicks read the same photo: likes 0</Txt>
   </AbsoluteFill>;
 };
+/** L5B: the same timeline (axis + saves) at full size in the lower half; text above it (G7 F-9). */
 const L5B: React.FC = () => {
   const {b, f} = useBeats();
+  const NOW = -999;
   return <AbsoluteFill>
-    <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: 'scale(0.62)', transformOrigin: '100% 0%'}}>
-      <ColdTimeline t={{axis: -999, clicks: -999, none: -999, photo: -999, s1: -999, s2: -999, s3: -999, ans: -999}} hi2={b(2)} hi3={b(3)} />
-    </div>
-    {f < b(1) && <ListCard at={b(0)} x={120} y={150} w={620} title="WHAT REACT WAS ASKED" accent={C.amber} size={36} lines={[
+    <ColdTimeline t={{axis: NOW, clicks: NOW, none: NOW, photo: NOW, s1: NOW, s2: NOW, s3: NOW, ans: NOW}} hi2={b(2)} hi3={b(3)} compact={{y: 600}} />
+    {f < b(1) && <ListCard at={b(0)} x={120} y={130} w={620} title="WHAT REACT WAS ASKED" accent={C.amber} size={34} lines={[
       {t: <M>set to 1</M>, at: b(0, 20)}, {t: <M>set to 1</M>, at: b(0, 40)}, {t: <M>set to 1</M>, at: b(0, 60)},
       {t: <span style={{color: C.green}}>React: done ✓</span>, at: b(0, 100)}]} />}
-    {f >= b(1) && <ListCard at={b(1)} x={120} y={150} w={620} title="ONE DETAIL" accent={C.react} size={34} lines={[
+    {f >= b(1) && <ListCard at={b(1)} x={120} y={130} w={620} title="ONE DETAIL" accent={C.react} size={34} lines={[
       {t: <>save 2: <span style={{color: C.amber}}>call</span>, no commit</>, at: b(1, 20)},
       {t: <>save 3: <span style={{color: C.grey}}>no call</span></>, at: b(1, 50)}]} />}
-    <Tag at={b(2)} x={120} y={700} color={C.amber}>V01 bail-out · the shortcut needs nothing waiting</Tag>
-    <Txt at={b(2, 30)} x={120} y={800} w={1600} size={34} color={C.text}>right after a real change → React calls Board, sees the same value, stops</Txt>
-    <Txt at={b(3)} x={120} y={880} w={1600} size={34} color={C.text}>nothing waiting → React skips the call entirely</Txt>
+    <Tag at={b(2)} x={800} y={140} color={C.amber}>V01 bail-out · the shortcut needs nothing waiting</Tag>
+    <Txt at={b(2, 30)} x={800} y={240} w={1000} size={34} color={C.text}>save 2: right after a real change → React calls Board, sees the same value, stops</Txt>
+    <Txt at={b(3)} x={800} y={380} w={1000} size={34} color={C.text}>save 3: nothing waiting → React skips the call entirely</Txt>
     <Label at={b(3, 20)} x={1460} y={960}>measured · dev</Label>
   </AbsoluteFill>;
 };
@@ -515,7 +544,8 @@ const L7: React.FC = () => {
       x={120} y={130} w={1680} size={30} title={f >= b(7) ? 'Board.tsx · timer deleted (s03)' : 'Board.tsx · on screen only (variant s03-timer)'}
       reveal={f >= b(7) ? undefined : [b(0), b(1, 10), b(0), b(0), b(0)]} focus={f >= b(7) ? undefined : [{lines: [lineOf(SF.timer, 'setTimeout')], at: b(1, 20)}]} />}
     <App2 at={b(0)} x={120} y={460} w={1000} h={520} s={0.9} v={{likes, tasks: TASKS3}} clicks={{like: [c1, c2]}} cursor="like"
-      flashes={[{at: b(2, 2), els: allEls()}, {at: c2 + 26, els: allEls()}]} />
+      flashes={[{at: b(2, 2), els: allEls()}, {at: c2 + 26, els: allEls()}]}
+      zoom={{at: b(2), out: b(4), scale: 2.2, ...appPt(1000, 0.9, {likes, tasks: TASKS3}, 'like')}} />
     <Console at={b(0)} x={1160} y={460} w={640} h={380} lines={logs} />
     <Label at={b(2)} out={b(4)} x={1160} y={870}>~0.8 s: like saved · 3.0 s: timer</Label>
     {f >= b(4) && f < b(7) && <>

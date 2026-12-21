@@ -4,12 +4,16 @@
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 import {C, CL, MONO, glass, Icon} from '../../theme';
-import {codeKit, fitCodeSize, useOn, Btn, useFlash, flashStyle, fade, Pill} from '../../edu/lesson';
+import {codeKit, fitCodeSize, useOn, Btn, useFlash, flashStyle, fade, Pill as BasePill, Txt as BaseTxt} from '../../edu/lesson';
 import {CodePanel} from '../../edu/kit';
 import type {FlashSet, LogLine} from '../../edu/lesson';
 import {CODE} from './code';
 
 export * from '../../edu/lesson';
+/** V02 rule: no font ligatures on screen. These shadow the shared Txt / Pill (V01 keeps the shared ones unchanged). */
+const NOLIG: React.CSSProperties = {fontVariantLigatures: 'none', fontFeatureSettings: '"liga" 0, "calt" 0'};
+export const Txt: typeof BaseTxt = (p) => <BaseTxt {...p} noLig />;
+export const Pill: typeof BasePill = (p) => <BasePill {...p} noLig />;
 export const {Code, lineOf, fnRange} = codeKit(CODE, {fit: true});
 /** Plain code text (screen-only snippets named in the script), auto-fitted so no line is clipped. Shadows the shared Snip. */
 export const Snip: React.FC<{code: string; x: number; y: number; w: number; at: number; title?: string; size?: number; accent?: string; focus?: {lines: number[]; at: number}[]}> = ({
@@ -56,8 +60,8 @@ export const Label: React.FC<{at: number; x: number; y: number; children: React.
   const f = useCurrentFrame();
   const p = useOn(at);
   const o = out !== undefined ? 1 - fade(f, out) : 1;
-  return <div style={{position: 'absolute', left: x, top: y, padding: '6px 16px', borderRadius: 10, fontSize: 26, fontWeight: 650, color, whiteSpace: 'nowrap',
-    border: `1px dashed ${color}`, opacity: p * o}}>{children}</div>;
+  return <div style={{position: 'absolute', left: x, top: y, padding: '6px 16px', borderRadius: 10, fontSize: 28, fontWeight: 650, color, whiteSpace: 'nowrap',
+    border: `1px dashed ${color}`, opacity: p * o, ...NOLIG}}>{children}</div>;
 };
 /** "Going deeper" screen tag (never spoken). SVG bolt instead of an emoji. */
 export const Deeper2: React.FC<{at?: number; x?: number; y?: number}> = ({at = 2, x = 120, y = 40}) => (
@@ -77,7 +81,7 @@ export const ListCard: React.FC<{at: number; x: number; y: number; w: number; ti
   </div>;
 };
 /** A short mono line of illustration code (not from a step; labelled where needed). */
-export const M: React.FC<{children: React.ReactNode; color?: string}> = ({children, color}) => <span style={{fontFamily: MONO, color}}>{children}</span>;
+export const M: React.FC<{children: React.ReactNode; color?: string}> = ({children, color}) => <span style={{fontFamily: MONO, color, ...NOLIG}}>{children}</span>;
 /** Thumbs-up drawn in SVG (emoji differ on the Linux render machine). */
 export const Thumb: React.FC<{size?: number}> = ({size = 30}) => (
   <svg width={size} height={size} viewBox="0 0 24 24" style={{verticalAlign: '-0.12em'}}>
@@ -108,13 +112,23 @@ export const TASKS3: TaskV[] = [{t: 'Write the plan'}, {t: 'Build the demo'}, {t
 /** Elements that flash on a full commit of Board with n tasks. */
 export const allEls = (n = 3) => ['main', 'header', 'ul', ...Array.from({length: n}, (_, i) => `li${i}`)];
 
-const AppBtn: React.FC<{id?: ClickKey; clicks: Clicks; cursor?: ClickKey; s: number; small?: boolean; children: React.ReactNode}> = ({id, clicks, cursor, s, small, children}) => (
-  <span style={{position: 'relative', display: 'inline-block', flexShrink: 0, ...(small ? {transform: 'scale(0.8)', transformOrigin: 'right center'} : {})}}>
+/** 0 = pointer on the button, 1 = moved off it (down and to the right). It leaves ~6 frames after a click and is back for the next one. */
+const useAway = (ts: number[] = []) => {
+  const f = useCurrentFrame();
+  const prev = ts.filter((t) => t <= f).slice(-1)[0], next = ts.find((t) => t > f);
+  let a = prev !== undefined ? interpolate(f, [prev + 6, prev + 18], [0, 1], CL) : 0;
+  if (next !== undefined) a = Math.min(a, interpolate(f, [next - 14, next - 2], [1, 0], CL));
+  return a;
+};
+const AppBtn: React.FC<{id?: ClickKey; clicks: Clicks; cursor?: ClickKey; s: number; small?: boolean; hide?: number; children: React.ReactNode}> = ({id, clicks, cursor, s, small, hide = 0, children}) => {
+  const away = useAway(id ? clicks[id] : undefined);
+  return <span style={{position: 'relative', display: 'inline-block', flexShrink: 0, ...(small ? {transform: 'scale(0.8)', transformOrigin: 'right center'} : {})}}>
     <Btn click={id ? clicks[id] : undefined} s={s}>{children}</Btn>
-    {id !== undefined && cursor === id && <span style={{position: 'absolute', left: '62%', top: '58%', zIndex: 5}}><Pointer size={34 * s} /></span>}
-  </span>
-);
-const AppBody: React.FC<{v: BoardV; flashes: FlashSet; clicks: Clicks; cursor?: ClickKey; s: number}> = ({v, flashes, clicks, cursor, s}) => {
+    {id !== undefined && cursor === id && <span style={{position: 'absolute', left: `${62 + 34 * away}%`, top: `${58 + 52 * away}%`, zIndex: 5, opacity: 1 - away * hide}}><Pointer size={34 * s} /></span>}
+  </span>;
+};
+/** `hide`: 0–1, how far a zoom is in. A pointer that has moved off its button fades by that much, so it never shows clipped at a zoomed window's edge (G7 r2 N-2). */
+const AppBody: React.FC<{v: BoardV; flashes: FlashSet; clicks: Clicks; cursor?: ClickKey; s: number; hide?: number}> = ({v, flashes, clicks, cursor, s, hide = 0}) => {
   const fm = useFlash(flashes, 'main'), fh = useFlash(flashes, 'header'), fu = useFlash(flashes, 'ul');
   // one call per list item slot, written out so the hook order never depends on data
   const fl = [useFlash(flashes, 'li0'), useFlash(flashes, 'li1'), useFlash(flashes, 'li2'), useFlash(flashes, 'li3'), useFlash(flashes, 'li4'), useFlash(flashes, 'li5'), useFlash(flashes, 'li6')];
@@ -132,7 +146,7 @@ const AppBody: React.FC<{v: BoardV; flashes: FlashSet; clicks: Clicks; cursor?: 
           {i === 0 && cursor === 'box0' && <span style={{position: 'absolute', left: '50%', top: '50%'}}><Pointer size={34 * s} /></span>}
         </span>}
         <span style={{flex: 1, whiteSpace: 'nowrap'}}>{t.t}</span>
-        {v.del && <AppBtn id={i === 1 ? 'del1' : undefined} clicks={clicks} cursor={cursor} s={s * 0.75}>Delete</AppBtn>}
+        {v.del && <AppBtn id={i === 1 ? 'del1' : undefined} clicks={clicks} cursor={cursor} hide={hide} s={s * 0.75}>Delete</AppBtn>}
       </div>)}
     </div>
   );
@@ -140,15 +154,15 @@ const AppBody: React.FC<{v: BoardV; flashes: FlashSet; clicks: Clicks; cursor?: 
     <div style={{background: '#fff', borderRadius: 16 * s, padding: `${28 * s}px ${32 * s}px`, boxShadow: '0 1px 3px #0f172a1a', ...flashStyle(fm)}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 12 * s, padding: 8 * s, borderRadius: 12 * s, ...flashStyle(fh)}}>
         <span style={{fontSize: 36 * s, fontWeight: 800, color: '#0f172a', marginRight: 'auto'}}>Tasklane</span>
-        <AppBtn id="like" clicks={clicks} cursor={cursor} s={s}><Thumb size={22 * s} /> {v.likes}</AppBtn>
-        {v.plus3 && <AppBtn id="plus3" clicks={clicks} cursor={cursor} s={s}><Thumb size={22 * s} /> +3</AppBtn>}
+        <AppBtn id="like" clicks={clicks} cursor={cursor} hide={hide} s={s}><Thumb size={22 * s} /> {v.likes}</AppBtn>
+        {v.plus3 && <AppBtn id="plus3" clicks={clicks} cursor={cursor} hide={hide} s={s}><Thumb size={22 * s} /> +3</AppBtn>}
       </div>
       {v.toolbar && <div style={{display: 'flex', gap: 12 * s, marginTop: 20 * s, padding: 8 * s}}>
         <div style={{flex: 1, minWidth: 0, fontSize: 22 * s, padding: `${10 * s}px ${14 * s}px`, border: `${s}px solid #cbd5e1`, borderRadius: 12 * s, color: '#0f172a',
-          whiteSpace: 'nowrap', overflow: 'hidden', height: 28 * s, lineHeight: `${28 * s}px`}}>{v.toolbar.text}</div>
-        <AppBtn id="add" clicks={clicks} cursor={cursor} s={s}>Add task</AppBtn>
-        {v.toolbar.undo && <AppBtn id="undo" clicks={clicks} cursor={cursor} s={s}>Undo</AppBtn>}
-        {v.toolbar.sort && <AppBtn id="sort" clicks={clicks} cursor={cursor} s={s}>Sort A–Z</AppBtn>}
+          whiteSpace: 'nowrap', overflow: 'hidden', height: 28 * s, lineHeight: `${28 * s}px`, boxSizing: 'content-box'}}>{v.toolbar.text}</div>
+        <AppBtn id="add" clicks={clicks} cursor={cursor} hide={hide} s={s}>Add task</AppBtn>
+        {v.toolbar.undo && <AppBtn id="undo" clicks={clicks} cursor={cursor} hide={hide} s={s}>Undo</AppBtn>}
+        {v.toolbar.sort && <AppBtn id="sort" clicks={clicks} cursor={cursor} hide={hide} s={s}>Sort A–Z</AppBtn>}
       </div>}
       {v.scroll !== undefined
         ? <div style={{height: boxH, overflow: 'hidden', marginTop: 20 * s, padding: `0 ${8 * s}px`, border: `${s}px solid #e2e8f0`, borderRadius: 16 * s}}>{list}</div>
@@ -157,16 +171,46 @@ const AppBody: React.FC<{v: BoardV; flashes: FlashSet; clicks: Clicks; cursor?: 
   );
 };
 
+/** A zoom on part of the app: from `at` (18 frames in) until `out` (18 frames back). Either ox / oy = the fixed point, in app-content pixels,
+ *  or x0 / y0 = the app point at the window's top-left corner once zoomed in (see appFrame in appgeo.ts). A later zoom moves on from the current view. */
+export type AppZoom = {at: number; scale: number; ox?: number; oy?: number; x0?: number; y0?: number; out?: number};
+/** Where things sit in the app content (approximate, from the AppBody layout), for zoom origins. innerW = min(w - 60, 980). */
+export const appPt = (w: number, s: number, v: BoardV, what: 'like' | 'plus3' | 'input' | 'sort' | 'list') => {
+  const iw = Math.min(w - 60, 980);
+  const listTop = (v.toolbar ? 194 : 108) * s;
+  switch (what) {
+    case 'like': return {ox: iw - (v.plus3 ? 180 : 79) * s, oy: 62 * s};
+    case 'plus3': return {ox: iw - 85 * s, oy: 62 * s};
+    case 'input': return {ox: 40 * s, oy: 141 * s};
+    case 'sort': return {ox: iw - 90 * s, oy: 141 * s};
+    case 'list': return {ox: 0, oy: listTop};
+  }
+};
 /** Browser window with the live V02 app. Change `v` over time with stepVal in the scene. `s` = app scale (fit to the window). */
 export const App2: React.FC<{at: number; x?: number; y?: number; w?: number; h?: number; v: BoardV; flashes?: FlashSet; clicks?: Clicks; cursor?: ClickKey;
-  badge?: {last: number | null; total?: number}; badgeHi?: number; out?: number; s?: number; zoom?: {at: number; scale: number; ox: number; oy: number}}> = ({
+  badge?: {last: number | null; total?: number}; badgeHi?: number; out?: number; s?: number; zoom?: AppZoom | AppZoom[]}> = ({
   at, x = 120, y = 150, w = 1000, h = 760, v, flashes = [], clicks = {}, cursor, badge, badgeHi, out, s = 1.25, zoom,
 }) => {
   const f = useCurrentFrame();
   const p = useOn(at, 24);
   const o = out !== undefined ? 1 - fade(f, out) : 1;
-  const bh = badgeHi !== undefined ? interpolate(f, [badgeHi, badgeHi + 10], [0, 1], CL) : 0;
-  const z = zoom ? interpolate(f, [zoom.at, zoom.at + 18], [1, zoom.scale], CL) : 1;
+  // badge highlight: an amber ring (pink is for commits only), held ~2 s, then it fades
+  const bh = badgeHi !== undefined ? interpolate(f, [badgeHi, badgeHi + 10, badgeHi + 60, badgeHi + 75], [0, 1, 1, 0], CL) : 0;
+  // zoom as translate + scale from the column's top-left (same picture as a scale about ox / oy); each zoom eases from the current view
+  const iw = Math.min(w - 60, 980), L = 30 + (w - 60 - iw) / 2;
+  const zs = zoom === undefined ? [] : Array.isArray(zoom) ? zoom : [zoom];
+  let cz = 1, cdx = 0, cdy = 0, amt = 0;
+  for (const q of zs) {
+    if (f < q.at) continue;
+    const dx = q.x0 !== undefined ? -q.scale * q.x0 - L : (q.ox ?? 0) * (1 - q.scale);
+    const dy = q.y0 !== undefined ? -q.scale * q.y0 - 30 : (q.oy ?? 0) * (1 - q.scale);
+    const pi = interpolate(f, [q.at, q.at + 18], [0, 1], CL);
+    cz += (q.scale - cz) * pi; cdx += (dx - cdx) * pi; cdy += (dy - cdy) * pi; amt += (1 - amt) * pi;
+    if (q.out !== undefined && f >= q.out) {
+      const po = interpolate(f, [q.out, q.out + 18], [0, 1], CL);
+      cz += (1 - cz) * po; cdx -= cdx * po; cdy -= cdy * po; amt -= amt * po;
+    }
+  }
   return (
     <div style={{position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 18, overflow: 'hidden', ...glass('#4F8CFF44'),
       opacity: p * o, transform: `translateY(${(1 - p) * 24}px) scale(${0.96 + 0.04 * p})`, boxShadow: '0 40px 90px -30px #000'}}>
@@ -175,11 +219,11 @@ export const App2: React.FC<{at: number; x?: number; y?: number; w?: number; h?:
         <div style={{flex: 1, marginLeft: 12, padding: '6px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.06)', fontFamily: MONO, fontSize: 26, color: '#C9CFDC'}}>localhost:5173</div>
       </div>
       <div style={{position: 'relative', height: h - 50, background: '#f1f5f9', fontFamily: 'Inter, system-ui', padding: '30px 30px', boxSizing: 'border-box', overflow: 'hidden'}}>
-        <div style={{width: Math.min(w - 60, 980), margin: '0 auto', transform: `scale(${z})`, transformOrigin: zoom ? `${zoom.ox}px ${zoom.oy}px` : 'top center'}}>
-          <AppBody v={v} flashes={flashes} clicks={clicks} cursor={cursor} s={s} />
+        <div style={{width: iw, margin: '0 auto', transform: zs.length ? `translate(${cdx}px, ${cdy}px) scale(${cz})` : undefined, transformOrigin: '0 0'}}>
+          <AppBody v={v} flashes={flashes} clicks={clicks} cursor={cursor} s={s} hide={amt} />
         </div>
         {badge && <div style={{position: 'absolute', right: 24, bottom: 24, padding: '12px 18px', borderRadius: 12, background: '#0f172a', color: '#fff',
-          font: `600 ${w >= 900 ? 30 : 26}px system-ui, sans-serif`, boxShadow: bh ? `0 0 0 ${6 * bh}px ${C.commit}aa` : undefined, transform: `scale(${1 + 0.08 * bh})`, transformOrigin: 'right bottom'}}>
+          font: `600 ${w >= 900 ? 30 : 26}px system-ui, sans-serif`, boxShadow: bh ? `0 0 0 ${6 * bh}px ${C.amber}cc` : undefined, transform: `scale(${1 + 0.08 * bh})`, transformOrigin: 'right bottom'}}>
           DOM changes — last click: {badge.last ?? '–'}{badge.total !== undefined ? ` · total: ${badge.total}` : ''}</div>}
       </div>
     </div>
@@ -194,4 +238,12 @@ export const boardRendered = (at: number, strict = true): LogLine[] =>
 export const Tag: React.FC<{at: number; x: number; y: number; children: React.ReactNode; color?: string; out?: number; size?: number}> = ({at, x, y, children, color = C.react, out, size = 30}) => (
   <Pill at={at} x={x} y={y} accent={color} size={size} out={out}>{children}</Pill>
 );
+/** Solid marker drawn on top of the (white) app, so it stays readable there. */
+export const AppMark: React.FC<{at: number; x: number; y: number; children: React.ReactNode; color?: string; out?: number}> = ({at, x, y, children, color = C.red, out}) => {
+  const f = useCurrentFrame();
+  const p = useOn(at);
+  const o = out !== undefined ? 1 - fade(f, out) : 1;
+  return <div style={{position: 'absolute', left: x, top: y, padding: '8px 20px', borderRadius: 12, background: color, color: '#fff', fontSize: 30, fontWeight: 800,
+    whiteSpace: 'nowrap', boxShadow: '0 10px 30px -10px #000', opacity: p * o, transform: `translateY(${(1 - p) * 10}px)`, ...NOLIG}}>{children}</div>;
+};
 export {C, MONO, Icon};
