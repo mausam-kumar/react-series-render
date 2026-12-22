@@ -266,19 +266,19 @@ hl('C9', 0, 'tasks.sort(');
 hl('C9', 1, 'tasks.filter(', undefined, 0, 0.5);
 hl('C9', 1, 'setTasks(tasks.map', undefined, 0.5, 1);
 hl('C9', 2, 'tasks.sort(');
-hl('C11', 0, 'tasks.toSorted(', undefined, 0, 0.7);
+hl('C11', 0, 'tasks.toSorted(', undefined, 0.48, 0.668); // E03 G8 r1 S1: on "To sorted" (frame 25076)
 hl('D3', 1, 'const [tasks, setTasks]');
 hl('D9', 0, 'structuredClone(tasks)');
 hl('D9', 2, 'structuredClone(tasks)');
-hl('D10B', 0, 'const next = tasks.map', undefined, 0, 0.33);
-hl('D10B', 0, 'return { ...t, items }', undefined, 0.33, 0.66);
-hl('D10B', 0, '? { ...i, done: !i.done }', undefined, 0.66, 1);
+hl('D10B', 0, 'const next = tasks.map', undefined, 0, 0.40); // E03 G8 r1 M3: on the words
+hl('D10B', 0, 'return { ...t, items }', undefined, 0.40, 0.495);
+hl('D10B', 0, '? { ...i, done: !i.done }', undefined, 0.495, 1);
 hl('D10B', 1, 'return { ...t, items }');
 hl('D12', 2, '? { ...i, done: !i.done }');
-hl('D15', 1, 'const next = tasks.map', undefined, 0.12, 0.3);
-hl('D15', 1, 'return { ...t, items }', undefined, 0.3, 0.42);
-hl('D15', 1, '? { ...i, done: !i.done }', undefined, 0.42, 0.52);
-hl('D15', 1, 'if (t.id !== id) return t', undefined, 0.52, 0.66);
+hl('D15', 1, 'const next = tasks.map', undefined, 0.084, 0.146); // E03 G8 r1 M3: on the words
+hl('D15', 1, 'return { ...t, items }', undefined, 0.146, 0.192);
+hl('D15', 1, '? { ...i, done: !i.done }', undefined, 0.192, 0.27);
+hl('D15', 1, 'if (t.id !== id) return t', undefined, 0.27, 0.398);
 const codeFocus = (f: number) => {
   let v: [number, number] | undefined;
   for (const s of CODE_FOCUS) if (f >= s.from && f < s.to) v = s.v;
@@ -631,7 +631,7 @@ const POINTER: PointerMove[] = [
   // C3: the second card's box, type; wait at the first Delete
   show(at('C3', 1)),
   go(at('C3', 1) + 1, centre(noteBox('e3-s6-saved', 1)), clickNote, true),
-  go(at('C3', 2) + 4, {x: centre(btnR('e3-s6-type-08', 'Delete', 0)).x + 40, y: centre(btnR('e3-s6-type-08', 'Delete', 0)).y + 30}, at('C3', 2) + 40),
+  go(at('C3', 2) + 4, centre(btnR('e3-s6-type-08', 'Delete', 0)) /* E03 G8 r1 M2: rests on the FIRST card's Delete during the hold */, at('C3', 2) + 40),
   go(at('C4', 0), centre(btnR('e3-s6-type-08', 'Delete', 0)), del1, true),
   rest(del1 + 12),
   hide(at('C5', 0)),
