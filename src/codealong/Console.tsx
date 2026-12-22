@@ -8,7 +8,7 @@ import React from 'react';
 import {FONT, MONO, K} from './tokens';
 
 export type ConsoleMsg = {type: string; text: string};
-export type ConsoleRow = {text: string; count: number; info?: boolean; cleared?: boolean /* Chrome's grey 'Console was cleared' line */};
+export type ConsoleRow = {text: string; count: number; info?: boolean; cleared?: boolean /* Chrome's grey 'Console was cleared' line */; error?: boolean /* optional: Chrome's red error row */};
 
 /** Chrome's grouping: consecutive identical messages become one row with a count; debug level hidden by default. */
 export const groupConsole = (msgs: ConsoleMsg[]): ConsoleRow[] => {
@@ -71,8 +71,8 @@ export const ConsolePanel: React.FC<{
                 padding: '7px 16px 6px',
                 boxSizing: 'border-box',
                 borderBottom: '1px solid #EEF0F2',
-                color: '#202124',
-                background: inFocus ? 'rgba(79,140,255,0.16)' : undefined,
+                color: r.error ? '#C5221F' : '#202124',
+                background: inFocus ? 'rgba(79,140,255,0.16)' : r.error ? '#FCEBEB' : undefined,
                 boxShadow: inFocus ? `inset 5px 0 0 ${K.focusBar}` : undefined,
                 lineHeight: '30px',
               }}

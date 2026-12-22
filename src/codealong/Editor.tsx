@@ -17,6 +17,8 @@ export type EditorProps = {
   h: number;
   f: number;
   project: string;
+  /** Optional title-bar text; by default the project name when the tree is shown, else "Visual Studio Code". */
+  title?: string;
   tree: TreeItem[] | null;
   treeReveal?: number;
   treeFocus?: string | 'ALL';
@@ -130,7 +132,7 @@ export const EditorWindow: React.FC<EditorProps> = (p) => {
         {['#FF5F57', '#FEBC2E', '#28C840'].map((c) => (
           <span key={c} style={{width: 14, height: 14, borderRadius: 7, background: c, opacity: 0.85}} />
         ))}
-        <span style={{flex: 1, textAlign: 'center', color: K.dim, fontSize: 20, marginRight: 60}}>{p.tree ? p.project : 'Visual Studio Code'}</span>
+        <span style={{flex: 1, textAlign: 'center', color: K.dim, fontSize: 20, marginRight: 60}}>{p.title ?? (p.tree ? p.project : 'Visual Studio Code')}</span>
       </div>
       <div style={{flex: 1, display: 'flex', minHeight: 0}}>
         {p.sidebar > 4 ? (

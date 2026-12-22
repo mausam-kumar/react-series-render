@@ -1,0 +1,349 @@
+{
+ "fps": 30,
+ "total": 17877,
+ "provisional": true,
+ "note": "ESTIMATE from word counts at 155 wpm plus marked holds (lessons/V03CA/script_src.py); the voice builder overwrites it",
+ "scenes": [
+  {
+   "id": "A1",
+   "from": 0,
+   "dur": 583,
+   "cues": {},
+   "sents": [
+    18,
+    196,
+    385
+   ],
+   "problems": []
+  },
+  {
+   "id": "A2",
+   "from": 583,
+   "dur": 406,
+   "cues": {},
+   "sents": [
+    18
+   ],
+   "problems": []
+  },
+  {
+   "id": "A2B",
+   "from": 989,
+   "dur": 131,
+   "cues": {},
+   "sents": [
+    18
+   ],
+   "problems": []
+  },
+  {
+   "id": "A3",
+   "from": 1120,
+   "dur": 562,
+   "cues": {},
+   "sents": [
+    18,
+    91,
+    269
+   ],
+   "problems": []
+  },
+  {
+   "id": "A4",
+   "from": 1682,
+   "dur": 520,
+   "cues": {},
+   "sents": [
+    18,
+    334,
+    406
+   ],
+   "problems": []
+  },
+  {
+   "id": "A5",
+   "from": 2202,
+   "dur": 651,
+   "cues": {},
+   "sents": [
+    18,
+    154,
+    290,
+    474
+   ],
+   "problems": []
+  },
+  {
+   "id": "A6",
+   "from": 2853,
+   "dur": 594,
+   "cues": {},
+   "sents": [
+    18,
+    228,
+    438
+   ],
+   "problems": []
+  },
+  {
+   "id": "A7",
+   "from": 3447,
+   "dur": 678,
+   "cues": {},
+   "sents": [
+    18,
+    218,
+    396
+   ],
+   "problems": []
+  },
+  {
+   "id": "B1",
+   "from": 4125,
+   "dur": 700,
+   "cues": {},
+   "sents": [
+    18,
+    281,
+    544
+   ],
+   "problems": []
+  },
+  {
+   "id": "B2",
+   "from": 4825,
+   "dur": 583,
+   "cues": {},
+   "sents": [
+    18,
+    218,
+    375
+   ],
+   "problems": []
+  },
+  {
+   "id": "B3",
+   "from": 5408,
+   "dur": 767,
+   "cues": {},
+   "sents": [
+    18,
+    154,
+    375
+   ],
+   "problems": []
+  },
+  {
+   "id": "B4",
+   "from": 6175,
+   "dur": 350,
+   "cues": {},
+   "sents": [
+    18,
+    38,
+    227
+   ],
+   "problems": []
+  },
+  {
+   "id": "B4B",
+   "from": 6525,
+   "dur": 426,
+   "cues": {},
+   "sents": [
+    18,
+    249
+   ],
+   "problems": []
+  },
+  {
+   "id": "B5",
+   "from": 6951,
+   "dur": 657,
+   "cues": {},
+   "sents": [
+    18,
+    143,
+    459
+   ],
+   "problems": []
+  },
+  {
+   "id": "B5B",
+   "from": 7608,
+   "dur": 659,
+   "cues": {},
+   "sents": [
+    18,
+    366
+   ],
+   "problems": []
+  },
+  {
+   "id": "C1",
+   "from": 8267,
+   "dur": 737,
+   "cues": {},
+   "sents": [
+    18,
+    292
+   ],
+   "problems": []
+  },
+  {
+   "id": "C2",
+   "from": 9004,
+   "dur": 562,
+   "cues": {},
+   "sents": [
+    18,
+    249,
+    438
+   ],
+   "problems": []
+  },
+  {
+   "id": "C3",
+   "from": 9566,
+   "dur": 574,
+   "cues": {},
+   "sents": [
+    18,
+    270
+   ],
+   "problems": []
+  },
+  {
+   "id": "C3B",
+   "from": 10140,
+   "dur": 542,
+   "cues": {},
+   "sents": [
+    18,
+    302
+   ],
+   "problems": []
+  },
+  {
+   "id": "C3C",
+   "from": 10682,
+   "dur": 437,
+   "cues": {},
+   "sents": [
+    18,
+    154
+   ],
+   "problems": []
+  },
+  {
+   "id": "C4",
+   "from": 11119,
+   "dur": 932,
+   "cues": {},
+   "sents": [
+    18,
+    450,
+    703
+   ],
+   "problems": []
+  },
+  {
+   "id": "D1",
+   "from": 12051,
+   "dur": 920,
+   "cues": {},
+   "sents": [
+    18,
+    302,
+    502,
+    796
+   ],
+   "problems": []
+  },
+  {
+   "id": "D2",
+   "from": 12971,
+   "dur": 889,
+   "cues": {},
+   "sents": [
+    18,
+    122,
+    364,
+    669
+   ],
+   "problems": []
+  },
+  {
+   "id": "E1",
+   "from": 13860,
+   "dur": 784,
+   "cues": {},
+   "sents": [
+    18,
+    313,
+    639
+   ],
+   "problems": []
+  },
+  {
+   "id": "E2",
+   "from": 14644,
+   "dur": 687,
+   "cues": {},
+   "sents": [
+    18,
+    154,
+    248,
+    426
+   ],
+   "problems": []
+  },
+  {
+   "id": "E3",
+   "from": 15331,
+   "dur": 435,
+   "cues": {},
+   "sents": [
+    18,
+    133,
+    258
+   ],
+   "problems": []
+  },
+  {
+   "id": "E3B",
+   "from": 15766,
+   "dur": 521,
+   "cues": {},
+   "sents": [
+    18,
+    260
+   ],
+   "problems": []
+  },
+  {
+   "id": "E4",
+   "from": 16287,
+   "dur": 722,
+   "cues": {},
+   "sents": [
+    18,
+    355
+   ],
+   "problems": []
+  },
+  {
+   "id": "Z1",
+   "from": 17009,
+   "dur": 868,
+   "cues": {},
+   "sents": [
+    18,
+    270,
+    449,
+    701
+   ],
+   "problems": []
+  }
+ ]
+}

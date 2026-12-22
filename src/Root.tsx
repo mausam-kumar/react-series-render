@@ -3,6 +3,11 @@ import {Composition} from 'remotion';
 import {V01, V01_TOTAL} from './lessons/V01/V01';
 import {V02, V02_TOTAL} from './lessons/V02/V02';
 import {V01CA, V01CA_TOTAL} from './lessons/V01CA/V01CA';
+import {V02CA, V02CA_TOTAL} from './lessons/V02CA/V02CA';
+import {V03CA, V03CA_TOTAL} from './lessons/V03CA/V03CA';
+import {E01, E01_TOTAL} from './lessons/E01/E01';
+import {E02, E02_TOTAL} from './lessons/E02/E02';
+import {E03, E03_TOTAL} from './lessons/E03/E03';
 
 // One <Composition> per React-series video (id = VNN, 1920x1080, 30 fps).
 export const RemotionRoot: React.FC = () => (
@@ -11,5 +16,11 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V02" component={V02} durationInFrames={V02_TOTAL} fps={30} width={1920} height={1080} />
     {/* code-along format sample (production/FORMAT-CODEALONG.md) */}
     <Composition id="V01CA" component={V01CA} durationInFrames={V01CA_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="V02CA" component={V02CA} durationInFrames={V02CA_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="V03CA" component={V03CA} durationInFrames={V03CA_TOTAL} fps={30} width={1920} height={1080} />
+    {/* Episode 1 of plan v2: V01CA + V02CA + V03CA as three chapters, one voice (lessons/E01) */}
+    <Composition id="E01" component={E01} durationInFrames={E01_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="E02" component={E02} durationInFrames={E02_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="E03" component={E03} durationInFrames={E03_TOTAL} fps={30} width={1920} height={1080} />
   </>
 );
