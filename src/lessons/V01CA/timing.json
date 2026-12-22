@@ -1,0 +1,399 @@
+{
+ "fps": 30,
+ "total": 21302,
+ "scenes": [
+  {
+   "id": "A1",
+   "from": 0,
+   "dur": 528,
+   "cues": {},
+   "sents": [
+    18,
+    251,
+    400
+   ],
+   "problems": []
+  },
+  {
+   "id": "A2",
+   "from": 528,
+   "dur": 771,
+   "cues": {},
+   "sents": [
+    18,
+    223,
+    434,
+    521
+   ],
+   "problems": []
+  },
+  {
+   "id": "A3",
+   "from": 1299,
+   "dur": 742,
+   "cues": {},
+   "sents": [
+    18,
+    221,
+    383,
+    500
+   ],
+   "problems": []
+  },
+  {
+   "id": "A3B",
+   "from": 2041,
+   "dur": 772,
+   "cues": {},
+   "sents": [
+    18,
+    188,
+    352,
+    497
+   ],
+   "problems": []
+  },
+  {
+   "id": "A4",
+   "from": 2813,
+   "dur": 505,
+   "cues": {},
+   "sents": [
+    18,
+    149,
+    373
+   ],
+   "problems": []
+  },
+  {
+   "id": "A5",
+   "from": 3318,
+   "dur": 537,
+   "cues": {},
+   "sents": [
+    18,
+    263,
+    454
+   ],
+   "problems": []
+  },
+  {
+   "id": "B1",
+   "from": 3855,
+   "dur": 592,
+   "cues": {},
+   "sents": [
+    18,
+    191,
+    272,
+    463
+   ],
+   "problems": []
+  },
+  {
+   "id": "B2",
+   "from": 4447,
+   "dur": 1000,
+   "cues": {},
+   "sents": [
+    18,
+    272,
+    449,
+    671,
+    835
+   ],
+   "problems": [
+    "words not heard: vite"
+   ]
+  },
+  {
+   "id": "C1",
+   "from": 5447,
+   "dur": 752,
+   "cues": {},
+   "sents": [
+    18,
+    246,
+    326,
+    541
+   ],
+   "problems": [
+    "words not heard: starter, vite, control"
+   ]
+  },
+  {
+   "id": "D1",
+   "from": 6199,
+   "dur": 670,
+   "cues": {},
+   "sents": [
+    18,
+    233,
+    452
+   ],
+   "problems": []
+  },
+  {
+   "id": "D2",
+   "from": 6869,
+   "dur": 653,
+   "cues": {},
+   "sents": [
+    18,
+    199,
+    418
+   ],
+   "problems": []
+  },
+  {
+   "id": "D2B",
+   "from": 7522,
+   "dur": 694,
+   "cues": {},
+   "sents": [
+    18,
+    290,
+    511
+   ],
+   "problems": []
+  },
+  {
+   "id": "D3",
+   "from": 8216,
+   "dur": 727,
+   "cues": {},
+   "sents": [
+    18,
+    379,
+    490
+   ],
+   "problems": []
+  },
+  {
+   "id": "D4",
+   "from": 8943,
+   "dur": 601,
+   "cues": {},
+   "sents": [
+    18,
+    179,
+    439
+   ],
+   "problems": [
+    "words not heard: refresh"
+   ]
+  },
+  {
+   "id": "D5",
+   "from": 9544,
+   "dur": 662,
+   "cues": {},
+   "sents": [
+    18,
+    247,
+    392
+   ],
+   "problems": []
+  },
+  {
+   "id": "D5B",
+   "from": 10206,
+   "dur": 471,
+   "cues": {},
+   "sents": [
+    18,
+    232
+   ],
+   "problems": []
+  },
+  {
+   "id": "D6",
+   "from": 10677,
+   "dur": 820,
+   "cues": {},
+   "sents": [
+    18,
+    256,
+    533
+   ],
+   "problems": []
+  },
+  {
+   "id": "D7",
+   "from": 11497,
+   "dur": 542,
+   "cues": {},
+   "sents": [
+    18,
+    207,
+    366
+   ],
+   "problems": []
+  },
+  {
+   "id": "E1",
+   "from": 12039,
+   "dur": 734,
+   "cues": {},
+   "sents": [
+    18,
+    164,
+    396
+   ],
+   "problems": []
+  },
+  {
+   "id": "E2",
+   "from": 12773,
+   "dur": 558,
+   "cues": {},
+   "sents": [
+    18,
+    312
+   ],
+   "problems": []
+  },
+  {
+   "id": "E2B",
+   "from": 13331,
+   "dur": 964,
+   "cues": {},
+   "sents": [
+    18,
+    270,
+    499,
+    677
+   ],
+   "problems": []
+  },
+  {
+   "id": "E3",
+   "from": 14295,
+   "dur": 372,
+   "cues": {},
+   "sents": [
+    18,
+    103,
+    155
+   ],
+   "problems": []
+  },
+  {
+   "id": "E4",
+   "from": 14667,
+   "dur": 898,
+   "cues": {},
+   "sents": [
+    18,
+    400,
+    707
+   ],
+   "problems": []
+  },
+  {
+   "id": "E5",
+   "from": 15565,
+   "dur": 874,
+   "cues": {},
+   "sents": [
+    18,
+    358,
+    563
+   ],
+   "problems": []
+  },
+  {
+   "id": "E6",
+   "from": 16439,
+   "dur": 702,
+   "cues": {
+    "h0": 406
+   },
+   "sents": [
+    18,
+    61,
+    264,
+    484
+   ],
+   "problems": [
+    "words not heard: calls, we'll"
+   ]
+  },
+  {
+   "id": "E7",
+   "from": 17141,
+   "dur": 842,
+   "cues": {},
+   "sents": [
+    18,
+    250,
+    468,
+    671
+   ],
+   "problems": []
+  },
+  {
+   "id": "F1",
+   "from": 17983,
+   "dur": 839,
+   "cues": {},
+   "sents": [
+    18,
+    143,
+    388,
+    649
+   ],
+   "problems": []
+  },
+  {
+   "id": "F2",
+   "from": 18822,
+   "dur": 642,
+   "cues": {},
+   "sents": [
+    18,
+    166,
+    310
+   ],
+   "problems": []
+  },
+  {
+   "id": "F3",
+   "from": 19464,
+   "dur": 659,
+   "cues": {},
+   "sents": [
+    18,
+    57,
+    262,
+    516
+   ],
+   "problems": []
+  },
+  {
+   "id": "F4",
+   "from": 20123,
+   "dur": 359,
+   "cues": {},
+   "sents": [
+    18
+   ],
+   "problems": []
+  },
+  {
+   "id": "Z1",
+   "from": 20482,
+   "dur": 820,
+   "cues": {},
+   "sents": [
+    18,
+    176,
+    335,
+    557
+   ],
+   "problems": [
+    "words not heard: vite"
+   ]
+  }
+ ]
+}
