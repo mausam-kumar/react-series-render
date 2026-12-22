@@ -8,6 +8,10 @@ import {V03CA, V03CA_TOTAL} from './lessons/V03CA/V03CA';
 import {E01, E01_TOTAL} from './lessons/E01/E01';
 import {E02, E02_TOTAL} from './lessons/E02/E02';
 import {E03, E03_TOTAL} from './lessons/E03/E03';
+import {E04, E04_TOTAL} from './lessons/E04/E04';
+import {E05, E05_TOTAL} from './lessons/E05/E05';
+import {E06, E06_TOTAL} from './lessons/E06/E06';
+import {E07, E07_TOTAL} from './lessons/E07/E07';
 
 // One <Composition> per React-series video (id = VNN, 1920x1080, 30 fps).
 export const RemotionRoot: React.FC = () => (
@@ -22,5 +26,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="E01" component={E01} durationInFrames={E01_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E02" component={E02} durationInFrames={E02_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E03" component={E03} durationInFrames={E03_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="E04" component={E04} durationInFrames={E04_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="E05" component={E05} durationInFrames={E05_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="E06" component={E06} durationInFrames={E06_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="E07" component={E07} durationInFrames={E07_TOTAL} fps={30} width={1920} height={1080} />
   </>
 );

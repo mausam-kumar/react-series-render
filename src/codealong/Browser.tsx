@@ -42,6 +42,9 @@ export const BrowserWindow: React.FC<{
   top?: boolean; // React addition: pin the crop to the top (see shotToWindow)
   consoleH?: number; // React addition: a DevTools console docked under the page (0 = closed)
   consolePanel?: React.ReactNode;
+  focusMargin?: number; // optional (E06+): how far the focus box draws outside its target (default 10, as before)
+  tabFocus?: boolean; // optional (E06+): outline the tab title (the page's document.title)
+  tabFontSize?: number; // optional (E06+): tab title size (default 20, as before)
 }> = (p) => {
   const barH = BROWSER_BAR;
   const urlH = BROWSER_URL;
@@ -68,7 +71,7 @@ export const BrowserWindow: React.FC<{
             <span key={c} style={{width: 13, height: 13, borderRadius: 7, background: c}} />
           ))}
         </div>
-        <div style={{height: 40, padding: '0 22px', background: '#FFFFFF', borderRadius: '10px 10px 0 0', display: 'flex', alignItems: 'center', fontSize: 20, color: '#3C4043', maxWidth: 360, whiteSpace: 'nowrap', overflow: 'hidden'}}>
+        <div style={{height: 40, padding: '0 22px', background: '#FFFFFF', borderRadius: '10px 10px 0 0', display: 'flex', alignItems: 'center', fontSize: p.tabFontSize ?? 20, color: '#3C4043', maxWidth: 360, whiteSpace: 'nowrap', overflow: 'hidden', outline: p.tabFocus ? `4px solid ${K.focusBar}` : undefined, outlineOffset: p.tabFocus ? -4 : undefined}}>
           {p.tabTitle}
         </div>
       </div>
@@ -98,10 +101,10 @@ export const BrowserWindow: React.FC<{
           <div
             style={{
               position: 'absolute',
-              left: ox + p.focus.x * scale - 10,
-              top: oy + p.focus.y * scale - 10,
-              width: p.focus.w * scale + 20,
-              height: p.focus.h * scale + 20,
+              left: ox + p.focus.x * scale - (p.focusMargin ?? 10),
+              top: oy + p.focus.y * scale - (p.focusMargin ?? 10),
+              width: p.focus.w * scale + 2 * (p.focusMargin ?? 10),
+              height: p.focus.h * scale + 2 * (p.focusMargin ?? 10),
               borderRadius: 12,
               border: `4px solid ${K.focusBar}`,
               boxShadow: '0 0 0 6px rgba(79,140,255,0.18)',

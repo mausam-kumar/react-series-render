@@ -37,7 +37,9 @@ export const ConsolePanel: React.FC<{
   rows: ConsoleRow[];
   focusRows?: [number, number]; // 0-based, inclusive: rows outlined together
   badgeFocus?: number; // one row whose count badge is outlined
-}> = ({w, h, rows, focusRows, badgeFocus}) => {
+  /** Optional (E07): text typed in Chrome's console filter box; the caller passes only the rows that match. Default: the grey placeholder. */
+  filter?: string;
+}> = ({w, h, rows, focusRows, badgeFocus, filter}) => {
   const tabs = ['Elements', 'Console', 'Sources', 'Network'];
   return (
     <div style={{width: w, height: h, background: '#FFFFFF', fontFamily: FONT, position: 'relative', overflow: 'hidden'}}>
@@ -54,7 +56,7 @@ export const ConsolePanel: React.FC<{
           <circle cx={10} cy={10} r={7} fill="none" stroke="#5F6368" strokeWidth={1.8} />
           <path d="M5 15 L15 5" stroke="#5F6368" strokeWidth={1.8} />
         </svg>
-        <div style={{flex: 1, height: 30, borderRadius: 6, background: '#F1F3F4', display: 'flex', alignItems: 'center', padding: '0 12px', fontSize: 19, color: '#80868B'}}>Filter</div>
+        <div style={{flex: 1, height: 30, borderRadius: 6, background: '#F1F3F4', display: 'flex', alignItems: 'center', padding: '0 12px', fontSize: 19, color: filter ? '#202124' : '#80868B'}}>{filter || 'Filter'}</div>
         <div style={{fontSize: 19, color: '#5F6368', whiteSpace: 'nowrap'}}>Default levels ▾</div>
       </div>
       <div style={{fontFamily: MONO, fontSize: CONSOLE_FONT, fontVariantLigatures: 'none'}}>
