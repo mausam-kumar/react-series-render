@@ -65,7 +65,7 @@ const {at, mid, beatEnd} = makeClock(timing);
 // ---------- layout: one mode at a time, changed only on a beat (each change has a spoken reason in the script)
 const MODES: [number, Mode][] = [
   [0, 'term'],
-  [at('B1', 0), 'editor'], // "we need a code editor … you can close the terminal now"
+  [mid('B1', 0, 0.74), 'editor'], // G8 r1: cross-fades as "Close the terminal now" is said (voice 2:13.49; pause before it 2:13.34)
   [at('B2', 0), 'editor+term'], // "open the editor's built-in terminal"
   [at('C1', 0), 'split'], // "open a browser … next to the editor, and hide the terminal panel"
 ];
@@ -233,7 +233,10 @@ app.sel(0, APP_TEMPLATE.length, mid('D1', 2, 0.55), mid('D1', 2, 0.75), mid('D1'
 app.add(0, 'export default function App() {\n', mid('D2', 0, 0.2), E('D2', 0));
 app.add(app.text().length, '  return <Board />\n}\n', mid('D2', 2, 0.35), E('D2', 2));
 app.add(app.text().length, '\nfunction Board() {\n', mid('D2B', 2, 0.45), E('D2B', 2));
-app.add(app.text().length, '  return (\n    <main>\n      <h1>Tasklane</h1>\n', mid('D3', 0, 0.1), E('D3', 0));
+// G8 r1: staged with the voice: "Type return and an opening round bracket" (4:34.6), "Inside, a main tag" (4:40.4), "and an H one" (~4:42.6)
+app.add(app.text().length, '  return (\n', mid('D3', 0, 0.03), mid('D3', 0, 0.4));
+app.add(app.text().length, '    <main>\n', mid('D3', 0, 0.5), mid('D3', 0, 0.62));
+app.add(app.text().length, '      <h1>Tasklane</h1>\n', mid('D3', 0, 0.67), E('D3', 0));
 app.add(app.text().length, '    </main>\n  )\n}\n', mid('D3', 1, 0.3), E('D3', 1));
 const save1 = mid('D3', 2, 0.8);
 checkStages(APP_TEMPLATE, app.list, APP_S1, 'App.tsx (s1)');
@@ -244,7 +247,7 @@ app.add(app.text().length, '  return (\n    <ul>\n', mid('D5', 1, 0.3), E('D5', 
 app.add(app.text().length, '      <TaskCard title="Write the plan" />\n', mid('D5', 2, 0.3), E('D5', 2));
 app.add(app.text().length, '      <TaskCard title="Build the demo" />\n      <TaskCard title="Record the video" />\n    </ul>\n  )\n}\n', mid('D5B', 1, 0.05), E('D5B', 1));
 app.add(app.text().length, '\nfunction TaskCard({ title }', mid('D6', 0, 0.35), E('D6', 0));
-app.add(app.text().length, ': { title: string }) {\n', mid('D6', 1, 0.05), mid('D6', 1, 0.45));
+app.add(app.text().length, ': { title: string }) {\n', mid('D6', 1, 0.33), mid('D6', 1, 0.52)); // G8 r1: at "Then type a colon" (6:07.48)
 app.add(app.text().length, '  return <li>{title}</li>\n}\n', mid('D6', 2, 0.05), mid('D6', 2, 0.5));
 app.add('      <h1>Tasklane</h1>', '\n      <TaskList />', mid('D7', 0, 0.55), E('D7', 0));
 const save2 = mid('D7', 1, 0.1);
@@ -362,6 +365,12 @@ const DIRTY: [number, number][] = [
   [APP_STAGES[s5First].typeFrom, save5],
 ];
 const isDirty = (f: number) => DIRTY.some(([a, b]) => f >= a && f < b);
+// G8 r1: no editor caret while we work in the browser (typing the URL, clicking, the console); it comes back when typing resumes
+const caretHidden = (f: number) =>
+  (f >= at('C1', 1) && f < (APP_STAGES[0].selectFrom ?? 0)) ||
+  (f >= at('E3', 1) && f < APP_STAGES[s4First].typeFrom) ||
+  (f >= at('E5', 0) && f < APP_STAGES[s5First].typeFrom) ||
+  f >= at('F2', 0);
 const TAB_FOCUS: Span<boolean>[] = [
   {from: at('D3', 2), to: save1 + 20, v: true},
   {from: at('D4', 2), to: at('D5', 0), v: true},
@@ -438,6 +447,7 @@ const visibleRows = (rows: ConsoleRow[]) => {
   return out;
 };
 const CONSOLE_FOCUS: Span<{rows?: [number, number]; badge?: number}>[] = [
+  {from: mid('E7', 0, 0.35), to: at('E7', 1), v: {rows: [1, 5]}}, // G8 r1: "React calls your component functions" (9:34.7): these rows
   {from: at('E6', 1), to: at('E6', 2), v: {rows: [1, 5]}},
   {from: at('E6', 2), to: at('E6', 3), v: {badge: 1}},
   {from: at('E7', 2), to: at('E7', 3), v: {rows: [1, 5]}},
@@ -491,8 +501,7 @@ const POINTER: PointerMove[] = [
   // B1: open App.tsx from the tree
   {at: at('B1', 2), x: 1100, y: 640, dur: 1},
   {at: at('B1', 2) + 2, x: rowCenter(treeAtB1, 'src/App.tsx').x, y: rowCenter(treeAtB1, 'src/App.tsx').y, dur: appClick - at('B1', 2) - 4, click: true},
-  {at: appClick + 16, x: 1500, y: 880, dur: 40},
-  {at: appClick + 60, x: 1500, y: 880, dur: 1, hide: true},
+  {at: appClick + 16, x: rowCenter(treeAtB1, 'src/App.tsx').x, y: rowCenter(treeAtB1, 'src/App.tsx').y, dur: 1, hide: true}, // G8 r1: hide after the click ring, never over the code
   // E3: click the like button
   {at: at('E3', 1), x: 1700, y: 760, dur: 1},
   {at: at('E3', 1) + 2, x: btnAt(0).x + 4, y: btnAt(0).y + 6, dur: click1 - at('E3', 1) - 2, click: true},
@@ -551,7 +560,7 @@ export const V01CA: React.FC = () => {
   return (
     <Desk>
       {!timing.provisional && <Audio src={staticFile('lessons/V01CA/voice.wav')} />}
-      <Place s={Lt.term}>{(w, h) => <TerminalWindow title="~/projects" steps={TERM} f={f} w={w} h={h} focus={active(TERM_FOCUS, f)} />}</Place>
+      <Place s={Lt.term}>{(w, h) => <TerminalWindow title={f >= cdEnter ? '~/projects/tasklane' : '~/projects'} steps={TERM} f={f} w={w} h={h} focus={active(TERM_FOCUS, f)} />}</Place>
       <Place s={Lt.editor}>
         {(w, h) => (
           <EditorWindow
@@ -570,7 +579,7 @@ export const V01CA: React.FC = () => {
             lang="tsx"
             scrollTop={glide(SCROLL_ALL, f)}
             focus={active(CODE_FOCUS, f)}
-            cursor={view ? view.cursor : null}
+            cursor={view && !caretHidden(f) ? view.cursor : null}
             selection={view ? view.selection : null}
             typing={!!view?.typing}
             panel={Lt.panel}
