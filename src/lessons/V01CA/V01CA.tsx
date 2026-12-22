@@ -68,6 +68,8 @@ export const V01CA_TOTAL = DEFAULT_TIMING.total;
 // Everything below depends on the timing, so it is built per timing (E01 passes its own; the default is ./timing.json).
 const build = (timing: Timing, opt: BuildOpt = {}) => {
   const {at, mid, beatEnd} = makeClock(timing);
+  // E01 (its own timing slice): its 1Z1 recap says "the console showed every card ran" on b1 and "the number on the button … the note" on b2 (E01 G8 r1 M1)
+  const inE01 = timing !== DEFAULT_TIMING;
 
   // ---------- layout: one mode at a time, changed only on a beat (each change has a spoken reason in the script)
   const MODES: [number, Mode][] = [
@@ -325,7 +327,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: mid('D6', 2, 0.6), to: at('D7', 0), v: one(mid('D6', 2, 0.6), 'return <li>')},
     {from: at('E2', 1), to: at('E2B', 0), v: one(at('E2', 1), 'const [likes')},
     {from: mid('E2B', 2, 0.9), to: at('E2B', 3), v: one(mid('E2B', 2, 0.9), '<button onClick')},
-    {from: at('Z1', 1), to: at('Z1', 2), v: [L(at('Z1', 1), 'function Board'), L(at('Z1', 1), 'const [likes')]},
+    {from: at('Z1', 1), to: inE01 ? at('Z1', 1) : at('Z1', 2), v: [L(at('Z1', 1), 'function Board'), L(at('Z1', 1), 'const [likes')]}, // E01: none (the console is the focus)
     {from: at('E7', 1), to: at('E7', 2), v: one(at('E7', 1), '<button onClick')},
   ];
 
@@ -460,7 +462,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: at('E7', 2), to: at('E7', 3), v: {rows: [1, 5]}},
     {from: mid('F3', 1, 0.5), to: at('F3', 2), v: {rows: [1, 5]}},
     {from: at('F4', 0) + 45, to: mid('F4', 0, 0.45), v: {rows: [1, 5]}}, // Render is…
-    {from: at('Z1', 2), to: mid('Z1', 2, 0.55), v: {rows: [1, 5]}},
+    inE01 ? {from: mid('Z1', 1, 0.35), to: at('Z1', 2), v: {rows: [1, 5]}} : {from: at('Z1', 2), to: mid('Z1', 2, 0.55), v: {rows: [1, 5]}},
   ];
 
   const inBrowser = (view: Rect, x: number, y: number, cH: number) => {
@@ -477,7 +479,8 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: at('F3', 2), to: at('F3', 3), v: {x: 603, y: 90, w: 74, h: 28}},
     {from: at('F3', 3), to: at('F4', 0), v: {x: 645, y: 135, w: 149, h: 27}},
     {from: mid('F4', 0, 0.45), to: at('Z1', 0), v: {x: 603, y: 90, w: 74, h: 28}}, // Commit is…: the button
-    {from: mid('Z1', 2, 0.55), to: at('Z1', 3), v: {x: 645, y: 135, w: 149, h: 27}}, // the note box
+    ...(inE01 ? [{from: mid('Z1', 2, 0.15), to: mid('Z1', 2, 0.62), v: {x: 603, y: 90, w: 74, h: 28}}] : []), // E01: the number on the button
+    {from: mid('Z1', 2, inE01 ? 0.7 : 0.55), to: at('Z1', 3), v: {x: 645, y: 135, w: 149, h: 27}}, // the note box
   ];
   const urlFocusSpans: Span<boolean>[] = [{from: at('C1', 2), to: at('C1', 3), v: true}, {from: at('Z1', 0), to: at('Z1', 1), v: true}];
   const urlAt = (f: number) => {

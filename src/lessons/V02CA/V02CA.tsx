@@ -206,7 +206,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: at('A7', 3), to: mid('A7', 3, 0.6), v: one(at('A7', 3), '<TaskList />')},
     {from: mid('A7', 3, 0.6), to: at('A8', 0), v: range(at('A7', 3), '<TaskCard title="Write', '<TaskCard title="Record')},
     {from: at('A8', 1), to: at('A8', 2), v: one(at('A8', 1), 'function TaskCard')},
-    {from: at('A8', 3), to: at('B1', 1), v: range(at('A8', 3), '<TaskCard title="Write', '<TaskCard title="Record')},
+    {from: at('A8', 3), to: mid('A8', 3, 0.5), v: range(at('A8', 3), '<TaskCard title="Write', '<TaskCard title="Record')}, // E01 G8 r1 S2: not held through the memo / Compiler line
     {from: at('B1', 1), to: at('B1', 2), v: range(at('B1', 1), '<button onClick={() => setLikes(likes', '      </button>')},
     {from: at('B2', 0), to: at('B2', 1), v: one(at('B2', 0), 'setLikes(0)')},
     {from: at('B4', 2), to: at('B4', 3), v: one(at('B4', 2), 'setLikes(0)')},

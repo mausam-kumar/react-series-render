@@ -227,7 +227,8 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {file: 'app', from: at('B4B', 1), to: at('B5', 0), v: one('app', at('B4B', 1), 'cardNumber = cardNumber')},
     {file: 'app', from: at('B5', 1), to: at('B5', 2), v: one('app', at('B5', 1), 'function TaskCard')},
     {file: 'app', from: at('B5', 2), to: at('B5B', 0), v: one('app', at('B5', 2), 'cardNumber = cardNumber')},
-    {file: 'main', from: at('C3B', 1), to: at('C4', 1), v: [L('main', at('C3B', 1), '  <StrictMode>'), L('main', at('C3B', 1), '  </StrictMode>,')]},
+    {file: 'main', from: at('C3B', 1), to: at('C3C', 0), v: [L('main', at('C3B', 1), '  <StrictMode>'), L('main', at('C3B', 1), '  </StrictMode>,')]}, // E01 G8 r1 S3: off during C3C (card outline is the focus)
+    {file: 'main', from: at('C4', 0), to: at('C4', 1), v: [L('main', at('C4', 0), '  <StrictMode>'), L('main', at('C4', 0), '  </StrictMode>,')]},
     {file: 'app', from: at('E1', 1), to: at('E1', 2), v: [L('app', at('E1', 1), '<TaskCard title="Write'), L('app', at('E1', 1), '<TaskCard title="Record')]},
     {file: 'app', from: at('E3B', 0), to: at('E3B', 1), v: one('app', at('E3B', 0), '#{number} {title}')},
     {file: 'app', from: at('E3B', 1), to: at('E4', 0), v: one('app', at('E3B', 1), 'setVotes(votes + 1)')},
