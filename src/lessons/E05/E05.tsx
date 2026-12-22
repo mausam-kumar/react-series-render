@@ -249,8 +249,8 @@ inFile(P.board);
 linesAfter('  const [hideDone, setHideDone] = useState(false)\n', "  const [query, setQuery] = useState('')\n", ...B('C7', 0, 0.05, 0.45));
 add(after('<FilterBar'), ' query={query} onQuery={setQuery}', mid('C7', 0, 0.5), E('C7', 0));
 linesAfter('    : tasks\n', '  const found = shown.filter(t =>\n    t.title.toLowerCase().includes(query.toLowerCase())\n  )\n', ...B('C7', 1, 0.2));
-replaceIn('tasks={shown}', 'shown', 'found', mid('C7', 2, 0.05), mid('C7', 2, 0.6));
-const saveV12 = saveAt(mid('C7', 2, 0.85), 'v12-board');
+replaceIn('tasks={shown}', 'shown', 'found', mid('C7', 2, 0.0), mid('C7', 2, 0.13));
+const saveV12 = saveAt(mid('C7', 2, 0.18), 'v12-board');
 linesAfter("import { FilterBar } from './FilterBar'\n", "\nconst COLUMNS: [Status, string][] = [\n  ['todo', 'To do'],\n  ['doing', 'Doing'],\n  ['done', 'Done'],\n]\n", ...B('C10', 0, 0.2));
 linesAfter('    t.title.toLowerCase().includes(query.toLowerCase())\n  )\n', '  const inColumn = (status: Status) =>\n    found.filter(t => t.status === status)\n', ...B('C10', 1, 0.25));
 replace('        <TaskList\n          tasks={found}\n          onMove={move}\n          onDelete={remove}\n          onToggleItem={toggleItem}\n          onEdit={setSelectedId}\n        />\n',
@@ -393,12 +393,12 @@ hl(P.board, 'C9', 1, '  const found = shown.filter', '    t.title.toLowerCase()'
 hl(P.board, 'C14', 2, '          <div key={status}>', '            <TaskList', 0.1);
 hl(P.board, 'C15', 0, "  const [query, setQuery]", undefined, 0.2, 0.55);
 hl(P.board, 'C15', 0, '  const inColumn = (status: Status) =>', '    found.filter(t => t.status === status)', 0.72);
-hl(P.board, 'D1', 1, '  function handleAdd() {', undefined, 0.3, 0.42);
-hl(P.board, 'D1', 1, '  function move(id: string', undefined, 0.42, 0.5);
-hl(P.board, 'D1', 1, '  function toggleItem(', undefined, 0.5, 0.6);
-hl(P.board, 'D1', 1, '  function rename(', undefined, 0.6, 0.67);
-hl(P.board, 'D1', 1, '  function remove(', undefined, 0.67, 0.74);
-hl(P.board, 'D1', 1, '  function sortByTitle(', undefined, 0.74, 0.84);
+hl(P.board, 'D1', 1, '  function handleAdd() {', undefined, 0.2, 0.32);
+hl(P.board, 'D1', 1, '  function move(id: string', undefined, 0.32, 0.4);
+hl(P.board, 'D1', 1, '  function toggleItem(', undefined, 0.4, 0.5);
+hl(P.board, 'D1', 1, '  function rename(', undefined, 0.5, 0.57);
+hl(P.board, 'D1', 1, '  function remove(', undefined, 0.57, 0.64);
+hl(P.board, 'D1', 1, '  function sortByTitle(', undefined, 0.64, 0.76);
 hl(P.reducer, 'D4', 0, "  | { type: 'added'", "  | { type: 'itemToggled'");
 hl(P.reducer, 'D6', 1, '? { ...t, status: action.status }', undefined, 0.45);
 hl(P.reducer, 'D7', 1, '      const unhandled: never = action');
@@ -873,7 +873,7 @@ const LABELS: Span<string>[] = [
   {from: at('A1', 0), to: at('A1', 1), v: "Chapter 1 · Calculate, don't store"},
   {from: at('B1', 0), to: at('B1', 1), v: 'Chapter 2 · Store the id, and one status'},
   {from: at('B3', 1), to: mid('B3', 1, 0.5), v: '⌘ A   /   Ctrl + A'},
-  {from: at('B11', 0), to: at('B11', 1), v: '⌃ `   /   Ctrl + `'},
+  {from: term1, to: at('B11', 1), v: '⌃ `   /   Ctrl + `'},
   {from: at('C1', 0), to: at('C1', 1), v: 'Chapter 3 · Lift state up, and group while rendering'},
   {from: at('D1', 0), to: at('D1', 1), v: 'Chapter 4 · useReducer with typed actions'},
   {from: at('D14', 0), to: at('D14', 1), v: '⌃ `   /   Ctrl + `'},
