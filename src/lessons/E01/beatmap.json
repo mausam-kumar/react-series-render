@@ -1,5 +1,56 @@
 {
  "note": "E01 beat -> original (scene, beat) list, per chapter (lessons/E01/script_src.py). Unlisted original beats are dropped (zero length); ch1 'pre' scenes play as the time-lapse and sit at negative frames.",
+ "pauses": [
+  {
+   "id": "1E5",
+   "beat": 2,
+   "frac": 0.682,
+   "next": "1E6",
+   "hold": 1.5
+  },
+  {
+   "id": "1F2",
+   "beat": 2,
+   "frac": 0.75,
+   "next": "1F3",
+   "hold": 1.5
+  },
+  {
+   "id": "2A5",
+   "beat": 2,
+   "frac": 0.65,
+   "next": "2A6",
+   "hold": 1.5
+  },
+  {
+   "id": "2B3",
+   "beat": 1,
+   "frac": 0.462,
+   "next": "2B4",
+   "hold": 1.5
+  },
+  {
+   "id": "2C6",
+   "beat": 2,
+   "frac": 0.781,
+   "next": "2C7",
+   "hold": 1.5
+  },
+  {
+   "id": "3B3",
+   "beat": 2,
+   "frac": 0.774,
+   "next": "3B4",
+   "hold": 1.5
+  },
+  {
+   "id": "3C1",
+   "beat": 1,
+   "frac": 0.806,
+   "next": "3C2",
+   "hold": 1.5
+  }
+ ],
  "ch1": {
   "comp": "V01CA",
   "prefix": "1",
@@ -576,6 +627,12 @@
      ]
     ]
    ],
+   "2D1": [
+    [],
+    [],
+    [],
+    []
+   ],
    "2A8": [
     [
      [
@@ -640,7 +697,9 @@
       "B2",
       2
      ]
-    ],
+    ]
+   ],
+   "2B2B": [
     [
      [
       "B2",
@@ -720,13 +779,13 @@
      ]
     ]
    ],
+   "2D2": [
+    [],
+    [],
+    [],
+    []
+   ],
    "2B5B": [
-    [
-     [
-      "B5B",
-      0
-     ]
-    ],
     [
      [
       "B5B",
@@ -880,19 +939,13 @@
       "C7B",
       0
      ]
-    ],
-    [
-     [
-      "C7B",
-      1
-     ]
-    ],
-    [
-     [
-      "C7B",
-      2
-     ]
     ]
+   ],
+   "2D3": [
+    [],
+    [],
+    [],
+    []
    ],
    "2C8": [
     [
