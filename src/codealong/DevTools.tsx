@@ -4,6 +4,8 @@
  * captured tab. Each shot is the tree area only (430 × 469 CSS px, captured at 3×). The panel shows Chrome's tab strip
  * (shot rows 0–27) and the tree scrolled to the app (shot rows treeTop…treeTop+treeH), so the lines we talk about are big
  * enough to read. A list of frames plays the real capture: each frame cross-fades into the next over `blend` frames.
+ * `zoom` (E01 G8 r3 S2): magnifies the tree around one point (shot CSS px) by z, so a small flash reads on a phone; the tab
+ * strip stays as it is, and the focus box follows the zoom.
  */
 import React from 'react';
 import {Img, staticFile} from 'remotion';
@@ -26,7 +28,8 @@ export const ElementsShotPanel: React.FC<{
   treeTop: number; // first tree row shown (shot CSS px)
   focus?: DevToolsBox | null;
   blend?: number;
-}> = ({w, h, f, frames, treeTop, focus, blend = 6}) => {
+  zoom?: {z: number; cx: number; cy: number};
+}> = ({w, h, f, frames, treeTop, focus, blend = 6, zoom}) => {
   const s = w / DT_SHOT.w;
   const tabsH = DT_TABS_H * s;
   let i = 0;
@@ -37,26 +40,34 @@ export const ElementsShotPanel: React.FC<{
   const shot = (src: string, cropY: number, opacity: number) => (
     <Img src={staticFile(src)} style={{position: 'absolute', left: 0, top: -cropY * s, width: DT_SHOT.w * s, height: DT_SHOT.h * s, opacity}} />
   );
-  const layer = (cropY: number, top: number, height: number) => (
+  const treeH = h - tabsH;
+  const z = zoom?.z ?? 1;
+  const ox = (zoom?.cx ?? 0) * s; // zoom origin, in tree-layer px
+  const oy = ((zoom?.cy ?? treeTop) - treeTop) * s;
+  const layer = (cropY: number, top: number, height: number, zz = 1) => (
     <div style={{position: 'absolute', left: 0, top, width: w, height, overflow: 'hidden'}}>
-      {prev && a < 1 ? shot(prev[1], cropY, 1) : null}
-      {shot(cur[1], cropY, a)}
+      <div style={{position: 'absolute', inset: 0, transformOrigin: `${ox}px ${oy}px`, transform: zz !== 1 ? `scale(${zz})` : undefined}}>
+        {prev && a < 1 ? shot(prev[1], cropY, 1) : null}
+        {shot(cur[1], cropY, a)}
+      </div>
     </div>
   );
-  const treeH = h - tabsH;
+  // the focus box in tree-layer px, through the zoom
+  const fx = (x: number) => ox + (x * s - ox) * z;
+  const fy = (y: number) => oy + ((y - treeTop) * s - oy) * z;
   return (
     <div style={{width: w, height: h, position: 'relative', overflow: 'hidden', background: '#FCFCFC'}}>
       {layer(0, 0, tabsH)}
       <div style={{position: 'absolute', left: 0, right: 0, top: tabsH - 1, height: 1, background: '#D3E3FD'}} />
-      {layer(treeTop, tabsH, treeH)}
+      {layer(treeTop, tabsH, treeH, z)}
       {focus ? (
         <div
           style={{
             position: 'absolute',
-            left: focus.x * s - 8,
-            top: tabsH + (focus.y - treeTop) * s - 6,
-            width: focus.w * s + 16,
-            height: focus.h * s + 12,
+            left: fx(focus.x) - 8,
+            top: tabsH + fy(focus.y) - 6,
+            width: focus.w * s * z + 16,
+            height: focus.h * s * z + 12,
             borderRadius: 10,
             border: `4px solid ${K.focusBar}`,
             boxShadow: '0 0 0 6px rgba(79,140,255,0.18)',

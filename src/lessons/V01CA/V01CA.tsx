@@ -22,6 +22,8 @@ import {
   CONSOLE_BAR_H,
   CONSOLE_ROW_H,
   CONSOLE_TABS_H,
+  DT_SHOT,
+  DT_TABS_H,
   Desk,
   DevToolsBox,
   DevToolsFrames,
@@ -312,7 +314,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
         cut("\n  const btn = document.querySelector('button')", mid('G4', 0, 0.2), mid('G4', 0, 0.3), mid('G4', 0, 0.34));
         cut(', btn?.textContent', mid('G4', 0, 0.44), mid('G4', 0, 0.49), mid('G4', 0, 0.52));
         cut(', page:', mid('G4', 0, 0.55), mid('G4', 0, 0.59), mid('G4', 0, 0.62));
-        const saveB = mid('G4', 0, 0.72);
+        const saveB = mid('G4', 0, 0.66);
         checkStages(APP_TEMPLATE, app.list, APP_S5, 'App.tsx (E01: experiment removed, back to s5)');
         return {first, saveP, delFirst, saveB};
       })()
@@ -443,11 +445,11 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
   // E01 only (hasG): the clicks and clears of G and H; hBack = the dock shows the console again (inside E01's diagram 1J1)
   const gClear1 = G ? mid('G2', 0, 0.55) : 0;
   const gClick = G ? mid('G3', 0, 0.55) : 0;
-  const gClear2 = G ? mid('G4', 0, 0.9) : 0;
+  const gClear2 = G ? Math.max(mid('G4', 0, 0.92), G.saveB + 12 + 32) : 0; // G8 r3 S5: the save's console stays ~1 s
   const hTab = G ? mid('H1', 0, 0.82) : 0;
   const hClick = G ? mid('H1', 2, 0.68) : 0;
   const hReplay = G ? mid('H2', 1, E01_REPLAY.frac) : 0;
-  const hBack = G ? Math.round((scene('H2').from + scene('H2').dur + scene('Z1').from) / 2) : 0;
+  const hBack = G ? mid('Z1', 0, 0.4) : 0; // G8 r3 M2: "Switch DevTools back to the Console tab" (E01 1Z1 b0): the click
   const E1SHOT = (n: string) => `lessons/E01/${n}.png`;
 
   const SHOTS: [number, string, Rect][] = [
@@ -467,6 +469,9 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
           [gClick + 5, E1SHOT('e1c-peek-click'), VIEW_PAGE],
           [G.saveB + 15, E1SHOT('e1c-back-saved'), VIEW_PAGE],
           [hClick + 5, E1SHOT('e1c-flash-click'), VIEW_PAGE],
+          // G8 r3 S3: the replay replays the page too: Likes: 4 (the page just before that click) until the replayed flash
+          [hReplay, E1SHOT('e1c-back-saved'), VIEW_PAGE],
+          [hReplay + 15 + Math.round((3 * 266 * 30) / 1000), E1SHOT('e1c-flash-click'), VIEW_PAGE],
         ] as [number, string, Rect][])
       : []),
   ];
@@ -558,13 +563,13 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     ...(G
       ? [
           {from: at('G3', 1), to: mid('G3', 1, 0.45), v: {x: 603, y: 90, w: 74, h: 28}}, // "The page now says four"
-          {from: hReplay + E01_REPLAY.frames - 12, to: hBack, v: {x: 645, y: 135, w: 149, h: 27}}, // "the note is still there"
+          {from: hReplay + E01_REPLAY.frames - 12, to: scene('H2').from + scene('H2').dur, v: {x: 645, y: 135, w: 149, h: 27}}, // "the note is still there"
         ]
       : []),
     ...(inE01 ? [{from: mid('Z1', 2, 0.15), to: mid('Z1', 2, 0.62), v: {x: 603, y: 90, w: 74, h: 28}}] : []), // E01: the number on the button
     {from: mid('Z1', 2, inE01 ? 0.7 : 0.55), to: at('Z1', 3), v: {x: 645, y: 135, w: 149, h: 27}}, // the note box
   ];
-  const urlFocusSpans: Span<boolean>[] = [{from: at('C1', 2), to: at('C1', 3), v: true}, {from: at('Z1', 0), to: at('Z1', 1), v: true}];
+  const urlFocusSpans: Span<boolean>[] = [{from: at('C1', 2), to: at('C1', 3), v: true}, ...(inE01 ? [] : [{from: at('Z1', 0), to: at('Z1', 1), v: true}])]; // E01: its 1Z1 b0 is the switch back to the Console tab
   const urlAt = (f: number) => {
     if (f < url.from) return '';
     if (f < url.to + 1) return 'localhost:5173'.slice(0, Math.round(14 * prog(f, url.from, url.to)));
@@ -581,6 +586,8 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
   const REST = {x: 1780, y: 340}; // empty page area right of the button: the pointer waits here, never over text
   const clearBtn = {x: BR_SPLIT.x + 30, y: BR_SPLIT.y + BR_SPLIT.h - CONSOLE_H + CONSOLE_TABS_H + CONSOLE_BAR_H / 2};
   const elemTab = {x: BR_SPLIT.x + 66, y: BR_SPLIT.y + BR_SPLIT.h - CONSOLE_H + CONSOLE_TABS_H / 2}; // the kit console's "Elements" tab (E01)
+  const dtS = BR_SPLIT.w / DT_SHOT.w; // the real Elements panel's scale: its "Console" tab sits at shot x ≈ 172 (E01 1Z1)
+  const consoleTab = {x: BR_SPLIT.x + 172 * dtS, y: BR_SPLIT.y + BR_SPLIT.h - CONSOLE_H + (DT_TABS_H * dtS) / 2};
   const POINTER: PointerMove[] = [
     // the opening: the pointer drifts while the first terms are explained (never a still screen for long)
     {at: 6, x: 1640, y: 930, dur: 1},
@@ -636,6 +643,11 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
           {at: mid('H1', 2, 0.3), x: btnAt(CONSOLE_H).x + 4, y: btnAt(CONSOLE_H).y + 6, dur: hClick - mid('H1', 2, 0.3), click: true},
           {at: hClick + 14, x: REST.x, y: REST.y, dur: 40},
           {at: hClick + 80, x: REST.x, y: REST.y, dur: 1, hide: true},
+          // 1Z1 b0 (G8 r3 M2): back to the Console tab, on the real panel's own tab strip
+          {at: at('Z1', 0), x: 1700, y: 700, dur: 1},
+          {at: at('Z1', 0) + 2, x: consoleTab.x, y: consoleTab.y + 4, dur: hBack - at('Z1', 0) - 2, click: true},
+          {at: hBack + 14, x: REST.x, y: REST.y, dur: 40},
+          {at: hBack + 80, x: REST.x, y: REST.y, dur: 1, hide: true},
         ]
       : []),
   ];
@@ -682,6 +694,15 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
       ]
     : [];
   const elementsShown = (f: number) => !!G && f >= hTab + 2 && f < hBack;
+  // G8 r3 S2: zoom in on the button node for the live flash (from "Click Likes, and watch") through the replay, so the flash
+  // reads on a phone; back out before the note box is outlined
+  const zoomIn = G ? at('H1', 2) : 0;
+  const zoomOut = G ? hReplay + E01_REPLAY.frames - 26 : 0;
+  const dtZoom = (f: number) => {
+    const p = Math.min(fade(f, zoomIn, 15), 1 - fade(f, zoomOut, 15));
+    const e = 1 - Math.pow(1 - p, 3);
+    return {z: 1 + 1.3 * e, cx: 97, cy: 150}; // at 2.3×: rows <h1> … <ul>, the <button> tag in full
+  };
 
   const render = (f: number, keepLabel?: (text: string) => boolean, audio = true) => {
     const Lt = layoutAt(MODES, f);
@@ -747,7 +768,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
               consoleH={cH}
               consolePanel={
                 elementsShown(f) ? (
-                  <ElementsShotPanel w={w} h={CONSOLE_H} f={f} frames={DT_FRAMES} treeTop={92} focus={active(DT_FOCUS, f) ?? null} />
+                  <ElementsShotPanel w={w} h={CONSOLE_H} f={f} frames={DT_FRAMES} treeTop={92} focus={active(DT_FOCUS, f) ?? null} zoom={dtZoom(f)} />
                 ) : (
                 <ConsolePanel
                   w={w}

@@ -80,7 +80,7 @@ const Line: React.FC<{x1: number; y1: number; x2: number; y2: number; o?: number
   );
 };
 
-type DProps = {f: number; beats: number[]; opacity: number};
+type DProps = {f: number; beats: number[]; opacity: number; cue?: number /* optional: the frame of the scene's timed word (timing.json cues.h0) */};
 
 // =====================================================================================================================
 // 2D1 · DG2 RENDER-TREE
@@ -248,14 +248,14 @@ export const ChildrenElementDiagram: React.FC<DProps> = ({f, beats, opacity}) =>
 // 1J1 · DG4 COMMIT-DIFF (E01 chapter 1): before the click vs this render. b0: both trees; b1: pairs turn "same", top-down,
 // and the button's text turns pink; b2: the one change goes to the page, and a pointer to Episode 4.
 // =====================================================================================================================
-export const CommitDiffDiagram: React.FC<DProps> = ({f, beats, opacity}) => {
+export const CommitDiffDiagram: React.FC<DProps> = ({f, beats, opacity, cue}) => {
   const [t0, t1, t2] = beats;
   const PANEL = [{x: 110, title: 'before the click', n: '4'}, {x: 1010, title: 'this render', n: '5'}];
   const PW = 800;
   const Y = [200, 400, 640];
   const grow = (side: number, level: number) => fade(f, t0 + side * 30 + level * 8, 12);
   const same = (level: number): Keys => [[t1 + 6 + level * 14, 'same']];
-  const pinkP = fade(f, t1 + 6 + 1 * 14 + 30, 10); // after the second level turns green, the text turns pink
+  const pinkP = fade(f, cue ?? t1 + 6 + 1 * 14 + 30, 10); // G8 r3 S1: on the word "different" (E01.tsx passes its frame)
   const a2 = fade(f, t2, 12);
   const a2b = fade(f, t2 + 45, 12);
   const legend = fade(f, t1, 10);

@@ -23,7 +23,7 @@
  */
 import React from 'react';
 import {Audio, Series, interpolate, staticFile, useCurrentFrame} from 'remotion';
-import {Desk, Label, TitleCard, fade, makeClock} from '../../codealong';
+import {Desk, Label, SceneTiming, TitleCard, fade, makeClock} from '../../codealong';
 import timingJson from './timing.json';
 import beatmapJson from './beatmap.json';
 import v01Json from '../V01CA/timing.json';
@@ -36,7 +36,7 @@ import {ChildrenElementDiagram, CommitDiffDiagram, RenderTreeDiagram, SameValueG
 
 const timing = timingJson as unknown as Timing;
 export const E01_TOTAL = timing.total;
-const {at, mid, scene, end} = makeClock(timing);
+const {at, mid, scene, end, beatEnd} = makeClock(timing);
 /** The last 3 s of a scene's speech (before its 0.6 s tail): where a chapter's checkpoint label goes. */
 const last3s = (id: string) => ({from: end(id) - 18 - 90, to: end(id) - 18});
 const V01 = v01Json as unknown as Timing;
@@ -162,8 +162,13 @@ const Overlay: React.FC = () => {
 };
 
 // ---------- full-screen diagrams (1J1 in ch1; 2D1–2D3 in ch2): scene id -> component; parts appear on the scene's beats
-const DIAGRAMS: {id: string; C: typeof RenderTreeDiagram}[] = [
-  {id: '1J1', C: CommitDiffDiagram},
+// 1J1 (G8 r3 S1): the button's text turns pink on the word "different". The voice build times it (script.json cue h0 →
+// timing.json cues.h0, scene-relative frames). Until a build has it, the word's place in beat 1 by word count
+// ("Board, the heading, … in both. Only the button's text is | different": 18 of 22 words) over the beat's speech.
+const wordCue = (id: string, beat: number, before: number, of: number) => (s: SceneTiming) =>
+  s.cues?.h0 !== undefined ? s.from + s.cues.h0 : Math.round(at(id, beat) + (beatEnd(id, beat) - at(id, beat) - 9) * (before / of));
+const DIAGRAMS: {id: string; C: typeof RenderTreeDiagram; cue?: (s: SceneTiming) => number}[] = [
+  {id: '1J1', C: CommitDiffDiagram, cue: wordCue('1J1', 1, 18, 22)},
   {id: '2D1', C: RenderTreeDiagram},
   {id: '2D2', C: SameValueGateDiagram},
   {id: '2D3', C: ChildrenElementDiagram},
@@ -179,7 +184,7 @@ const Diagram: React.FC = () => {
     const out = Math.max(endF - 14, endF - TAIL);
     const o = Math.min(fade(f, s.from, 12), 1 - fade(f, out, Math.max(1, Math.min(12, endF - out))));
     const beats = (s.sents ?? [0]).map((_, k) => at(d.id, k));
-    return <d.C f={f} beats={beats} opacity={o} />;
+    return <d.C f={f} beats={beats} opacity={o} cue={d.cue?.(s)} />;
   }
   return null;
 };
