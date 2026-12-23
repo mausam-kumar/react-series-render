@@ -12,3 +12,4 @@ export * from './Pointer';
 export * from './stages';
 export * from './Console';
 export * from './TitleCard';
+export * from './DevTools';

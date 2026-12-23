@@ -30,6 +30,8 @@ export type EditorProps = {
   lang?: Lang;
   scrollTop?: number; // first visible line (0-based, may be fractional)
   focus?: [number, number]; // 1-based, inclusive
+  /** An area focus inside one line (a blue outline round those characters; other lines dim): line 1-based, cols 0-based [from, to). */
+  focusCols?: {line: number; from: number; to: number};
   cursor?: Pos | null;
   selection?: {from: Pos; to: Pos} | null;
   typing?: boolean;
@@ -159,7 +161,10 @@ export const EditorWindow: React.FC<EditorProps> = (p) => {
                   const ln = lines[i];
                   const n = i + 1;
                   const inFocus = p.focus && n >= p.focus[0] && n <= p.focus[1];
-                  const dim = p.focus && !inFocus;
+                  const fc = p.focusCols && p.focusCols.line === n ? p.focusCols : null;
+                  const dim = (p.focus && !inFocus) || (p.focusCols && p.focusCols.line !== n);
+                  // the area outline, on the row that holds those columns
+                  const area = fc && fc.from >= r.start && fc.from < Math.max(r.end, r.start + 1) ? [fc.from - r.start + r.indent, Math.min(fc.to, r.end) - r.start + r.indent] : null;
                   // selection on this row (in character columns of the line)
                   let sel: [number, number] | null = null;
                   if (p.selection) {
@@ -180,6 +185,9 @@ export const EditorWindow: React.FC<EditorProps> = (p) => {
                       <span style={{width: gutterW, flex: 'none', textAlign: 'right', paddingRight: 28, boxSizing: 'border-box', color: inFocus ? '#C6CAD3' : K.gutter, opacity: dim ? 0.5 : 1}}>{r.first ? n : ''}</span>
                       <span style={{position: 'relative', whiteSpace: 'pre', opacity: dim ? 0.45 : 1}}>
                         {sel ? <span style={{position: 'absolute', left: sel[0] * charW, width: (sel[1] - sel[0]) * charW, top: 4, bottom: 4, background: K.select}} /> : null}
+                        {area ? (
+                          <span style={{position: 'absolute', left: area[0] * charW - 6, width: (area[1] - area[0]) * charW + 12, top: 2, bottom: 2, borderRadius: 8, border: `3px solid ${K.focusBar}`, background: K.focus, boxSizing: 'border-box'}} />
+                        ) : null}
                         <span style={{position: 'relative'}}>
                           {' '.repeat(r.indent)}
                           {toks.map((tk, k) => (

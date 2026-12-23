@@ -208,7 +208,6 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: at('A8', 1), to: at('A8', 2), v: one(at('A8', 1), 'function TaskCard')},
     {from: at('A8', 3), to: mid('A8', 3, 0.5), v: range(at('A8', 3), '<TaskCard title="Write', '<TaskCard title="Record')}, // E01 G8 r1 S2: not held through the memo / Compiler line
     {from: at('B1', 1), to: at('B1', 2), v: range(at('B1', 1), '<button onClick={() => setLikes(likes', '      </button>')},
-    {from: at('B2', 0), to: at('B2', 1), v: one(at('B2', 0), 'setLikes(0)')},
     {from: at('B4', 2), to: at('B4', 3), v: one(at('B4', 2), 'setLikes(0)')},
     {from: at('B5', 1), to: mid('B5', 2, 0.6), v: one(at('B5', 1), 'function Board')},
     {from: mid('B5', 2, 0.6), to: at('B5B', 0), v: one(at('B5', 1), 'setLikes(0)')},
@@ -226,6 +225,17 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: at('C8', 3), to: at('Z1', 0), v: range(at('C8', 3), '<Panel>', '</Panel>')},
     {from: at('Z1', 1), to: at('Z1', 2), v: one(at('Z1', 1), 'setLikes(0)')},
     {from: at('Z1', 2), to: at('Z1', 3), v: range(at('Z1', 2), '<Panel>', '</Panel>')},
+  ];
+
+  /** Area focus inside a line: the arrow function `() =>` on the Reset line (B2 b0, "See the arrow at the start…"; E01 G8 r2 S6). */
+  const colsOf = (f: number, lineNeedle: string, part: string) => {
+    const line = L(f, lineNeedle);
+    const from = appView(f).text.split('\n')[line - 1].indexOf(part);
+    if (from < 0) throw new Error(`V02CA: "${part}" not on the line of "${lineNeedle}"`);
+    return {line, from, to: from + part.length};
+  };
+  const CODE_AREA: Span<{line: number; from: number; to: number}>[] = [
+    {from: at('B2', 0), to: at('B2', 1), v: colsOf(at('B2', 0), 'setLikes(0)', '() =>')},
   ];
 
   // ---------- tab: the unsaved dot from the first keystroke of an edit until its save
@@ -458,11 +468,13 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     return {text: s.v, opacity: Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))};
   };
 
-  const render = (f: number, keepLabel?: (text: string) => boolean, audio = true, startView?: Rect, windowTitle?: string) => {
+  const render = (f: number, keepLabel?: (text: string) => boolean, audio = true, startView?: Rect, windowTitle?: string, startShot?: string) => {
     const Lt = layoutAt(MODES, f);
     const lab = labelAt(f, keepLabel);
     const v = appView(f);
-    const bs = shotState(f);
+    const s0 = shotState(f);
+    const first = SHOTS[0][1];
+    const bs = startShot ? {...s0, shot: s0.shot === first ? startShot : s0.shot, prevShot: s0.prevShot === first ? startShot : s0.prevShot} : s0;
     const cf = active(CONSOLE_FOCUS, f);
     const all = consoleRows(f);
     const rows = visibleRows(all);
@@ -486,6 +498,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
               lang="tsx"
               scrollTop={glide(SCROLL_ALL, f)}
               focus={active(CODE_FOCUS, f)}
+              focusCols={active(CODE_AREA, f)}
               cursor={!caretHidden(f) ? v.cursor : null}
               selection={v.selection}
               typing={v.typing}
@@ -546,9 +559,11 @@ const built = (t: Timing) => {
  * keepLabel: which of this lesson's labels to show (E01 shows chapter titles itself and drops the "Part" labels).
  * startView: the browser crop used until the A2 reload (E01: chapter 1's crop, so the join doesn't jump).
  * windowTitle: the editor's title bar (E01: "tasklane", as in chapters 1 and 3).
+ * startShot: the page shown until the A2 reload instead of Episode 1's last capture (E01: chapter 1 now ends after its
+ * commit-depth scenes, on lessons/E01/e1c-flash-click, Likes: 5; its console is the same five rows of one Likes click).
  */
-export type V02CAProps = {timing?: Timing; keepLabel?: (text: string) => boolean; startView?: Rect; windowTitle?: string};
-export const V02CA: React.FC<V02CAProps> = ({timing, keepLabel, startView, windowTitle}) => {
+export type V02CAProps = {timing?: Timing; keepLabel?: (text: string) => boolean; startView?: Rect; windowTitle?: string; startShot?: string};
+export const V02CA: React.FC<V02CAProps> = ({timing, keepLabel, startView, windowTitle, startShot}) => {
   const f = useCurrentFrame();
-  return built(timing ?? DEFAULT_TIMING)(f, keepLabel, !timing, startView, windowTitle);
+  return built(timing ?? DEFAULT_TIMING)(f, keepLabel, !timing, startView, windowTitle, startShot);
 };

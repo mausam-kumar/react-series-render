@@ -23,7 +23,10 @@ import {
   CONSOLE_ROW_H,
   CONSOLE_TABS_H,
   Desk,
+  DevToolsBox,
+  DevToolsFrames,
   EditorWindow,
+  ElementsShotPanel,
   K,
   Label,
   Mode,
@@ -57,6 +60,7 @@ import {
 } from '../../codealong';
 import timingJson from './timing.json';
 import {APP_S1, APP_S2, APP_S3, APP_S4, APP_S5, APP_TEMPLATE, CONSOLE} from './files.gen';
+import {APP_PEEK, CONSOLE_E01} from '../E01/files.gen';
 
 export type Timing = {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 const DEFAULT_TIMING = timingJson as unknown as Timing;
@@ -64,12 +68,19 @@ type BuildOpt = Record<string, never>;
 /** The crop of our pages in the browser (E01's chapter 2 starts on it). */
 export const V01CA_VIEW_PAGE: Rect = {x: 470, y: 6, w: 380, h: 230};
 export const V01CA_TOTAL = DEFAULT_TIMING.total;
+/** E01's 1H2 replay (E01.tsx shows its label): it starts at this fraction of H2's beat 1 and lasts this many frames. */
+export const E01_REPLAY = {frac: 0.06, frames: 15 + 155 + 12}; // 155 = the real frames at 1/3 speed (1.73 s × 3)
 
 // Everything below depends on the timing, so it is built per timing (E01 passes its own; the default is ./timing.json).
 const build = (timing: Timing, opt: BuildOpt = {}) => {
-  const {at, mid, beatEnd} = makeClock(timing);
+  const {at, mid, beatEnd, scene} = makeClock(timing);
   // E01 (its own timing slice): its 1Z1 recap says "the console showed every card ran" on b1 and "the number on the button … the note" on b2 (E01 G8 r1 M1)
   const inE01 = timing !== DEFAULT_TIMING;
+  // E01's commit depth (owner 2026-12-23, "Add all three"): E01 adds scenes G1–G4 and H1–H2 to this lesson's timing, after F4
+  // (lessons/E01/script_src.py EXTRA1). G: Board logs the button's text while it renders (the old number: render runs before
+  // commit), then the experiment is removed. H: the real DevTools Elements panel shows only the changed text node flash.
+  // Real captures of one run continuing V01CA's end state: lessons/E01/captures (e1c-*; make_steps.py header).
+  const hasG = inE01 && timing.scenes.some((s) => s.id === 'G1');
 
   // ---------- layout: one mode at a time, changed only on a beat (each change has a spoken reason in the script)
   const MODES: [number, Mode][] = [
@@ -282,7 +293,31 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
   const s5First = app.list.length;
   app.add('  return <li>{title}', ' <input placeholder="Note" />', mid('F1', 2, 0.1), mid('F1', 2, 0.6));
   const save5 = mid('F1', 3, 0.2);
-  const APP_STAGES = checkStages(APP_TEMPLATE, app.list, APP_S5, 'App.tsx (s5)');
+  checkStages(APP_TEMPLATE, app.list, APP_S5, 'App.tsx (s5)');
+  // E01 only (hasG): type the experiment (lessons/E01/steps/c1-peek), save; later delete it piece by piece, back to s5, save
+  const G = hasG
+    ? (() => {
+        const first = app.list.length;
+        app.add('function Board() {', "\n  const btn = document.querySelector('button')", mid('G1', 1, 0.3), mid('G1', 1, 0.8));
+        app.add("console.log('Board rendered", ', page:', mid('G1', 2, 0.36), mid('G1', 2, 0.52));
+        app.add("console.log('Board rendered, page:'", ', btn?.textContent', mid('G1', 2, 0.7), E('G1', 2));
+        const saveP = mid('G1', 3, 0.42);
+        checkStages(APP_TEMPLATE, app.list, APP_PEEK, 'App.tsx (E01 experiment, lessons/E01/steps/c1-peek)');
+        const delFirst = app.list.length;
+        const cut = (piece: string, a: number, b: number, d: number) => {
+          const i = app.text().indexOf(piece);
+          if (i < 0 || app.text().indexOf(piece, i + 1) >= 0) throw new Error(`V01CA (E01): "${piece}" not found once`);
+          app.sel(i, piece.length, a, b, d);
+        };
+        cut("\n  const btn = document.querySelector('button')", mid('G4', 0, 0.2), mid('G4', 0, 0.3), mid('G4', 0, 0.34));
+        cut(', btn?.textContent', mid('G4', 0, 0.44), mid('G4', 0, 0.49), mid('G4', 0, 0.52));
+        cut(', page:', mid('G4', 0, 0.55), mid('G4', 0, 0.59), mid('G4', 0, 0.62));
+        const saveB = mid('G4', 0, 0.72);
+        checkStages(APP_TEMPLATE, app.list, APP_S5, 'App.tsx (E01: experiment removed, back to s5)');
+        return {first, saveP, delFirst, saveB};
+      })()
+    : null;
+  const APP_STAGES = app.list;
   checkSpeed(APP_STAGES);
 
   const appView = (f: number) => stagesAt(APP_TEMPLATE, APP_STAGES, f);
@@ -316,7 +351,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     return keys;
   })();
   // chosen views: the whole small file while talking about it (after the stage-driven keys, by frame)
-  const SCROLL_ALL: [number, number][] = ([...SCROLL, [at("D7", 2), 0], [at("E7", 1), 6], [at("F1", 1), 21], [at("Z1", 0), 6]] as [number, number][]).sort((a, b) => a[0] - b[0]);
+  const SCROLL_ALL: [number, number][] = ([...SCROLL, [at("D7", 2), 0], [at("E7", 1), 6], [at("F1", 1), 21], [at("Z1", 0), 6], ...(hasG ? [[at('G1', 0) + 10, 0]] : [])] as [number, number][]).sort((a, b) => a[0] - b[0]);
 
   const CODE_FOCUS: Span<[number, number]>[] = [
     {from: at('D1', 1), to: at('D1', 2), v: [7, 7]},
@@ -329,6 +364,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: mid('E2B', 2, 0.9), to: at('E2B', 3), v: one(mid('E2B', 2, 0.9), '<button onClick')},
     {from: at('Z1', 1), to: inE01 ? at('Z1', 1) : at('Z1', 2), v: [L(at('Z1', 1), 'function Board'), L(at('Z1', 1), 'const [likes')]}, // E01: none (the console is the focus)
     {from: at('E7', 1), to: at('E7', 2), v: one(at('E7', 1), '<button onClick')},
+    ...(G ? [{from: at('G3', 2), to: beatEnd('G3', 2), v: [L(at('G3', 2), 'const btn'), L(at('G3', 2), "console.log('Board rendered, page")] as [number, number]}] : []), // E01: the experiment
   ];
 
   // =====================================================================================================================
@@ -372,6 +408,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     [APP_STAGES[s3First].typeFrom, save3],
     [APP_STAGES[s4First].typeFrom, save4],
     [APP_STAGES[s5First].typeFrom, save5],
+    ...(G ? ([[APP_STAGES[G.first].typeFrom, G.saveP], [APP_STAGES[G.delFirst].selectFrom ?? 0, G.saveB]] as [number, number][]) : []),
   ];
   const isDirty = (f: number) => DIRTY.some(([a, b]) => f >= a && f < b);
   // G8 r1: no editor caret while we work in the browser (typing the URL, clicking, the console); it comes back when typing resumes
@@ -379,7 +416,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     (f >= at('C1', 1) && f < (APP_STAGES[0].selectFrom ?? 0)) ||
     (f >= at('E3', 1) && f < APP_STAGES[s4First].typeFrom) ||
     (f >= at('E5', 0) && f < APP_STAGES[s5First].typeFrom) ||
-    f >= at('F2', 0);
+    (f >= at('F2', 0) && !(G && ((f >= at('G1', 1) && f < G.saveP) || (f >= at('G4', 0) && f < G.saveB))));
   const TAB_FOCUS: Span<boolean>[] = [
     {from: at('D3', 2), to: save1 + 20, v: true},
     {from: at('D4', 2), to: at('D5', 0), v: true},
@@ -403,6 +440,15 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
   const noteClick = mid('F2', 0, 0.55);
   const noteTyped = typeSpan(mid('F2', 0, 0.62), 10, beatEnd('F2', 0) - 2);
   const click3 = mid('F3', 0, 0.55);
+  // E01 only (hasG): the clicks and clears of G and H; hBack = the dock shows the console again (inside E01's diagram 1J1)
+  const gClear1 = G ? mid('G2', 0, 0.55) : 0;
+  const gClick = G ? mid('G3', 0, 0.55) : 0;
+  const gClear2 = G ? mid('G4', 0, 0.9) : 0;
+  const hTab = G ? mid('H1', 0, 0.82) : 0;
+  const hClick = G ? mid('H1', 2, 0.68) : 0;
+  const hReplay = G ? mid('H2', 1, E01_REPLAY.frac) : 0;
+  const hBack = G ? Math.round((scene('H2').from + scene('H2').dur + scene('Z1').from) / 2) : 0;
+  const E1SHOT = (n: string) => `lessons/E01/${n}.png`;
 
   const SHOTS: [number, string, Rect][] = [
     [pageLoad, SHOT('ca-template'), VIEW_TEMPLATE],
@@ -415,6 +461,14 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     [save5 + 15, SHOT('ca-s5-saved'), VIEW_PAGE],
     [noteTyped.to, SHOT('ca-s5-typed'), VIEW_PAGE],
     [click3 + 5, SHOT('ca-s5-click'), VIEW_PAGE],
+    ...(G
+      ? ([
+          [G.saveP + 15, E1SHOT('e1c-peek-saved'), VIEW_PAGE],
+          [gClick + 5, E1SHOT('e1c-peek-click'), VIEW_PAGE],
+          [G.saveB + 15, E1SHOT('e1c-back-saved'), VIEW_PAGE],
+          [hClick + 5, E1SHOT('e1c-flash-click'), VIEW_PAGE],
+        ] as [number, string, Rect][])
+      : []),
   ];
   const shotState = (f: number) => {
     let i = -1;
@@ -434,7 +488,23 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
   const AFTER_CLICK2 = [CLEARED, ...groupConsole(CONSOLE['ca-s4-click'])];
   const AFTER_SAVE5 = [...AFTER_CLICK2, ...groupConsole(CONSOLE['ca-s5-saved'])];
   const AFTER_CLICK3 = [CLEARED, ...groupConsole(CONSOLE['ca-s5-click'])];
+  const GE = (n: string) => {
+    if (!CONSOLE_E01[n]) throw new Error(`V01CA (E01): no captured console for ${n}`);
+    return groupConsole(CONSOLE_E01[n]);
+  };
+  const E_PEEK_SAVED = [...AFTER_CLICK3, ...GE('e1c-peek-saved')];
+  const E_PEEK_CLICK = [CLEARED, ...GE('e1c-peek-click')];
+  const E_BACK_SAVED = [...E_PEEK_CLICK, ...GE('e1c-back-saved')];
+  const E_H_CLICK = [CLEARED, ...GE('e1c-flash-click')];
   const consoleRows = (f: number): ConsoleRow[] => {
+    if (G) {
+      if (f >= hClick + 4) return E_H_CLICK;
+      if (f >= gClear2) return [CLEARED];
+      if (f >= G.saveB + 12) return E_BACK_SAVED;
+      if (f >= gClick + 4) return E_PEEK_CLICK;
+      if (f >= gClear1) return [CLEARED];
+      if (f >= G.saveP + 12) return E_PEEK_SAVED;
+    }
     if (f >= click3 + 4) return AFTER_CLICK3;
     if (f >= clear2) return [CLEARED];
     if (f >= save5 + 12) return AFTER_SAVE5;
@@ -463,6 +533,12 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: mid('F3', 1, 0.5), to: at('F3', 2), v: {rows: [1, 5]}},
     {from: at('F4', 0) + 45, to: mid('F4', 0, 0.45), v: {rows: [1, 5]}}, // Render is…
     inE01 ? {from: mid('Z1', 1, 0.35), to: at('Z1', 2), v: {rows: [1, 5]}} : {from: at('Z1', 2), to: mid('Z1', 2, 0.55), v: {rows: [1, 5]}},
+    ...(G
+      ? [
+          {from: G.saveP + 14, to: at('G2', 0), v: {rows: [AFTER_CLICK3.length, AFTER_CLICK3.length] as [number, number]}}, // "Board rendered, page: Likes: 3"
+          {from: mid('G3', 1, 0.45), to: at('G3', 2), v: {rows: [1, 1] as [number, number]}}, // the click's: still "Likes: 3"
+        ]
+      : []),
   ];
 
   const inBrowser = (view: Rect, x: number, y: number, cH: number) => {
@@ -478,7 +554,13 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {from: at('F3', 1), to: mid('F3', 1, 0.5), v: {x: 645, y: 135, w: 149, h: 27}},
     {from: at('F3', 2), to: at('F3', 3), v: {x: 603, y: 90, w: 74, h: 28}},
     {from: at('F3', 3), to: at('F4', 0), v: {x: 645, y: 135, w: 149, h: 27}},
-    {from: mid('F4', 0, 0.45), to: at('Z1', 0), v: {x: 603, y: 90, w: 74, h: 28}}, // Commit is…: the button
+    {from: mid('F4', 0, 0.45), to: hasG ? at('G1', 0) : at('Z1', 0), v: {x: 603, y: 90, w: 74, h: 28}}, // Commit is…: the button
+    ...(G
+      ? [
+          {from: at('G3', 1), to: mid('G3', 1, 0.45), v: {x: 603, y: 90, w: 74, h: 28}}, // "The page now says four"
+          {from: hReplay + E01_REPLAY.frames - 12, to: hBack, v: {x: 645, y: 135, w: 149, h: 27}}, // "the note is still there"
+        ]
+      : []),
     ...(inE01 ? [{from: mid('Z1', 2, 0.15), to: mid('Z1', 2, 0.62), v: {x: 603, y: 90, w: 74, h: 28}}] : []), // E01: the number on the button
     {from: mid('Z1', 2, inE01 ? 0.7 : 0.55), to: at('Z1', 3), v: {x: 645, y: 135, w: 149, h: 27}}, // the note box
   ];
@@ -498,6 +580,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
   const noteAt = inBrowser(VIEW_PAGE, 700, 148, CONSOLE_H);
   const REST = {x: 1780, y: 340}; // empty page area right of the button: the pointer waits here, never over text
   const clearBtn = {x: BR_SPLIT.x + 30, y: BR_SPLIT.y + BR_SPLIT.h - CONSOLE_H + CONSOLE_TABS_H + CONSOLE_BAR_H / 2};
+  const elemTab = {x: BR_SPLIT.x + 66, y: BR_SPLIT.y + BR_SPLIT.h - CONSOLE_H + CONSOLE_TABS_H / 2}; // the kit console's "Elements" tab (E01)
   const POINTER: PointerMove[] = [
     // the opening: the pointer drifts while the first terms are explained (never a still screen for long)
     {at: 6, x: 1640, y: 930, dur: 1},
@@ -533,6 +616,28 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     {at: at('F3', 0), x: btnAt(CONSOLE_H).x + 4, y: btnAt(CONSOLE_H).y + 6, dur: click3 - at('F3', 0), click: true},
     {at: click3 + 14, x: REST.x, y: REST.y, dur: 40},
     {at: click3 + 80, x: REST.x, y: REST.y, dur: 1, hide: true},
+    ...(G
+      ? [
+          // G2: clear; G3: click; G4: clear (E01)
+          {at: at('G2', 0), x: 1700, y: 700, dur: 1},
+          {at: at('G2', 0) + 2, x: clearBtn.x + 4, y: clearBtn.y + 6, dur: gClear1 - at('G2', 0) - 2, click: true},
+          {at: gClear1 + 14, x: REST.x, y: REST.y, dur: 40},
+          {at: at('G3', 0), x: btnAt(CONSOLE_H).x + 4, y: btnAt(CONSOLE_H).y + 6, dur: gClick - at('G3', 0), click: true},
+          {at: gClick + 14, x: REST.x, y: REST.y, dur: 40},
+          {at: gClick + 80, x: REST.x, y: REST.y, dur: 1, hide: true},
+          {at: G.saveB + 2, x: 1700, y: 700, dur: 1},
+          {at: G.saveB + 4, x: clearBtn.x + 4, y: clearBtn.y + 6, dur: gClear2 - G.saveB - 4, click: true},
+          {at: gClear2 + 14, x: REST.x, y: REST.y, dur: 40},
+          {at: gClear2 + 80, x: REST.x, y: REST.y, dur: 1, hide: true},
+          // H1: the Elements tab, then Likes
+          {at: at('H1', 0), x: 1700, y: 700, dur: 1},
+          {at: at('H1', 0) + 2, x: elemTab.x, y: elemTab.y + 4, dur: hTab - at('H1', 0) - 2, click: true},
+          {at: hTab + 3, x: REST.x, y: REST.y, dur: 30}, // off the tab strip at once: the real panel's tabs sit elsewhere
+          {at: mid('H1', 2, 0.3), x: btnAt(CONSOLE_H).x + 4, y: btnAt(CONSOLE_H).y + 6, dur: hClick - mid('H1', 2, 0.3), click: true},
+          {at: hClick + 14, x: REST.x, y: REST.y, dur: 40},
+          {at: hClick + 80, x: REST.x, y: REST.y, dur: 1, hide: true},
+        ]
+      : []),
   ];
 
   // =====================================================================================================================
@@ -554,6 +659,29 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
     if (!s) return null;
     return {text: s.v, opacity: Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))};
   };
+
+  // ---------- E01 (hasG): the real Elements panel (lessons/E01/captures/e1c-dt-*): before the click, the 7 frames the burst
+  // caught after it (ms after the click, from the capture log), then after; H2 replays the same frames at a third of the speed
+  const DT = (n: string) => `lessons/E01/e1c-dt-${n}.png`;
+  const FLASH_MS = [266, 477, 697, 913, 1125, 1330, 1527]; // capture run 4 (captures/e1c-browser.json notes)
+  const ms = (x: number) => Math.round((x * 30) / 1000);
+  const DT_FRAMES: DevToolsFrames = G
+    ? [
+        [0, DT('before')],
+        ...FLASH_MS.map((t, i) => [hClick + ms(t), DT(`flash-${i + 1}`)] as [number, string]),
+        [hClick + ms(1727), DT('after')],
+        [hReplay, DT('before')],
+        ...FLASH_MS.map((t, i) => [hReplay + 15 + ms(3 * t), DT(`flash-${i + 1}`)] as [number, string]),
+        [hReplay + 15 + ms(3 * 1727), DT('after')],
+      ]
+    : [];
+  const DT_FOCUS: Span<DevToolsBox>[] = G
+    ? [
+        {from: mid('H1', 1, 0.3), to: at('H1', 2), v: {x: 60, y: 140, w: 100, h: 48}}, // <button>, "Likes: ", "4"
+        {from: at('H2', 0), to: at('H2', 1), v: {x: 70, y: 172, w: 26, h: 16}}, // "5"
+      ]
+    : [];
+  const elementsShown = (f: number) => !!G && f >= hTab + 2 && f < hBack;
 
   const render = (f: number, keepLabel?: (text: string) => boolean, audio = true) => {
     const Lt = layoutAt(MODES, f);
@@ -618,6 +746,9 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
               focus={active(BROWSER_FOCUS, f) ?? null}
               consoleH={cH}
               consolePanel={
+                elementsShown(f) ? (
+                  <ElementsShotPanel w={w} h={CONSOLE_H} f={f} frames={DT_FRAMES} treeTop={92} focus={active(DT_FOCUS, f) ?? null} />
+                ) : (
                 <ConsolePanel
                   w={w}
                   h={CONSOLE_H}
@@ -625,6 +756,7 @@ const build = (timing: Timing, opt: BuildOpt = {}) => {
                   focusRows={cf?.rows ? [cf.rows[0] - shift, cf.rows[1] - shift] : undefined}
                   badgeFocus={cf?.badge !== undefined ? cf.badge - shift : undefined}
                 />
+                )
               }
             />
           )}

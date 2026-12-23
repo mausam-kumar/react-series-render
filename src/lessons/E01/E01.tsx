@@ -12,9 +12,12 @@
  *     and in the chapter slice it sits at negative frames, so the screen at 1D1 is exactly V01CA's at D1.
  * Labels: only E01's own: the chapter title at each chapter's "In chapter …" beat, and "Checkpoint: e01-chN" on each
  * chapter's last 3 s of speech (ch1, ch2: over the recap's end; ch3: the next-episode line) (plan v2 §2). The chapters' "Part" labels (and ch1's shortcut labels, no longer spoken) are dropped.
- * Joins: ch2 starts on ch1's last screen (V02CA was built for it; startView keeps ch1's crop until V02CA's reload);
+ * Commit depth (owner 2026-12-23, "Add all three"): ch1 has E01-only scenes after 1F4: 1G1–1G4 and 1H1–1H2 are played by
+ * V01CA as extra scenes G1–H2 (added to V01CA's timing below, after F4; V01CA.tsx `hasG`), and 1J1 is a full-screen diagram.
+ * Joins: ch2 starts on ch1's last screen (V02CA was built for it; startView keeps ch1's crop until V02CA's reload; startShot is
+ * ch1's new last capture, lessons/E01/e1c-flash-click, since the depth scenes clicked Likes twice more);
  * ch3 starts on ch2's last screen with the console open, and its A2B reloads the page (V03CA `join`).
- * Diagrams (owner 2026-12-23; FORMAT-CODEALONG.md §5): ch2's scenes 2D1, 2D2, 2D3 are full-screen diagrams (./Diagrams.tsx), drawn
+ * Diagrams (owner 2026-12-23; FORMAT-CODEALONG.md §5): ch1's 1J1 and ch2's 2D1, 2D2, 2D3 are full-screen diagrams (./Diagrams.tsx), drawn
  * over the chapter. They map no V02CA beat, so V02CA's screen simply waits underneath; each fades in at its scene start and
  * out over the scene's tail, after "Back to the code". Each part appears on its own beat (at(scene, k)).
  */
@@ -26,10 +29,10 @@ import beatmapJson from './beatmap.json';
 import v01Json from '../V01CA/timing.json';
 import v02Json from '../V02CA/timing.json';
 import v03Json from '../V03CA/timing.json';
-import {V01CA, V01CA_VIEW_PAGE, Timing} from '../V01CA/V01CA';
+import {E01_REPLAY, V01CA, V01CA_VIEW_PAGE, Timing} from '../V01CA/V01CA';
 import {V02CA, V02CA_END} from '../V02CA/V02CA';
 import {V03CA} from '../V03CA/V03CA';
-import {ChildrenElementDiagram, RenderTreeDiagram, SameValueGateDiagram} from './Diagrams';
+import {ChildrenElementDiagram, CommitDiffDiagram, RenderTreeDiagram, SameValueGateDiagram} from './Diagrams';
 
 const timing = timingJson as unknown as Timing;
 export const E01_TOTAL = timing.total;
@@ -42,7 +45,7 @@ const V03 = v03Json as unknown as Timing;
 
 type BeatMap = Record<string, [string, number][][]>;
 type ChapterMap = {comp: string; prefix: string; map: BeatMap; pre?: string[]; timelapse?: string[]};
-type Pause = {id: string; beat: number; frac: number; next: string; hold: number};
+type Pause = {id: string; beat: number; next: string; hold: number};
 const BEATMAP = beatmapJson as unknown as {ch1: ChapterMap; ch2: ChapterMap; ch3: ChapterMap; pauses: Pause[]};
 
 /** A chapter composition's timing, taken from E01's timing (see the header). */
@@ -98,7 +101,17 @@ const START_1 = scene('1S1').from; // the opening title card (1S1), then the tim
 const START_1B = scene('1D1').from; // chapter 1 proper
 const START_2 = scene('2A1').from;
 const START_3 = scene('3A1').from;
-const T1 = sliceTiming(V01, BEATMAP.ch1, START_1B, START_2);
+// V01CA's timing plus the E01-only scenes (their own lengths don't matter: each maps one E01 beat to one beat), after F4
+const EXTRA1 = ['G1', 'G2', 'G3', 'G4', 'H1', 'H2'];
+const V01X: Timing = (() => {
+  const i = V01.scenes.findIndex((s) => s.id === 'F4') + 1;
+  const extra = EXTRA1.map((id) => {
+    const n = (scene('1' + id).sents ?? [0]).length;
+    return {id, from: 0, dur: 30 * n, sents: Array.from({length: n}, (_, k) => 30 * k)};
+  });
+  return {...V01, scenes: [...V01.scenes.slice(0, i), ...extra, ...V01.scenes.slice(i)]};
+})();
+const T1 = sliceTiming(V01X, BEATMAP.ch1, START_1B, START_2);
 const T2 = sliceTiming(V02, BEATMAP.ch2, START_2, START_3);
 const T3 = sliceTiming(V03, BEATMAP.ch3, START_3, timing.total);
 
@@ -113,8 +126,10 @@ const lapse = (f: number) => Math.round(interpolate(f + START_1, LAPSE_IN, LAPSE
 export const E01_LAPSE_SPEED = (LAPSE_OUT[4] - LAPSE_OUT[1]) / (LAPSE_IN[4] - LAPSE_IN[1]); // about 10× overall
 
 // ---------- E01's own labels: chapter titles only (checkpoint names go in the description: FORMAT §4, owner rule wins over plan v2) (one label at a time; the chapters' labels never overlap them)
+const REPLAY_AT = mid('1H2', 1, E01_REPLAY.frac); // V01CA replays the real Elements frames slowed down (1H2 b1)
 const LABELS: {from: number; to: number; v: string}[] = [
   {from: at('1S2', 0), to: at('1S2', 1), v: 'Chapter 1 · Render and commit'},
+  {from: REPLAY_AT, to: REPLAY_AT + E01_REPLAY.frames, v: 'Replay · slowed down'},
   {from: at('2A1', 0), to: at('2A1', 1), v: 'Chapter 2 · Why the children render too'},
   {from: at('3A1', 0), to: at('3A1', 1), v: 'Chapter 3 · Why render must be pure'},
 ];
@@ -125,12 +140,18 @@ const ch3Labels = (t: string) => noParts(t) && !t.startsWith('⌥'); // the cons
 // ---------- predict prompts (owner 2026-12-23): "Pause the video and think about it." + a 1.5 s hold, with ONE label from that
 // sentence until the answer beat (the next scene's first beat). It wins over any other label in that span; none of E01's
 // own labels, and none the chapters keep (ch1/ch2: none; ch3: two shortcut labels, at A4 and D1), falls in these spans.
+// When it appears (E01 G8 r2 S5): counted back from the answer beat's start in timing.json (the next scene's sents[0]). The
+// scene ends with a fixed run: the prompt sentence (≈1.4–1.7 s at the approved voice), the hold, the 0.6 s tail and the
+// next scene's 0.6 s lead. So the prompt starts ≈ hold + 2.8–3.0 s before the answer (measured in E01: 4.09–4.38 s), and
+// the label comes PROMPT_LEAD_S before that, inside the ≥1.3 s question pause: after "…?" ends, before "Pause the video".
+// A word-share estimate drifted into the question itself (1E5, "Or more?"); this tracks every re-voice.
 const PAUSE_LABEL = '⏸  Pause and think';
-const TAIL_F = 18;
+const PROMPT_TO_ANSWER_S = 2.75; // prompt speech + tail + lead, without the hold (E01 measured: 4.09–4.38 s − 1.5 s hold)
+const PROMPT_LEAD_S = 0.5;
 const PAUSES = BEATMAP.pauses.map((p) => {
-  const a = at(p.id, p.beat);
-  const spoken = Math.max(1, end(p.id) - TAIL_F - Math.round(p.hold * 30) - a); // the beat's speech, without the hold and tail
-  return {from: a + Math.round(spoken * p.frac), to: at(p.next, 0), v: PAUSE_LABEL};
+  const answer = at(p.next, 0);
+  const from = answer - Math.round((p.hold + PROMPT_TO_ANSWER_S + PROMPT_LEAD_S) * 30);
+  return {from: Math.max(at(p.id, p.beat), from), to: answer, v: PAUSE_LABEL};
 });
 
 const Overlay: React.FC = () => {
@@ -140,8 +161,9 @@ const Overlay: React.FC = () => {
   return <Label text={s.v} opacity={Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))} />;
 };
 
-// ---------- full-screen diagrams (ch2): scene id -> component; parts appear on the scene's beats
+// ---------- full-screen diagrams (1J1 in ch1; 2D1–2D3 in ch2): scene id -> component; parts appear on the scene's beats
 const DIAGRAMS: {id: string; C: typeof RenderTreeDiagram}[] = [
+  {id: '1J1', C: CommitDiffDiagram},
   {id: '2D1', C: RenderTreeDiagram},
   {id: '2D2', C: SameValueGateDiagram},
   {id: '2D3', C: ChildrenElementDiagram},
@@ -188,7 +210,7 @@ export const E01: React.FC = () => (
         <V01CA timing={T1} keepLabel={noLabels} />
       </Series.Sequence>
       <Series.Sequence durationInFrames={START_3 - START_2}>
-        <V02CA timing={T2} keepLabel={noParts} startView={V01CA_VIEW_PAGE} windowTitle="tasklane" />
+        <V02CA timing={T2} keepLabel={noParts} startView={V01CA_VIEW_PAGE} windowTitle="tasklane" startShot="lessons/E01/e1c-flash-click.png" />
       </Series.Sequence>
       <Series.Sequence durationInFrames={timing.total - START_3}>
         <V03CA timing={T3} keepLabel={ch3Labels} join={V02CA_END} />
