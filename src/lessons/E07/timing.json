@@ -1,303 +1,309 @@
 {
  "fps": 30,
- "total": 31280,
- "provisional": true,
- "note": "ESTIMATE from word counts at 155 wpm plus marked holds (lessons/E07/script_src.py); the voice builder overwrites it",
+ "total": 30381,
  "scenes": [
   {
    "id": "S1",
    "from": 0,
-   "dur": 621,
+   "dur": 562,
    "cues": {},
    "sents": [
     18,
-    185,
-    278,
-    445
+    164,
+    257,
+    422
    ],
    "problems": []
   },
   {
    "id": "O1",
-   "from": 621,
-   "dur": 413,
+   "from": 562,
+   "dur": 338,
    "cues": {},
    "sents": [
     18,
-    185
+    175
    ],
    "problems": []
   },
   {
    "id": "O2",
-   "from": 1034,
-   "dur": 508,
+   "from": 900,
+   "dur": 437,
    "cues": {},
    "sents": [
     18,
-    185
+    190
    ],
    "problems": []
   },
   {
    "id": "O3",
-   "from": 1542,
-   "dur": 863,
+   "from": 1337,
+   "dur": 781,
    "cues": {},
    "sents": [
     18,
-    195,
-    404,
-    634
+    181,
+    397,
+    605
    ],
    "problems": []
   },
   {
    "id": "O4",
-   "from": 2405,
-   "dur": 497,
+   "from": 2118,
+   "dur": 491,
    "cues": {},
    "sents": [
     18,
-    290
+    297
    ],
    "problems": []
   },
   {
    "id": "O5",
-   "from": 2902,
-   "dur": 466,
+   "from": 2609,
+   "dur": 411,
    "cues": {},
    "sents": [
     18,
-    195
+    208
    ],
    "problems": []
   },
   {
    "id": "O6",
-   "from": 3368,
-   "dur": 821,
+   "from": 3020,
+   "dur": 777,
    "cues": {},
    "sents": [
     18,
-    248,
-    415,
-    655
+    243,
+    423,
+    648
    ],
    "problems": []
   },
   {
    "id": "O7",
-   "from": 4189,
-   "dur": 382,
+   "from": 3797,
+   "dur": 445,
    "cues": {},
    "sents": [
     18,
-    153
+    178
    ],
    "problems": []
   },
   {
    "id": "A1",
-   "from": 4571,
-   "dur": 717,
+   "from": 4242,
+   "dur": 668,
    "cues": {},
    "sents": [
     18,
-    237,
+    209,
     488
    ],
    "problems": []
   },
   {
    "id": "A2",
-   "from": 5288,
-   "dur": 413,
+   "from": 4910,
+   "dur": 360,
    "cues": {},
    "sents": [
     18,
-    237
+    193
    ],
    "problems": []
   },
   {
    "id": "A2B",
-   "from": 5701,
-   "dur": 592,
+   "from": 5270,
+   "dur": 531,
    "cues": {},
    "sents": [
     18,
-    280
+    271
    ],
    "problems": []
   },
   {
    "id": "A3",
-   "from": 6293,
-   "dur": 570,
+   "from": 5801,
+   "dur": 577,
    "cues": {},
    "sents": [
     18,
-    227,
-    362
+    206,
+    375
    ],
    "problems": []
   },
   {
    "id": "A3B",
-   "from": 6863,
-   "dur": 487,
+   "from": 6378,
+   "dur": 493,
    "cues": {},
    "sents": [
     18,
-    280
+    285
    ],
    "problems": []
   },
   {
    "id": "A4",
-   "from": 7350,
-   "dur": 595,
-   "cues": {},
+   "from": 6871,
+   "dur": 556,
+   "cues": {
+    "h0": 187
+   },
    "sents": [
     18,
-    216
+    187
    ],
    "problems": []
   },
   {
    "id": "A5",
-   "from": 7945,
-   "dur": 622,
-   "cues": {},
+   "from": 7427,
+   "dur": 641,
+   "cues": {
+    "h0": 357
+   },
    "sents": [
     18,
-    38,
-    267
+    65,
+    324
    ],
    "problems": []
   },
   {
    "id": "A5B",
-   "from": 8567,
-   "dur": 266,
+   "from": 8068,
+   "dur": 320,
    "cues": {},
    "sents": [
     18,
-    90
+    135
    ],
    "problems": []
   },
   {
    "id": "A6",
-   "from": 8833,
-   "dur": 559,
+   "from": 8388,
+   "dur": 542,
    "cues": {},
    "sents": [
     18,
-    90,
-    320
+    97,
+    321
    ],
    "problems": []
   },
   {
    "id": "A7",
-   "from": 9392,
-   "dur": 540,
+   "from": 8930,
+   "dur": 524,
    "cues": {},
    "sents": [
     18,
-    248
+    263
    ],
    "problems": []
   },
   {
    "id": "A8",
-   "from": 9932,
-   "dur": 633,
+   "from": 9454,
+   "dur": 584,
    "cues": {},
    "sents": [
     18,
-    143,
-    362
+    148,
+    372
    ],
    "problems": []
   },
   {
    "id": "A9",
-   "from": 10565,
-   "dur": 276,
+   "from": 10038,
+   "dur": 247,
    "cues": {},
    "sents": [
     18,
-    153
+    146
    ],
    "problems": []
   },
   {
    "id": "A10",
-   "from": 10841,
-   "dur": 422,
+   "from": 10285,
+   "dur": 421,
    "cues": {},
    "sents": [
     18,
-    185,
-    310
+    239,
+    332
    ],
    "problems": []
   },
   {
    "id": "A11",
-   "from": 11263,
-   "dur": 497,
+   "from": 10706,
+   "dur": 477,
    "cues": {},
    "sents": [
     18,
-    216
+    219
    ],
    "problems": []
   },
   {
    "id": "A12",
-   "from": 11760,
-   "dur": 622,
+   "from": 11183,
+   "dur": 602,
    "cues": {},
    "sents": [
     18,
-    174,
-    446
+    176,
+    442
    ],
    "problems": []
   },
   {
    "id": "A13",
-   "from": 12382,
-   "dur": 654,
+   "from": 11785,
+   "dur": 659,
    "cues": {},
    "sents": [
     18,
-    206,
-    362
+    203,
+    365
    ],
-   "problems": []
+   "problems": [
+    "words not heard: retry, retry"
+   ]
   },
   {
    "id": "A14",
-   "from": 13036,
-   "dur": 371,
+   "from": 12444,
+   "dur": 441,
    "cues": {},
    "sents": [
     18,
-    206
+    260
    ],
    "problems": []
   },
   {
    "id": "A15",
-   "from": 13407,
-   "dur": 657,
-   "cues": {},
+   "from": 12885,
+   "dur": 605,
+   "cues": {
+    "h0": 479
+   },
    "sents": [
     18
    ],
@@ -305,138 +311,140 @@
   },
   {
    "id": "B1",
-   "from": 14064,
-   "dur": 657,
+   "from": 13490,
+   "dur": 634,
    "cues": {},
    "sents": [
     18,
-    164,
-    341
+    133,
+    348
    ],
    "problems": []
   },
   {
    "id": "B2",
-   "from": 14721,
-   "dur": 496,
+   "from": 14124,
+   "dur": 578,
    "cues": {},
    "sents": [
     18,
-    59,
-    289
+    87,
+    328
    ],
    "problems": []
   },
   {
    "id": "B3D",
-   "from": 15217,
-   "dur": 947,
+   "from": 14702,
+   "dur": 946,
    "cues": {},
    "sents": [
     18,
-    206,
-    425,
-    645
+    251,
+    484,
+    680
    ],
    "problems": []
   },
   {
    "id": "B4",
-   "from": 16164,
-   "dur": 508,
+   "from": 15648,
+   "dur": 441,
    "cues": {},
    "sents": [
     18,
-    216
+    212
    ],
    "problems": []
   },
   {
    "id": "B5",
-   "from": 16672,
-   "dur": 464,
+   "from": 16089,
+   "dur": 501,
    "cues": {},
    "sents": [
     18,
-    164,
-    352
+    170,
+    379
    ],
    "problems": []
   },
   {
    "id": "B6",
-   "from": 17136,
-   "dur": 654,
+   "from": 16590,
+   "dur": 632,
    "cues": {},
    "sents": [
     18,
-    248,
-    436
+    217,
+    434
    ],
    "problems": []
   },
   {
    "id": "B7",
-   "from": 17790,
-   "dur": 528,
+   "from": 17222,
+   "dur": 504,
    "cues": {},
    "sents": [
     18,
-    258,
-    341
+    252,
+    339
    ],
    "problems": []
   },
   {
    "id": "B8",
-   "from": 18318,
-   "dur": 445,
+   "from": 17726,
+   "dur": 424,
    "cues": {},
    "sents": [
     18,
-    248
+    245
    ],
    "problems": []
   },
   {
    "id": "B8P",
-   "from": 18763,
-   "dur": 427,
+   "from": 18150,
+   "dur": 461,
    "cues": {},
    "sents": [
     18,
-    132
+    172
    ],
    "problems": []
   },
   {
    "id": "B8A",
-   "from": 19190,
-   "dur": 412,
+   "from": 18611,
+   "dur": 370,
    "cues": {},
    "sents": [
     18,
-    59,
-    236
+    82,
+    232
    ],
    "problems": []
   },
   {
    "id": "B8R",
-   "from": 19602,
-   "dur": 559,
-   "cues": {},
+   "from": 18981,
+   "dur": 511,
+   "cues": {
+    "h0": 18
+   },
    "sents": [
     18,
-    122,
-    404
+    137,
+    413
    ],
    "problems": []
   },
   {
    "id": "B9",
-   "from": 20161,
-   "dur": 594,
+   "from": 19492,
+   "dur": 539,
    "cues": {},
    "sents": [
     18
@@ -445,56 +453,56 @@
   },
   {
    "id": "C1",
-   "from": 20755,
-   "dur": 466,
+   "from": 20031,
+   "dur": 435,
    "cues": {},
    "sents": [
     18,
-    174
+    183
    ],
    "problems": []
   },
   {
    "id": "C2D",
-   "from": 21221,
-   "dur": 863,
+   "from": 20466,
+   "dur": 837,
    "cues": {},
    "sents": [
     18,
-    227,
-    383,
-    613
+    246,
+    394,
+    622
    ],
    "problems": []
   },
   {
    "id": "C3",
-   "from": 22084,
-   "dur": 580,
+   "from": 21303,
+   "dur": 523,
    "cues": {},
    "sents": [
     18,
-    122,
-    425
+    129,
+    410
    ],
    "problems": []
   },
   {
    "id": "C4",
-   "from": 22664,
-   "dur": 549,
+   "from": 21826,
+   "dur": 507,
    "cues": {},
    "sents": [
     18,
-    280,
-    394
+    265,
+    377
    ],
    "problems": []
   },
   {
    "id": "C4B",
-   "from": 23213,
-   "dur": 278,
+   "from": 22333,
+   "dur": 270,
    "cues": {},
    "sents": [
     18
@@ -503,21 +511,23 @@
   },
   {
    "id": "C5",
-   "from": 23491,
-   "dur": 580,
+   "from": 22603,
+   "dur": 599,
    "cues": {},
    "sents": [
     18,
-    227,
-    446
+    219,
+    461
    ],
    "problems": []
   },
   {
    "id": "C6",
-   "from": 24071,
-   "dur": 365,
-   "cues": {},
+   "from": 23202,
+   "dur": 384,
+   "cues": {
+    "h0": 110
+   },
    "sents": [
     18
    ],
@@ -525,32 +535,36 @@
   },
   {
    "id": "C7",
-   "from": 24436,
-   "dur": 370,
-   "cues": {},
+   "from": 23586,
+   "dur": 385,
+   "cues": {
+    "h0": 154
+   },
    "sents": [
     18,
-    38,
-    246
+    64,
+    293
    ],
    "problems": []
   },
   {
    "id": "C8",
-   "from": 24806,
-   "dur": 298,
+   "from": 23971,
+   "dur": 328,
    "cues": {},
    "sents": [
     18,
-    132
+    138
    ],
    "problems": []
   },
   {
    "id": "C9",
-   "from": 25104,
-   "dur": 520,
-   "cues": {},
+   "from": 24299,
+   "dur": 512,
+   "cues": {
+    "h0": 189
+   },
    "sents": [
     18
    ],
@@ -558,91 +572,95 @@
   },
   {
    "id": "D1",
-   "from": 25624,
-   "dur": 603,
+   "from": 24811,
+   "dur": 487,
    "cues": {},
    "sents": [
     18,
-    248
+    211
    ],
    "problems": []
   },
   {
    "id": "D2",
-   "from": 26227,
-   "dur": 852,
+   "from": 25298,
+   "dur": 794,
    "cues": {},
    "sents": [
     18,
-    206,
-    394,
-    613
+    193,
+    357,
+    584
    ],
-   "problems": []
+   "problems": [
+    "words not heard: signal, aborts"
+   ]
   },
   {
    "id": "D3",
-   "from": 27079,
-   "dur": 511,
+   "from": 26092,
+   "dur": 581,
    "cues": {},
    "sents": [
     18,
-    174
+    214
    ],
    "problems": []
   },
   {
    "id": "D4",
-   "from": 27590,
-   "dur": 506,
-   "cues": {},
+   "from": 26673,
+   "dur": 519,
+   "cues": {
+    "h0": 146
+   },
    "sents": [
     18,
-    38,
-    267
+    64,
+    295
    ],
    "problems": []
   },
   {
    "id": "D5",
-   "from": 28096,
-   "dur": 424,
+   "from": 27192,
+   "dur": 447,
    "cues": {},
    "sents": [
     18,
-    216
+    238
    ],
    "problems": []
   },
   {
    "id": "D6",
-   "from": 28520,
-   "dur": 475,
+   "from": 27639,
+   "dur": 480,
    "cues": {},
    "sents": [
     18,
-    164,
-    310
+    183,
+    345
    ],
    "problems": []
   },
   {
    "id": "D7D",
-   "from": 28995,
-   "dur": 884,
+   "from": 28119,
+   "dur": 916,
    "cues": {},
    "sents": [
     18,
-    206,
-    362,
-    561
+    205,
+    365,
+    586
    ],
    "problems": []
   },
   {
    "id": "D8",
-   "from": 29879,
-   "dur": 267,
+   "from": 29035,
+   "dur": 232,
    "cues": {},
    "sents": [
     18
@@ -651,8 +669,8 @@
   },
   {
    "id": "D9",
-   "from": 30146,
-   "dur": 583,
+   "from": 29267,
+   "dur": 573,
    "cues": {},
    "sents": [
     18
@@ -661,12 +679,12 @@
   },
   {
    "id": "Z1",
-   "from": 30729,
-   "dur": 551,
+   "from": 29840,
+   "dur": 541,
    "cues": {},
    "sents": [
     18,
-    290
+    287
    ],
    "problems": []
   }
