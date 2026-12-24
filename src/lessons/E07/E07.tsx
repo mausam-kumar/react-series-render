@@ -78,7 +78,7 @@ const E = (id: string, b: number) => beatEnd(id, b) - 4;
 const MS = (ms: number) => Math.round((ms * 30) / 1000);
 /** Frames after the click at which a captured shot was taken (its real milliseconds after the click). */
 // Three shots were not timed from their click in the capture (it slept a fixed time after the click instead): capture.mjs.
-const SINCE_CLICK: Record<string, number> = {'e7-s1-home': 400, 'e7-s1-work': 400, 'e7-s7-added': 300};
+const SINCE_CLICK: Record<string, number> = {'e7-s1-home': 400, 'e7-s1-work': 400, 'e7-s7-added': 300, 'e7-s2-home-wait': 150};
 const after = (shot: string) => MS(SINCE_CLICK[shot] ?? MSOF[shot] ?? 0);
 
 // =====================================================================================================================
@@ -205,8 +205,8 @@ board.add(board.after('}, [boardId'), ', attempt', mid('A12', 1, 0.83), E('A12',
 board.lines(board.after("    setFetchStatus('loading')\n  }\n\n"), "  function retry() {\n    setFetchStatus('loading')\n    setAttempt(a => a + 1)\n  }\n\n", ...B('A12', 2, 0.03, 0.88));
 board.lines(board.after("      {fetchStatus === 'loading' && <p>Loading…</p>}\n"),
   "      {fetchStatus === 'error' && (\n        <p>\n          Could not load the board.{' '}\n          <button onClick={retry}>Retry</button>\n        </p>\n      )}\n",
-  ...B('A13', 0, 0.03, 0.86));
-const saveS4 = saveAt(board, mid('A13', 0, 0.93), BOARD_S4, 's4');
+  ...B('A13', 0, 0.03, 0.80));
+const saveS4 = saveAt(board, mid('A13', 0, 0.84), BOARD_S4, 's4');
 
 // ---------- Chapter 2 (s5)
 board.lines(board.before('    fetchTasks(boardId)\n'), '    let ignore = false\n', ...B('B5', 0, 0.3));
@@ -216,9 +216,9 @@ board.lines(board.before('  }, [boardId, attempt])'), '    return () => {\n     
 const saveS5 = saveAt(board, mid('B5', 2, 0.85), BOARD_S5, 's5');
 // the demo (B8–B8R): a temporary log in the cleanup, saved (= BOARD_X, the captured file), then deleted and saved (= s5 again)
 board.lines(board.after('      ignore = true\n'), "      console.log('cleanup', boardId)\n", ...B('B8', 0, 0.55, 0.95));
-const saveX = saveAt(board, mid('B8', 1, 0.93), BOARD_X, 'x-cleanup');
+const saveX = saveAt(board, mid('B8', 1, 0.84), BOARD_X, 'x-cleanup');
 board.replace("      console.log('cleanup', boardId)\n", '', mid('B8R', 2, 0.35), mid('B8R', 2, 0.6));
-const saveS5b = saveAt(board, mid('B8R', 2, 0.9), BOARD_S5, 's5 (log deleted)');
+const saveS5b = saveAt(board, mid('B8R', 2, 0.72), BOARD_S5, 's5 (log deleted)');
 
 // ---------- Chapter 3 (s6)
 const tabApiC2 = at('C3', 0);
@@ -226,7 +226,7 @@ api.replace('boardId: BoardId) {', '\n  boardId: BoardId,\n  signal: AbortSignal
 api.add(api.before('setTimeout(() => {'), 'const timer = ', mid('C3', 1, 0.05), mid('C3', 1, 0.2));
 api.lines(api.before('  })\n}\n'), "    signal.onabort = () => {\n      clearTimeout(timer)\n      console.log('server: cancelled', boardId)\n      reject(signal.reason)\n    }\n", ...B('C3', 1, 0.25, 0.98));
 api.lines(api.after('    const timer = setTimeout(() => {\n'), '      signal.onabort = null\n', ...B('C4', 0, 0.4, 0.85));
-const saveApi6 = saveAt(api, mid('C4', 0, 0.93), API_S6, 's6');
+const saveApi6 = saveAt(api, mid('C4', 0, 0.87), API_S6, 's6');
 const tabBoardC4 = at('C4', 1);
 board.replace('let ignore = false', 'const controller = new AbortController()', mid('C4', 1, 0.15), mid('C4', 1, 0.88));
 board.add(board.after('fetchTasks(boardId'), ', controller.signal', mid('C4', 2, 0.05), mid('C4', 2, 0.45));
@@ -421,7 +421,7 @@ const clearB8P = mid('B8P', 0, 0.2);
 CLEARS.push(clearB8P);
 const raceB8A = mid('B8A', 0, 0.15);
 clickThen(raceB8A, 'x-cleanup-race-early', 'x-cleanup-race-late');
-const reloadB8R = reloadAt(mid('B8R', 0, 0.62), 'x-cleanup-reload-early', 'x-cleanup-reload');
+const reloadB8R = reloadAt(mid('B8R', 0, 0.84), 'x-cleanup-reload-early', 'x-cleanup-reload');
 shotAt(saveS5b + 14, 'x-cleanup-removed');
 shotAt(saveS6 + 14, 'e7-s6-saved');
 const clearC6 = mid('C6', 0, 0.08);
@@ -536,8 +536,8 @@ const BROWSER_FOCUS: Span<Rect>[] = [
   {from: clickHomeA6 + 14, to: clickHomeA6 + after('e7-s2-home'), v: listR('e7-s2-home-wait')},
   {from: clickHomeA6 + after('e7-s2-home'), to: at('A6', 2), v: listR('e7-s2-home')},
   {from: at('A10', 1) + 6, to: at('A10', 2), v: listR('e7-s3-home')},
-  {from: clickHomeA13 + after('e7-s4-error') + 6, to: mid('A13', 2, 0.62), v: clampX(pR('e7-s4-error', 'Could not'))},
-  {from: mid('A13', 2, 0.62), to: at('A14', 0), v: clampX(pR('e7-s4-error', '0 of 3'))},
+  {from: clickHomeA13 + after('e7-s4-error') + 6, to: mid('A13', 2, 0.53), v: clampX(pR('e7-s4-error', 'Could not'))},
+  {from: mid('A13', 2, 0.53), to: at('A14', 0), v: clampX(pR('e7-s4-error', '0 of 3'))},
   {from: Math.max(at('B2', 1), raceB2 + after('e7-s4-race-late') + 6), to: mid('B2', 2, 0.5), v: listR('e7-s4-race-late')},
   {from: at('B7', 0), to: clearB7 - 4, v: listR('e7-s5-saved')},
   {from: at('B7', 1), to: at('B7', 2), v: listR('e7-s5-race-late')},
