@@ -11,12 +11,25 @@
  * The code is the real step files: every save is checked to equal make_steps.py's text for that file (checkStages), so the
  * screen always ends on what the viewer has. The project has one file per component (from E04), so each file has its own
  * stage list, tab and scroll.
+ *
+ * 2026-12-24, the E01 treatment (lessons/E05/NOTES.md): S1 is the opening title card (kit TitleCard), O1 a short lead-in (the
+ * old "E05 · Structuring state" label is gone); predict questions end with the pause prompt (one "⏸  Pause and think" label from
+ * that sentence until the answer, PAUSES below; 1.5 s hold); two full-screen diagrams (./Diagrams.tsx: C5D, D1D); the depth demo
+ * D11B–D11F: a temporary log in the reducer, the DevTools console with the REAL captured rows (CONSOLE in files.gen.ts), then
+ * the log is deleted again (save x2-nolog = v14's text, checked like every save).
  */
 import React from 'react';
 import {Audio, staticFile, useCurrentFrame} from 'remotion';
 import {
   BrowserWindow,
+  CONSOLE_BAR_H,
+  CONSOLE_ROW_H,
+  CONSOLE_TABS_H,
+  ConsolePanel,
+  ConsoleRow,
   Desk,
+  TitleCard,
+  groupConsole,
   EditorWindow,
   K,
   Label,
@@ -51,15 +64,17 @@ import {
 } from '../../codealong';
 import timingJson from './timing.json';
 import * as FILES from './files.gen';
+import {LiftDiagram, ReducerDiagram} from './Diagrams';
 
 const G = FILES as Record<string, unknown>;
 const RECTS = (G.RECTS ?? {}) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const TSC = (G.TSC ?? {}) as Record<string, string>;
+const CONSOLE = (G.CONSOLE ?? {}) as Record<string, {type: string; text: string}[]>;
 const {FILES_S0, SAVES} = FILES;
 
 const timing = timingJson as unknown as {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 export const E05_TOTAL = timing.total;
-const {at, mid, beatEnd} = makeClock(timing);
+const {at, mid, beatEnd, end, scene} = makeClock(timing);
 const E = (id: string, b: number) => beatEnd(id, b) - 4;
 const B = (id: string, b: number, a = 0.05, z = 0.95): [number, number] => [mid(id, b, a), mid(id, b, z)];
 
@@ -238,13 +253,13 @@ const saveV9 = saveAt(mid('C2', 1, 0.93), 'v9-filter');
 inFile(P.board);
 linesAfter("import { TaskEditor } from './TaskEditor'\n", "import { FilterBar } from './FilterBar'\n", mid('C3', 0, 0.08), mid('C3', 0, 0.42));
 linesBefore('      {selected && (', '      <FilterBar />\n', mid('C3', 0, 0.48), mid('C3', 0, 0.75));
-const saveV10 = saveAt(mid('C3', 0, 0.86), 'v10-board');
+const saveV10 = saveAt(mid('C3', 0, 0.94), 'v10-board'); // G8 r1 S3: on the word "Save" (the beat's last word)
 inFile(P.filter);
 replace("  const [query, setQuery] = useState('')\n", '', mid('C6', 0, 0.03), mid('C6', 0, 0.2));
 replaceIn('FilterBar() {', '()', '({ query, onQuery }: {\n  query: string\n  onQuery: (query: string) => void\n})', mid('C6', 0, 0.25), E('C6', 0));
 replaceIn('setQuery(e.target.value)', 'setQuery', 'onQuery', mid('C6', 1, 0.05), mid('C6', 1, 0.35));
-replace("import { useState } from 'react'\n\n", '', mid('C6', 2, 0.05), mid('C6', 2, 0.45));
-const saveV11 = saveAt(mid('C6', 2, 0.75), 'v11-filter');
+replace("import { useState } from 'react'\n\n", '', mid('C6', 2, 0.03), mid('C6', 2, 0.22));
+const saveV11 = saveAt(mid('C6', 2, 0.33), 'v11-filter'); // then "FilterBar lost its hook, so it was reset" (G8 r1 S4)
 inFile(P.board);
 linesAfter('  const [hideDone, setHideDone] = useState(false)\n', "  const [query, setQuery] = useState('')\n", ...B('C7', 0, 0.05, 0.45));
 add(after('<FilterBar'), ' query={query} onQuery={setQuery}', mid('C7', 0, 0.5), E('C7', 0));
@@ -260,9 +275,9 @@ const saveV13 = saveAt(mid('C11', 1, 0.93), 'v13-columns');
 
 // ---------- Chapter 4 (tasksReducer.ts, Board: s8-reducer, s9-missing, s10-end)
 inFile(P.reducer);
-typeEnd("import type { Status, Task } from './tasks'\n\n", mid('D2', 1, 0.45), E('D2', 1));
-typeEnd('export type Action =\n', mid('D3', 0, 0.02), mid('D3', 0, 0.22));
-typeEnd("  | { type: 'added'; id: string; title: string }\n", ...B('D3', 0, 0.25, 0.7));
+typeEnd("import type { Status, Task } from './tasks'\n\n", mid('D2', 1, 0.03), mid('D2', 1, 0.6));
+typeEnd('export type Action =\n', mid('D2', 1, 0.66), E('D2', 1));
+typeEnd("  | { type: 'added'; id: string; title: string }\n", ...B('D3', 0, 0.3, 0.97));
 typeEnd("  | { type: 'moved'; id: string; status: Status }\n  | { type: 'renamed'; id: string; title: string }\n  | { type: 'deleted'; id: string }\n", ...B('D3', 1, 0.05));
 typeEnd("  | { type: 'sorted' }\n  | { type: 'itemToggled'; id: string; itemId: string }\n\n", ...B('D3', 2, 0.05));
 typeEnd('export function tasksReducer(\n  tasks: Task[],\n  action: Action,\n): Task[] {\n', ...B('D4', 1, 0.1));
@@ -288,6 +303,12 @@ replace('    setTasks(tasks.filter(t => t.id !== id))\n', "    dispatch({ type: 
 replace('    setTasks(tasks.toSorted((a, b) =>\n      a.title.localeCompare(b.title)\n    ))\n', "    dispatch({ type: 'sorted' })\n", mid('D10', 1, 0.32), mid('D10', 1, 0.62));
 replace(', type Task', '', mid('D10', 1, 0.66), mid('D10', 1, 0.8));
 const saveV15 = saveAt(mid('D10', 1, 0.9), 'v15-board');
+
+inFile(P.reducer);
+linesAfter('): Task[] {\n', '  console.log(action.type, Math.random())\n', mid('D11B', 1, 0.08), mid('D11B', 1, 0.78));
+const saveX1 = saveAt(mid('D11B', 1, 0.93), 'x1-log');
+replace('  console.log(action.type, Math.random())\n', '', mid('D11F', 0, 0.4), mid('D11F', 0, 0.56));
+const saveX2 = saveAt(mid('D11F', 0, 0.64), 'x2-nolog');
 
 inFile(P.reducer);
 linesAfter("  | { type: 'itemToggled'; id: string; itemId: string }\n", "  | { type: 'cleared' }\n", mid('D12', 0, 0.5), mid('D12', 0, 0.82));
@@ -322,7 +343,7 @@ const ACTIVE: [number, string][] = [
   [at('C1', 0), P.board],
 ];
 const NEW_FILTER = {rclick: mid('C1', 1, 0.5), pick: mid('C1', 1, 0.6), nameFrom: mid('C1', 1, 0.64), nameTo: mid('C1', 1, 0.88), open: mid('C1', 1, 0.94), treeIn: mid('C1', 1, 0.3), treeOut: mid('C1', 1, 0.94) + 6};
-const NEW_REDUCER = {rclick: mid('D2', 1, 0.08), pick: mid('D2', 1, 0.16), nameFrom: mid('D2', 1, 0.19), nameTo: mid('D2', 1, 0.36), open: mid('D2', 1, 0.4), treeIn: at('D2', 1) - 6, treeOut: mid('D2', 1, 0.4) + 6};
+const NEW_REDUCER = {rclick: mid('D2', 0, 0.48), pick: mid('D2', 0, 0.56), nameFrom: mid('D2', 0, 0.6), nameTo: mid('D2', 0, 0.84), open: mid('D2', 0, 0.92), treeIn: mid('D2', 0, 0.3), treeOut: mid('D2', 0, 0.92) + 6};
 ACTIVE.push(
   [NEW_FILTER.open, P.filter],
   [at('C3', 0) + 2, P.board],
@@ -330,6 +351,7 @@ ACTIVE.push(
   [at('C7', 0) + 2, P.board],
   [NEW_REDUCER.open, P.reducer],
   [at('D8', 0) + 2, P.board],
+  [mid('D11B', 0, 0.3), P.reducer], // the depth demo: the log goes into the reducer
   [at('D12', 0) + 2, P.reducer],
   [at('D12', 1) + 2, P.board],
   [at('D13', 0) + 2, P.reducer],
@@ -360,8 +382,8 @@ const hl = (path: string, id: string, b: number, a: string, z?: string, f0 = 0, 
   if (v[1] < v[0] || v[1] - v[0] > 14) throw new Error(`E05: focus ${id} b${b} lines ${v}`);
   CODE_FOCUS.push({from, to, path, v});
 };
-hl(P.board, 'O2', 1, '  const [tasks, setTasks]', '    useState<string | null>(null)', 0.1);
-hl(P.board, 'A4', 0, '  function remove(id: string) {', undefined, 0.3);
+hl(P.board, 'O1', 1, '  const [tasks, setTasks]', '    useState<string | null>(null)', 0.1);
+hl(P.board, 'A4', 0, '  function remove(id: string) {', undefined, 0.4); // on "which calls remove" (provisional fraction)
 hl(P.board, 'A5', 2, '  function remove(id: string) {', "    setTasks(tasks.filter(t => t.id !== id))");
 hl(P.board, 'A6', 0, '  const [doneCount, setDoneCount]');
 hl(P.board, 'A6', 1, '<p>{doneCount} of {tasks.length} done</p>', undefined, 0.15);
@@ -380,13 +402,10 @@ hl(P.board, 'B17', 0, '  const selected = tasks.find', undefined, 0.05, 0.66);
 hl(P.tasks, 'B17', 0, 'export type Status', undefined, 0.67, 0.85);
 hl(P.tasks, 'B17', 0, '  status: Status', undefined, 0.85);
 hl(P.card, 'B16', 2, '        value={task.status}');
-hl(P.board, 'C4', 0, '      <FilterBar />', undefined, 0.3);
-hl(P.board, 'C4', 0, '        <TaskList', '          onEdit={setSelectedId}', 0.05, 0.3);
-hl(P.board, 'C5', 0, '      <FilterBar />', undefined, 0, 0.45);
-hl(P.board, 'C5', 0, '      <Panel>', '        <TaskList', 0.45);
-hl(P.board, 'C5', 1, '      <FilterBar />', undefined, 0, 0.55);
-hl(P.board, 'C5', 1, '      <Panel>', '        <TaskList', 0.55);
-hl(P.board, 'C5', 2, 'export function Board() {', undefined, 0.55);
+hl(P.board, 'C4', 0, '        <TaskList', '          onEdit={setSelectedId}', 0.05, 0.36); // provisional word-share fraction (NOTES)
+// G8 r1 S5: the `<FilterBar />` focus is held from C4 b0 through the pause and the scene cut to the end of C5 b0 (no flicker)
+CODE_FOCUS.push({from: mid('C4', 0, 0.36), to: mid('C5', 0, 0.62), path: P.board, v: [L(P.board, mid('C4', 0, 0.36), '      <FilterBar />'), L(P.board, mid('C4', 0, 0.36), '      <FilterBar />')]});
+hl(P.board, 'C5', 0, '      <Panel>', '        <TaskList', 0.62); // "and TaskList isn't FilterBar's child" (provisional fraction)
 hl(P.board, 'C8', 1, '  const found = shown.filter', '    t.title.toLowerCase()', 0.45);
 hl(P.board, 'C9', 0, '  const [tasks, setTasks]');
 hl(P.board, 'C9', 1, '  const found = shown.filter', '    t.title.toLowerCase()');
@@ -406,11 +425,11 @@ hl(P.reducer, 'D7', 2, '      const unhandled: never = action', undefined, 0, 0.
 hl(P.board, 'D8', 1, '  const [tasks, dispatch] =', '    useReducer(tasksReducer, TASKS)');
 hl(P.board, 'D8', 2, '  const [tasks, dispatch] =', '    useReducer(tasksReducer, TASKS)');
 hl(P.board, 'D9', 1, '      id: crypto.randomUUID(),');
-hl(P.board, 'D9', 2, '      id: crypto.randomUUID(),');
-hl(P.reducer, 'D13', 0, '  switch (action.type) {', undefined, 0, 0.45);
-hl(P.reducer, 'D13', 0, '    default: {', '      const unhandled: never = action', 0.45, 0.9);
-hl(P.reducer, 'D16', 0, 'export function tasksReducer(', '): Task[] {', 0.05, 0.42);
-hl(P.reducer, 'D16', 0, "  | { type: 'added'", "  | { type: 'cleared' }", 0.44, 0.66);
+hl(P.reducer, 'D11E', 0, '  console.log(action.type', undefined, 0.05);
+hl(P.reducer, 'D13', 0, '  switch (action.type) {', undefined, 0, 0.4);
+hl(P.reducer, 'D13', 0, '    default: {', '      const unhandled: never = action', 0.4);
+hl(P.reducer, 'D16', 0, 'export function tasksReducer(', '): Task[] {', 0.05, 0.5); // provisional word-share fractions (NOTES)
+hl(P.reducer, 'D16', 0, "  | { type: 'added'", "  | { type: 'cleared' }", 0.52, 0.67);
 hl(P.reducer, 'D16', 0, '    default: {', '    }\n  }', 0.7);
 const codeFocus = (f: number, p: string) => {
   let v: [number, number] | undefined;
@@ -637,10 +656,12 @@ shotAt(menu4 + 3, 'e5-s7-moved');
 // ch4
 shotAt(saveV14 + 14, 'e5-v14-reducer');
 shotAt(saveV15 + 14, 'e5-v15-board');
-const menu5 = mid('D11', 1, 0.3);
+shotAt(saveX1 + 14, 'e5-x1-log'); // the page doesn't change (fast refresh keeps Board's state)
+const menu5 = mid('D11D', 0, 0.5);
 shotAt(menu5 + 3, 'e5-s8-done');
-const menu6 = mid('D11', 1, 0.6);
+const menu6 = mid('D11E', 2, 0.45);
 shotAt(menu6 + 3, 'e5-s8-doing');
+shotAt(saveX2 + 14, 'e5-x2-nolog');
 shotAt(saveV16 + 14, 'e5-v16-action');
 shotAt(saveV17 + 14, 'e5-v17-button');
 shotAt(saveV18 + 14, 'e5-v18-case');
@@ -730,10 +751,73 @@ const BROWSER_FOCUS: Span<Rect>[] = [
   {from: at('C12', 0), to: at('C12', 1), v: columnsR('e5-v13-columns')},
   {from: menu3 + 14, to: at('C13', 0), v: card('e5-s7-doing', 'Build the demo')},
   {from: at('C14', 1), to: at('C14', 2), v: card('e5-s7-moved', 'Write the plan')},
-  {from: menu6 + 14, to: at('D12', 0), v: columnsR('e5-s8-doing')},
+  {from: menu6 + 14, to: at('D11F', 0), v: columnsR('e5-s8-doing')},
   {from: clearDone + 14, to: at('D16', 0), v: countLine('e5-s10-cleared')},
   {from: at('Z1', 0) + 10, to: at('Z1', 1), v: columnsR('e5-s10-cleared')},
 ];
+
+// =====================================================================================================================
+// The depth demo's DevTools console (D11B–D11F): REAL captured rows (CONSOLE in files.gen.ts, Chrome's grouping). While it is
+// docked, the page view scrolls down a little (VIEW_C) so all three columns stay visible above it.
+// =====================================================================================================================
+const CONSOLE_H = 330;
+const consoleOpen = mid('D11B', 2, 0.3);
+const clearX = mid('D11B', 2, 0.75);
+const consoleClose = mid('D11F', 0, 0.8);
+const ease3 = (t: number) => 1 - Math.pow(1 - t, 3);
+const consoleK = (f: number) => ease3(prog(f, consoleOpen, consoleOpen + 12)) * (1 - ease3(prog(f, consoleClose, consoleClose + 12)));
+const consoleH = (f: number) => CONSOLE_H * consoleK(f);
+const VIEW_C: Rect = {...VIEW, y: 150};
+const viewAt = (f: number): Rect => ({...VIEW, y: VIEW.y + (VIEW_C.y - VIEW.y) * consoleK(f)});
+const CLEARED: ConsoleRow = {text: 'Console was cleared', count: 1, cleared: true};
+const logged = (name: string) => (CONSOLE[name] ?? []).filter((m) => m.type !== 'debug'); // Chrome hides [vite] debug rows by default
+const consoleRowsAt = (f: number): ConsoleRow[] => {
+  if (f < clearX) return groupConsole(logged('e5-x1-log')); // the save's fast-refresh rows, until we clear
+  const msgs = [];
+  if (f >= menu5 + 3) msgs.push(...logged('e5-s8-done'));
+  if (f >= menu6 + 3) msgs.push(...logged('e5-s8-doing'));
+  if (f >= saveX2 + 12) msgs.push(...logged('e5-x2-nolog'));
+  return [CLEARED, ...groupConsole(msgs)];
+};
+/** Like Chrome, the console keeps the newest rows in view; when the voice points at an older row, it is scrolled up to it. */
+const visibleRows = (rows: ConsoleRow[], focusFrom?: number) => {
+  const room = CONSOLE_H - CONSOLE_TABS_H - CONSOLE_BAR_H - 6;
+  const fits = (from: number) => {
+    const out: ConsoleRow[] = [];
+    let used = 0;
+    for (let i = from; i < rows.length; i++) {
+      used += CONSOLE_ROW_H;
+      if (used > room) break;
+      out.push(rows[i]);
+    }
+    return out;
+  };
+  const n = Math.floor(room / CONSOLE_ROW_H);
+  const first = Math.max(0, rows.length - n);
+  if (focusFrom !== undefined && focusFrom < first) {
+    const from = Math.max(0, focusFrom - 1);
+    return {rows: fits(from), shift: from};
+  }
+  return {rows: rows.slice(first), shift: first};
+};
+// console focus: the k-th `moved …` row of the full list at that frame
+type CSel = {kind: 'moved'; k: number};
+const CONSOLE_FOCUS: Span<[CSel, CSel]>[] = [
+  {from: at('D11D', 1), to: mid('D11D', 1, 0.5), v: [{kind: 'moved', k: 0}, {kind: 'moved', k: 0}]},
+  {from: mid('D11D', 1, 0.5), to: at('D11D', 2), v: [{kind: 'moved', k: 1}, {kind: 'moved', k: 1}]},
+  {from: at('D11D', 2), to: at('D11E', 0), v: [{kind: 'moved', k: 0}, {kind: 'moved', k: 1}]}, // both rows, the whole beat (review r1 M2)
+  {from: at('D11E', 1), to: at('D11E', 2), v: [{kind: 'moved', k: 0}, {kind: 'moved', k: 1}]},
+];
+const consoleFocus = (f: number, all: ConsoleRow[]): [number, number] | undefined => {
+  const s = active(CONSOLE_FOCUS, f);
+  if (!s) return undefined;
+  const idx = (c: CSel) => {
+    return all.map((r, i) => (r.text.startsWith('moved ') ? i : -1)).filter((i) => i >= 0)[c.k] ?? -1;
+  };
+  const a = idx(s[0]);
+  const z = idx(s[1]);
+  return a < 0 || z < 0 ? undefined : [a, z];
+};
 
 // =====================================================================================================================
 // The mouse pointer
@@ -743,6 +827,12 @@ const inBrowser = (x: number, y: number) => {
   return {x: BR_SPLIT.x + p.x, y: BR_SPLIT.y + p.y};
 };
 const centre = (r: {x: number; y: number; w: number; h: number}) => inBrowser(r.x + r.w / 2, r.y + r.h / 2);
+/** The centre of a page element while the console may be docked (the view and the page height at frame f). */
+const centreC = (r: {x: number; y: number; w: number; h: number}, f: number) => {
+  const p = shotToWindow(BR_SPLIT.w, BR_SPLIT.h, viewAt(f), r.x + r.w / 2, r.y + r.h / 2, consoleH(f), true);
+  return {x: BR_SPLIT.x + p.x, y: BR_SPLIT.y + p.y};
+};
+const clearBtn = {x: BR_SPLIT.x + 30, y: BR_SPLIT.y + BR_SPLIT.h - CONSOLE_H + CONSOLE_TABS_H + CONSOLE_BAR_H / 2};
 const REST = {x: 1860, y: 330};
 const go = (atF: number, to: {x: number; y: number}, arrive: number, click = false, right = false): PointerMove => ({at: atF, x: to.x + 4, y: to.y + 6, dur: Math.max(4, arrive - atF), click, right});
 const rest = (f: number): PointerMove => ({at: f, x: REST.x, y: REST.y, dur: 30});
@@ -752,10 +842,9 @@ const near = (r: Rect, dx = 60, dy = 30) => ({x: centre(r).x + dx, y: centre(r).
 const tab = (p: string, f: number, arrive: number): PointerMove[] => [show(f - 1, 900, 300), go(f, {x: tabX(p, arrive), y: TAB_Y}, arrive, true)];
 const POINTER: PointerMove[] = [
   {at: 6, x: 1700, y: 930, dur: 1},
-  {at: at('O1', 0) + 12, x: 1500, y: 520, dur: 150},
-  {at: at('O1', 1) + 6, x: 1820, y: 420, dur: 110},
-  {at: at('O1', 2) + 6, x: REST.x, y: REST.y, dur: 60},
-  hide(at('O2', 0)),
+  {at: at('O1', 0) + 12, x: 1500, y: 520, dur: 120},
+  {at: mid('O1', 0, 0.75), x: REST.x, y: REST.y, dur: 50},
+  hide(at('O1', 1)),
   // A3: tick; A4: wait on the first Delete; A5: click it
   show(at('A3', 1)),
   go(at('A3', 1) + 1, centre(cardEl('e5-v1-stored', 'Write the plan', 'check')), tick1, true),
@@ -842,14 +931,18 @@ const POINTER: PointerMove[] = [
   hide(NEW_REDUCER.open),
   ...tab(P.board, at('D8', 0) - 18, at('D8', 0) + 2),
   hide(at('D8', 0) + 14),
-  // D11: two menus
-  show(at('D11', 1)),
-  go(at('D11', 1) + 1, centre(cardEl('e5-v15-board', 'Build the demo', 'select')), menu5, true),
-  go(menu5 + 6, centre(cardEl('e5-s8-done', 'Record the video', 'select')), menu6, true),
-  rest(menu6 + 12),
-  hide(at('D12', 0)),
-  ...tab(P.reducer, at('D12', 0) - 16, at('D12', 0) + 2),
-  hide(at('D12', 0) + 14),
+  // D11B: the reducer tab; the console's clear button. D11C: wait on Build the demo's menu; D11D: Done. D11E: Record the video.
+  ...tab(P.reducer, mid('D11B', 0, 0.3) - 16, mid('D11B', 0, 0.3)),
+  hide(mid('D11B', 0, 0.3) + 12),
+  show(clearX - 24, 1700, 640),
+  go(clearX - 22, clearBtn, clearX, true),
+  go(at('D11C', 0) + 4, centreC(cardEl('e5-x1-log', 'Build the demo', 'select'), at('D11C', 0)), at('D11C', 0) + 40),
+  go(at('D11D', 0), centreC(cardEl('e5-x1-log', 'Build the demo', 'select'), at('D11D', 0)), menu5, true),
+  hide(menu5 + 14), // REST would sit on a card's Edit button in the scrolled view
+  show(at('D11E', 2), 1700, 640),
+  go(at('D11E', 2) + 2, centreC(cardEl('e5-s8-done', 'Record the video', 'select'), at('D11E', 2)), menu6, true),
+  hide(menu6 + 14),
+  hide(at('D11F', 0)),
   ...tab(P.board, at('D12', 1) - 16, at('D12', 1) + 2),
   hide(at('D12', 1) + 14),
   ...tab(P.reducer, at('D13', 0) - 16, at('D13', 0) + 2),
@@ -869,19 +962,68 @@ POINTER.sort((a, b) => a.at - b.at);
 // =====================================================================================================================
 // Checkpoint names go in the description, not on screen (FORMAT-CODEALONG §4).
 const LABELS: Span<string>[] = [
-  {from: at('O1', 0), to: at('O1', 2), v: 'E05 · Structuring state'},
   {from: at('A1', 0), to: at('A1', 1), v: "Chapter 1 · Calculate, don't store"},
   {from: at('B1', 0), to: at('B1', 1), v: 'Chapter 2 · Store the id, and one status'},
   {from: at('B3', 1), to: mid('B3', 1, 0.5), v: '⌘ A   /   Ctrl + A'},
   {from: term1, to: at('B11', 1), v: '⌃ `   /   Ctrl + `'},
   {from: at('C1', 0), to: at('C1', 1), v: 'Chapter 3 · Lift state up, and group while rendering'},
   {from: at('D1', 0), to: at('D1', 1), v: 'Chapter 4 · useReducer with typed actions'},
+  {from: at('D11B', 2), to: at('D11C', 0), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
   {from: at('D14', 0), to: at('D14', 1), v: '⌃ `   /   Ctrl + `'},
 ];
+// ---------- predict prompts (owner 2026-12-23, as E01.tsx/E02.tsx): "Pause the video and think about it." + a 1.5 s hold, with ONE
+// label from that sentence until the answer beat (the next scene's first beat). It wins over any other label in that span. It is
+// counted back from the answer beat's start (E01 G8 r2 S5): prompt speech + tail + lead ≈ 2.75 s, plus the hold, plus 0.5 s
+// so the label lands in the pause after "…?", before "Pause the video". The list = script.json "pauses" (script_src.py).
+const PAUSE_LABEL = '⏸  Pause and think';
+const PROMPT_TO_ANSWER_S = 2.75;
+const PROMPT_LEAD_S = 0.5;
+const PAUSE_HOLD_S = 1.5;
+const PAUSE_AT: [string, number, string][] = [['A4', 0, 'A5'], ['B4', 0, 'B5'], ['C4', 0, 'C5'], ['C13', 0, 'C14'], ['D11C', 0, 'D11D'], ['D13', 0, 'D14']];
+const PAUSES: Span<string>[] = PAUSE_AT.map(([id, beat, next]) => {
+  const answer = at(next, 0);
+  const from = answer - Math.round((PAUSE_HOLD_S + PROMPT_TO_ANSWER_S + PROMPT_LEAD_S) * 30);
+  return {from: Math.max(at(id, beat), from), to: answer, v: PAUSE_LABEL};
+});
 const labelAt = (f: number) => {
-  const s = LABELS.find((x) => f >= x.from && f < x.to);
+  const s = PAUSES.find((x) => f >= x.from && f < x.to) ?? LABELS.find((x) => f >= x.from && f < x.to);
   if (!s) return null;
   return {text: s.v, opacity: Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))};
+};
+
+// ---------- full-screen diagrams (C5D, D1D): parts appear on the scene's beats; solid background; fade in at the scene start, out
+// only after the speech ("Back to the code"), so the last part is fully visible for its whole beat
+const TAIL = 18; // frames of silence after a scene's speech (0.6 s, build_lesson_audio.py / script_src.py)
+const DIAGRAMS: {id: string; C: typeof LiftDiagram}[] = [
+  {id: 'C5D', C: LiftDiagram},
+  {id: 'D1D', C: ReducerDiagram},
+];
+const Diagram: React.FC = () => {
+  const f = useCurrentFrame();
+  for (const d of DIAGRAMS) {
+    const sc = scene(d.id);
+    const endF = sc.from + sc.dur;
+    if (f < sc.from || f >= endF) continue;
+    const out = endF - TAIL + 4; // speech has ended
+    const o = Math.min(fade(f, sc.from, 12), 1 - fade(f, out, endF - out));
+    return <d.C f={f} beats={(sc.sents ?? [0]).map((_, k) => at(d.id, k))} opacity={o} />;
+  }
+  return null;
+};
+
+// ---------- the opening title card (owner 2026-12-23, series rule): S1, one point per beat; it fades into the split at the scene end
+const Opening: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f >= end('S1')) return null;
+  return (
+    <TitleCard
+      episode="React series · Episode 5"
+      title="Structuring state"
+      points={['What belongs in state, and in what shape', 'How two components share state', 'How a reducer keeps changes in one place']}
+      at={[at('S1', 0), at('S1', 1), at('S1', 2), at('S1', 3)]} // each point on the beat that says it ("First," / "Second," / "And third,")
+      out={end('S1') - 12}
+    />
+  );
 };
 
 export const E05: React.FC = () => {
@@ -894,6 +1036,22 @@ export const E05: React.FC = () => {
   const sidebar = Math.max(Lt.sidebar, sidebarAt(f));
   const menu = menuOn(f);
   const ft = Lt.panel > 0 && Lt.mode === 'editor+term' ? undefined : codeFocus(f, p);
+  const cH = consoleH(f);
+  const all = cH > 0 ? consoleRowsAt(f) : [];
+  const cf = cH > 0 ? consoleFocus(f, all) : undefined;
+  // review r1 M3: from the Done click until the Doing click, the list stays scrolled to just above the first `Board rendered`
+  // (the two `moved` rows), focus or not; after the Doing click it stays on that click's rows (the 3rd/4th `moved`), until the
+  // log is deleted. So it never jumps between the demo's beats.
+  const movedIdx = all.map((r, i) => (r.text.startsWith('moved ') ? i : -1)).filter((i) => i >= 0);
+  const boardRow = all.findIndex((r) => r.text === 'Board rendered');
+  const anchor =
+    f >= menu6 + 3 && f < saveX2 + 12 && movedIdx.length >= 4
+      ? movedIdx[2] - 1
+      : f >= menu5 + 3 && f < menu6 + 3 && boardRow >= 0
+        ? boardRow
+        : undefined;
+  const focusFrom = cf ? (anchor === undefined ? cf[0] : Math.min(cf[0], anchor)) : anchor;
+  const {rows, shift} = visibleRows(all, focusFrom);
   return (
     <Desk>
       {!timing.provisional && <Audio src={staticFile('lessons/E05/voice.wav')} />}
@@ -937,14 +1095,25 @@ export const E05: React.FC = () => {
             prevShot={bs.prevShot}
             swapAt={bs.swapAt}
             shotSize={SHOT_SIZE}
-            view={VIEW}
+            view={viewAt(f)}
             top
             focus={active(BROWSER_FOCUS, f) ?? null}
             focusMargin={4}
+            consoleH={cH}
+            consolePanel={
+              <ConsolePanel
+                w={w}
+                h={CONSOLE_H}
+                rows={rows}
+                focusRows={cf && cf[1] - shift >= 0 ? [Math.max(0, cf[0] - shift), cf[1] - shift] : undefined}
+              />
+            }
           />
         )}
       </Place>
-      <Pointer moves={POINTER} f={f} />
+      {f >= end('S1') - 12 ? <Pointer moves={POINTER} f={f} /> : null /* not over the title card */}
+      <Diagram />
+      <Opening />
       {lab ? <Label text={lab.text} opacity={lab.opacity} /> : null}
     </Desk>
   );

@@ -11,6 +11,12 @@
  * drawn from the real console messages of the same run; the terminal shows the real `npm run lint` output. Several files are
  * edited: every save is checked to equal make_steps.py's text for that file (checkStages), so the screen always ends on what
  * the viewer has.
+ *
+ * The E01 treatment (owner 2026-12-24, "same treatment as ep 01"): T1 = the opening title card (kit TitleCard); every predict
+ * question ends with "Pause the video and think about it." + a 1.5 s hold, with the one label "⏸  Pause and think" (PAUSES);
+ * three full-screen diagrams (A7, B7D, C6D, ./Diagram.tsx), each fully visible until its speech ends; and the depth demo: the
+ * console is open from A4 (not C7), so the real render rows show which components ran (only the clicked card for Votes,
+ * nothing while typing, everything from Board for a tick; TaskCard rendering again before the box resets, and after the fix).
  */
 import React from 'react';
 import {Audio, staticFile, useCurrentFrame} from 'remotion';
@@ -35,6 +41,7 @@ import {
   Span,
   TerminalView,
   TermStep,
+  TitleCard,
   TLine,
   TreeItem,
   active,
@@ -53,7 +60,7 @@ import {
 } from '../../codealong';
 import timingJson from './timing.json';
 import * as FILES from './files.gen';
-import {TreeDiagram} from './Diagram';
+import {KeyDiagram, TreeDiagram, TypeDiagram} from './Diagram';
 
 type Cap = {type: string; text: string};
 const G = FILES as Record<string, unknown>;
@@ -64,7 +71,7 @@ const {APP_S0, FILES_S1, SAVES} = FILES;
 
 const timing = timingJson as unknown as {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 export const E04_TOTAL = timing.total;
-const {at, mid, beatEnd} = makeClock(timing);
+const {at, mid, beatEnd, end, scene} = makeClock(timing);
 const E = (id: string, b: number) => beatEnd(id, b) - 4;
 const B = (id: string, b: number, a = 0.05, z = 0.95): [number, number] => [mid(id, b, a), mid(id, b, z)];
 
@@ -140,7 +147,7 @@ const saveAt = (frame: number, name: string) => {
 
 // ---------- Chapter 1 (Board: s2-hide)
 inFile(P.board);
-lines(after('  const [previous, setPrevious] = useState(tasks)\n'), '  const [hideDone, setHideDone] = useState(false)\n', ...B('A1', 1, 0.4));
+lines(after('  const [previous, setPrevious] = useState(tasks)\n'), '  const [hideDone, setHideDone] = useState(false)\n', ...B('A1', 1, 0.5));
 linesBefore('  return (\n    <main>', '  const shown = hideDone\n    ? tasks.filter(t => !t.done)\n    : tasks\n\n', ...B('A2', 0, 0.3));
 linesBefore('      <Panel>', "      <button onClick={() => setHideDone(!hideDone)}>\n        {hideDone ? 'Show done' : 'Hide done'}\n      </button>\n", ...B('A2', 1, 0.05));
 replaceAt(before('tasks={tasks}\n') + 'tasks={'.length, 5, 'shown', mid('A2', 2, 0.35), mid('A2', 2, 0.9));
@@ -150,9 +157,9 @@ const saveV1 = saveAt(mid('A3', 0, 0.06), 'v1-board');
 inFile(P.card);
 const RET_LI = '  return (\n    <li>';
 linesBefore(RET_LI, '\n  function CommentBox() {\n', ...B('B2', 1, 0.45));
-linesBefore(RET_LI, "    const [text, setText] = useState('')\n    return (\n      <input\n", ...B('B2', 2, 0.02, 0.3));
-linesBefore(RET_LI, '        value={text}\n        onChange={e => setText(e.target.value)}\n', ...B('B2', 2, 0.32, 0.62));
-linesBefore(RET_LI, '        placeholder="Comment"\n      />\n    )\n  }\n\n', ...B('B2', 2, 0.64, 0.98));
+linesBefore(RET_LI, "    const [text, setText] = useState('')\n    return (\n      <input\n", ...B('B2', 2, 0.0, 0.37));
+linesBefore(RET_LI, '        value={text}\n        onChange={e => setText(e.target.value)}\n', ...B('B2', 2, 0.38, 0.75));
+linesBefore(RET_LI, '        placeholder="Comment"\n      />\n    )\n  }\n\n', ...B('B2', 2, 0.76, 0.99));
 replace('<input placeholder="Note" />', '<CommentBox />', ...B('B3', 0, 0.3));
 const saveV2 = saveAt(mid('B3', 1, 0.05), 'v2-nested');
 inFile(P.box);
@@ -171,10 +178,10 @@ const saveV4 = saveAt(mid('B12', 1, 0.6), 'v4-cardout');
 inFile(P.list);
 replaceAt(before('task.id}\n          number'), 'task.id'.length, 'i', mid('C2', 1, 0.7), mid('C2', 1, 0.95));
 const saveV5 = saveAt(mid('C2', 2, 0.05), 'v5-index');
-replace('          key={i}\n', '', ...B('C7', 1, 0.02, 0.12));
-const saveV6 = saveAt(mid('C7', 1, 0.2), 'v6-nokey');
-lines(before('          number={i + 1}'), '          key={task.title}\n', mid('C10', 0, 0.45), mid('C10', 0, 0.86));
-const saveV7 = saveAt(mid('C10', 0, 0.95), 'v7-title');
+replace('          key={i}\n', '', ...B('C7', 1, 0.05, 0.45));
+const saveV6 = saveAt(mid('C7', 1, 0.85), 'v6-nokey'); // its own beat: the save lands right after "and save" (old G8 r1 M1)
+lines(before('          number={i + 1}'), '          key={task.title}\n', mid('C10', 0, 0.62), mid('C10', 0, 0.88));
+const saveV7 = saveAt(mid('C10', 0, 0.96), 'v7-title');
 replaceAt(before('title}\n          number'), 'title'.length, 'id', mid('C12', 0, 0.62), mid('C12', 0, 0.84));
 const saveV8 = saveAt(mid('C12', 0, 0.94), 'v8-id');
 
@@ -182,19 +189,19 @@ const saveV8 = saveAt(mid('C12', 0, 0.94), 'v8-id');
 inFile(P.editor);
 lines(0, "import { useState } from 'react'\nimport type { Task } from './tasks'\n\n", ...B('D2', 0, 0.1, 0.99));
 lines(endOf(), 'export function TaskEditor({ task, onSave }: {\n  task: Task\n  onSave: (title: string) => void\n}) {\n', mid('D2', 1, 0.0), E('D2', 1));
-lines(endOf(), '  const [draft, setDraft] = useState(task.title)\n', ...B('D2', 2, 0.1, 0.99));
-lines(endOf(), '  return (\n    <div>\n      Editing: {task.title}{\' \'}\n', mid('D2', 3, 0.05), E('D2', 3));
-lines(endOf(), '      <input\n        value={draft}\n        onChange={e => setDraft(e.target.value)}\n      />\n', mid('D2', 4, 0.0), mid('D2', 4, 0.42));
-lines(endOf(), '      <button onClick={() => onSave(draft)}>\n        Save\n      </button>\n    </div>\n  )\n}\n', mid('D2', 4, 0.43), mid('D2', 4, 0.8));
-const saveV9 = saveAt(mid('D2', 4, 0.86), 'v9-editor');
+lines(endOf(), '  const [draft, setDraft] = useState(task.title)\n', ...B('D2', 2, 0.45, 0.99));
+lines(endOf(), '  return (\n    <div>\n      Editing: {task.title}{\' \'}\n', mid('D2B', 0, 0.05), E('D2B', 0));
+lines(endOf(), '      <input\n        value={draft}\n        onChange={e => setDraft(e.target.value)}\n      />\n', mid('D2B', 1, 0.0), E('D2B', 1));
+lines(endOf(), '      <button onClick={() => onSave(draft)}>\n        Save\n      </button>\n    </div>\n  )\n}\n', mid('D2B', 2, 0.0), mid('D2B', 2, 0.58));
+const saveV9 = saveAt(mid('D2B', 2, 0.68), 'v9-editor'); // on "Save the file" (word share; old G8 r1 S1)
 inFile(P.board);
-lines(after("import { TaskList } from './TaskList'\n"), "import { TaskEditor } from './TaskEditor'\n", ...B('D3', 0, 0.02, 0.3));
-lines(after('  const [hideDone, setHideDone] = useState(false)\n'), '  const [selectedId, setSelectedId] =\n    useState<string | null>(null)\n', ...B('D3', 0, 0.42));
+lines(after("import { TaskList } from './TaskList'\n"), "import { TaskEditor } from './TaskEditor'\n", ...B('D3', 0, 0.4, 0.62));
+lines(after('  const [hideDone, setHideDone] = useState(false)\n'), '  const [selectedId, setSelectedId] =\n    useState<string | null>(null)\n', ...B('D3', 0, 0.64, 0.99));
 linesBefore('  function remove(id: string) {', '  function rename(id: string, title: string) {\n    setTasks(tasks.map(t =>\n      t.id === id ? { ...t, title } : t\n    ))\n  }\n\n', ...B('D3', 1, 0.2));
 lines(after('    : tasks\n'), '  const selected = tasks.find(t => t.id === selectedId)\n', ...B('D3', 2, 0.12, 0.85));
 linesBefore('      <Panel>', '      {selected && (\n        <TaskEditor\n          task={selected}\n          onSave={title => rename(selected.id, title)}\n        />\n      )}\n', ...B('D4', 0, 0.1, 0.98));
 lines(after('          onToggleItem={toggleItem}\n'), '          onEdit={setSelectedId}\n', ...B('D4', 1, 0.15, 0.6));
-const saveV10 = saveAt(mid('D4', 1, 0.8), 'v10-board');
+const saveV10 = saveAt(mid('D4', 1, 0.95), 'v10-board'); // after "Save." (old G8 r1 S1: was 0.27 s early)
 inFile(P.list);
 add(after('onDelete, onToggleItem'), ', onEdit', mid('D5', 0, 0.1), mid('D5', 0, 0.2));
 lines(after('  onToggleItem: (id: string, itemId: string) => void\n'), '  onEdit: (id: string) => void\n', ...B('D5', 0, 0.22, 0.45));
@@ -281,17 +288,13 @@ const hl = (path: string, id: string, b: number, a: string, z?: string, f0 = 0, 
 hl(P.board, 'A10', 0, '? tasks.filter(t => !t.done)');
 hl(P.board, 'A11', 0, '  const shown = hideDone', '    : tasks', 0, 0.3);
 hl(P.card, 'B1', 1, '<input placeholder="Note" />');
-hl(P.card, 'B6', 2, '  function CommentBox() {', undefined, 0.45);
+hl(P.card, 'B6', 2, '  function CommentBox() {', undefined, 0.45); // after the console row (word share; re-check on the voice)
 hl(P.card, 'B7', 0, '  function CommentBox() {');
-hl(P.card, 'B7', 1, '<CommentBox />');
-hl(P.card, 'B7', 2, '<CommentBox />');
-hl(P.card, 'B14', 2, '<CommentBox />');
+hl(P.card, 'B14', 2, '<CommentBox />', undefined, 0.45); // after the console row (word share)
 hl(P.card, 'B15', 0, '<CommentBox />', undefined, 0.42, 0.75);
 hl(P.list, 'C1', 1, 'key={task.id}');
 hl(P.list, 'C2', 0, 'key={task.id}');
-hl(P.list, 'C6', 0, 'key={i}');
-hl(P.list, 'C6', 1, 'key={i}');
-hl(P.list, 'C13', 0, 'key={task.id}', undefined, 0.6, 0.9);
+hl(P.list, 'C13', 0, 'key={task.id}', undefined, 0.5, 0.82); // "Keys must be unique … stable" (word share)
 hl(P.board, 'D10', 0, '        <TaskEditor', '          onSave=');
 hl(P.editor, 'D10', 1, 'useState(task.title)');
 hl(P.board, 'D11', 0, '        <TaskEditor');
@@ -377,7 +380,7 @@ const BR_SPLIT = rectOf('split', 'browser');
 const VIEW: Rect = {x: 388, y: 10, w: 548, h: 330};
 const CONSOLE_H = 370;
 const SHOT = (n: string) => `lessons/E04/${n}.png`;
-const consoleOpen = mid('C7', 0, 0.3);
+const consoleOpen = mid('A4', 0, 0.14); // the depth demo: open from chapter 1 (was C7)
 const consoleClose = mid('D1', 1, 0.15);
 const consoleH = (f: number) => {
   if (f < consoleOpen || f >= consoleClose + 12) return 0;
@@ -398,15 +401,17 @@ const typeShots = (prefix: string, n: number, from: number, to: number) => {
 shotAt(TL_END + 4, 'e4-s1-saved');
 // ch1
 shotAt(saveV1 + 14, 'e4-v1-saved');
-const vote0 = mid('A4', 0, 0.45);
+const clear0 = mid('A4', 0, 0.38); // "and clear it" (word share)
+CLEARS.push(clear0);
+const vote0 = mid('A4', 1, 0.55);
 shotAt(vote0 + 3, 'e4-c1-vote0');
-const vote2a = mid('A4', 0, 0.75);
+const vote2a = mid('A4', 1, 0.8);
 shotAt(vote2a + 3, 'e4-c1-vote2a');
-const vote2b = mid('A4', 0, 0.88);
+const vote2b = mid('A4', 1, 0.91);
 shotAt(vote2b + 3, 'e4-c1-vote2b');
-const clickBox1 = mid('A4', 1, 0.3);
+const clickBox1 = mid('A4B', 0, 0.3);
 shotAt(clickBox1 + 3, 'e4-c1-focus');
-typeShots('e4-c1-type', 7, mid('A4', 1, 0.62), E('A4', 1));
+typeShots('e4-c1-type', 7, mid('A4B', 0, 0.62), E('A4B', 0));
 const tick1 = at('A6', 0) + 6;
 shotAt(tick1 + 3, 'e4-c1-tick');
 const hide1 = at('A9', 0) + 6;
@@ -415,9 +420,11 @@ const show1 = at('A9', 2) + 8;
 shotAt(show1 + 3, 'e4-c1-show');
 // ch2
 shotAt(saveV2 + 14, 'e4-v2-saved');
-const clickBox2 = mid('B4', 0, 0.3);
+const clearB4 = mid('B4', 0, 0.12);
+CLEARS.push(clearB4);
+const clickBox2 = mid('B4', 0, 0.42);
 shotAt(clickBox2 + 3, 'e4-c2-focus');
-typeShots('e4-c2-type', 8, mid('B4', 0, 0.55), E('B4', 0));
+typeShots('e4-c2-type', 8, mid('B4', 0, 0.62), E('B4', 0));
 const vote3 = at('B6', 0) + 6;
 shotAt(vote3 + 3, 'e4-c2-vote');
 const clickBox3 = mid('B8', 0, 0.42);
@@ -427,8 +434,10 @@ const keyX = mid('B8', 0, 0.94);
 shotAt(keyX, 'e4-c2-addkey');
 shotAt(saveV3 + 14, 'e4-v3-saved');
 shotAt(saveV4 + 14, 'e4-v4-saved');
-const clickBox4 = mid('B13', 0, 0.55);
-typeShots('e4-c2b-type', 8, mid('B13', 0, 0.66), E('B13', 0));
+const clearB13 = mid('B13', 0, 0.14);
+CLEARS.push(clearB13);
+const clickBox4 = mid('B13', 0, 0.45);
+typeShots('e4-c2b-type', 8, mid('B13', 0, 0.55), E('B13', 0));
 const vote4 = at('B14', 0) + 6;
 shotAt(vote4 + 3, 'e4-c2b-vote');
 const clickAdd2 = mid('B14', 1, 0.62);
@@ -445,7 +454,7 @@ const vote5 = mid('C3', 0, 0.85);
 shotAt(vote5 + 3, 'e4-c3-vote');
 const del1 = at('C5', 0) + 6;
 shotAt(del1 + 3, 'e4-c3-del');
-const clear1 = mid('C7', 0, 0.75);
+const clear1 = mid('C7', 0, 0.5);
 CLEARS.push(clear1);
 shotAt(saveV6 + 14, 'e4-v6-saved');
 shotAt(saveV7 + 14, 'e4-v7-saved');
@@ -457,6 +466,17 @@ shotAt(saveV8 + 14, 'e4-v8-saved');
 const reload2 = mid('C12', 2, 0.6);
 RELOADS.push(reload2);
 shotAt(reload2 + 15, 'e4-c3-reload2');
+// C12B (treat review r1 M1): the same delete test with id keys, from a separate real capture run at steps/s8-id (e4-c12b-*);
+// its fresh start equals e4-c3-reload2 (both are a reload of s8-id), so the video goes on from reload2's page
+const clickBox6 = mid('C12B', 0, 0.3);
+typeShots('e4-c12b-type', 8, mid('C12B', 0, 0.36), mid('C12B', 0, 0.6));
+const vote6 = mid('C12B', 0, 0.76);
+shotAt(vote6 + 3, 'e4-c12b-vote');
+const del2 = mid('C12B', 0, 0.95);
+shotAt(del2 + 3, 'e4-c12b-del');
+const reload2b = mid('C12B', 2, 0.25);
+RELOADS.push(reload2b);
+shotAt(reload2b + 15, 'e4-c12b-reload');
 // ch4
 shotAt(saveV9 + 14, 'e4-v9-saved');
 shotAt(saveV10 + 14, 'e4-v10-saved');
@@ -543,7 +563,12 @@ const visibleRows = (rows: ConsoleRow[], focusFrom?: number) => {
 };
 type CFocus = {from: number; to: number; row: string};
 const CONSOLE_FOCUS: CFocus[] = [
-  {from: at('C7', 2), to: at('C8', 0), row: 'Each child in a list'},
+  {from: at('A4', 2), to: mid('A4', 2, 0.45), row: 'TaskCard rendered: Write the plan'},
+  {from: mid('A4', 2, 0.45), to: at('A4B', 0), row: 'TaskCard rendered: Record the video'},
+  {from: at('A6', 2), to: at('A6', 3), row: 'TaskCard rendered: Record the video'},
+  {from: at('B6', 2), to: mid('B6', 2, 0.45), row: 'TaskCard rendered: Write the plan'},
+  {from: at('B14', 2), to: mid('B14', 2, 0.45), row: 'TaskCard rendered: Write the plan'},
+  {from: at('C7', 3), to: at('C8', 0), row: 'Each child in a list'},
   {from: at('C11', 1), to: at('C12', 0), row: 'Encountered two children'},
 ];
 const consoleFocus = (f: number, all: ConsoleRow[]) => {
@@ -602,7 +627,8 @@ const twoCards = (shot: string, a: number, b: number): Rect => {
   const ca = card(shot, a);
   const cb = card(shot, b);
   const x0 = Math.min(ca.x, cb.x);
-  return {x: x0, y: ca.y, w: Math.max(ca.x + ca.w, cb.x + cb.w) - x0, h: cb.y + cb.h - ca.y};
+  const full = R(shot).cards[b] ?? ZERO; // the whole li, checklist included (old G8 r1 S3: the outline stopped at the title row)
+  return {x: x0, y: ca.y, w: Math.max(ca.x + ca.w, cb.x + cb.w) - x0, h: Math.max(cb.y + cb.h, full.y + full.h) - ca.y};
 };
 const threeCards = (shot: string): Rect => twoCards(shot, 0, (R(shot).cards as unknown[]).length - 1);
 
@@ -612,9 +638,10 @@ const oneByOne = (from: number, to: number, rs: Rect[]): Span<Rect>[] =>
 const BROWSER_FOCUS: Span<Rect>[] = [
   {from: TL_END + 20, to: E('O2', 2), v: threeCards('e4-s1-saved')},
   {from: saveV1 + 24, to: E('A3', 0), v: pad(btnR('e4-v1-saved', 'Hide done'))},
-  {from: at('A4', 2), to: mid('A4', 2, 0.45), v: card('e4-c1-type-07', 2)},
-  {from: mid('A4', 2, 0.45), to: at('A5', 0), v: boxR('e4-c1-type-07', 2)},
-  {from: at('A6', 1), to: at('A7', 0), v: card('e4-c1-tick', 2)},
+  {from: at('A4B', 1), to: mid('A4B', 1, 0.45), v: card('e4-c1-type-07', 2)},
+  {from: mid('A4B', 1, 0.45), to: at('A5', 0), v: boxR('e4-c1-type-07', 2)},
+  {from: at('A6', 1), to: at('A6', 2), v: card('e4-c1-tick', 2)},
+  {from: at('A6', 3), to: at('A7', 0), v: card('e4-c1-tick', 2)},
   {from: at('A9', 1), to: at('A9', 2) - 16, v: twoCards('e4-c1-hide', 0, 1)},
   {from: at('A9', 3), to: mid('A9', 3, 0.6), v: card('e4-c1-show', 2)},
   {from: mid('A9', 3, 0.6), to: at('A10', 0), v: pad(cardCheck('e4-c1-show', 2))},
@@ -624,12 +651,15 @@ const BROWSER_FOCUS: Span<Rect>[] = [
   ...oneByOne(saveV2 + 24, at('B4', 0), [0, 1, 2].map((i) => boxR('e4-v2-saved', i))),
   {from: at('B4', 1), to: at('B5', 0), v: boxR('e4-c2-type-08', 0)},
   {from: at('B6', 1), to: at('B6', 2), v: boxR('e4-c2-vote', 0)},
-  ...oneByOne(at('B8', 1), at('B8', 2), [0, 1, 2].map((i) => boxR('e4-c2-addkey', i))),
+  ...oneByOne(at('B8', 1), at('B9', 0), [0, 1, 2].map((i) => boxR('e4-c2-addkey', i))),
   {from: at('B14', 1), to: mid('B14', 1, 0.55), v: boxR('e4-c2b-vote', 0)},
   {from: keyY + 6, to: at('B14', 2), v: boxR('e4-c2b-addkey', 0)},
   {from: at('C5', 1), to: mid('C5', 1, 0.45), v: card('e4-c3-del', 0)},
-  {from: mid('C5', 1, 0.45), to: at('C6', 0), v: card('e4-c3-del', 1)},
+  {from: mid('C5', 1, 0.45), to: at('C6D', 0), v: card('e4-c3-del', 1)},
+  {from: saveV6 + 24, to: at('C7', 3), v: threeCards('e4-v6-saved')},
   {from: at('C12', 1), to: at('C12', 2), v: twoCards('e4-v8-saved', 0, 1)},
+  {from: at('C12B', 1), to: mid('C12B', 1, 0.6), v: card('e4-c12b-del', 0)},
+  {from: mid('C12B', 1, 0.6), to: at('C12B', 2), v: card('e4-c12b-del', 1)},
   {from: at('D4', 2), to: at('D5', 0), v: threeCards('e4-v10-saved')},
   ...oneByOne(at('D6', 1), at('D7', 0), [0, 1, 2].map((i) => pad(btnR('e4-v12-saved', 'Edit', i), 2))),
   {from: at('D7', 1), to: at('D7', 2), v: editorRow('e4-c4-edit1')},
@@ -640,7 +670,7 @@ const BROWSER_FOCUS: Span<Rect>[] = [
 ];
 
 // =====================================================================================================================
-// Layout: split; the full editor for the time-lapse; editor+term for `npm run lint`; ONE diagram in chapter 1 (A7)
+// Layout: split; the full editor for the time-lapse; editor+term for `npm run lint`; three diagrams (A7, B7D, C6D) cover it
 // =====================================================================================================================
 const panel1 = mid('B9', 0, 0.8);
 const panel1Hide = mid('B11', 0, 0.3);
@@ -656,10 +686,14 @@ const MODES: [number, Mode][] = [
   [panel2Hide, 'split'],
 ];
 const PANEL_BIG = 860; // tall enough for the whole lint warning (VS Code keeps the size)
-const diaIn = at('A7', 0) - 6;
-const diaOut = mid('A7', 2, 0.86);
-const diaOpacity = (f: number) => Math.min(fade(f, diaIn, 12), 1 - fade(f, diaOut, 12));
-const diaStep = (f: number) => (f < at('A7', 1) ? 0 : f < at('A7', 2) ? 1 : 2);
+// Each diagram fades in at its scene start and out only over the scene's silent tail (after "Back to the code"), so the last
+// part is fully visible for its whole beat (the E01 lesson; the old A7 started fading inside its last beat). Solid background.
+const diaOpacity = (id: string) => (f: number) => {
+  const s = scene(id);
+  const out = s.from + s.dur - 14;
+  return Math.min(fade(f, s.from - 6, 12), 1 - fade(f, out, 12));
+};
+const beatsOf = (id: string) => (scene(id).sents ?? [0]).map((_, k) => at(id, k));
 
 // ---------- the terminal panel: a SECOND terminal; the real `npm run lint` output
 const PROMPT = '~/projects/tasklane $ ';
@@ -733,17 +767,21 @@ const show = (f: number, x = 1700, y = 700): PointerMove => ({at: f, x, y, dur: 
 const near = (p: {x: number; y: number}, dx = 50, dy = 30) => ({x: p.x + dx, y: p.y + dy});
 const C = CONSOLE_H;
 const POINTER: PointerMove[] = [
-  {at: 6, x: 1700, y: 930, dur: 1},
-  {at: at('O1', 0) + 12, x: 1500, y: 520, dur: 150},
-  {at: at('O1', 1) + 6, x: 1820, y: 420, dur: 110},
-  {at: at('O1', 2) + 6, x: REST.x, y: REST.y, dur: 60},
+  hide(0), // under the title card
+  {at: at('O1', 0), x: 1700, y: 930, dur: 1},
+  {at: at('O1', 0) + 12, x: 1500, y: 520, dur: 110},
+  {at: mid('O1', 0, 0.75), x: 1820, y: 420, dur: 70},
+  {at: at('O1', 1) + 6, x: REST.x, y: REST.y, dur: 60},
   hide(at('O2', 0)),
-  // A4: votes, then the third card's box
+  // A4: the console opens; clear it; then votes. A4B: the third card's box
   show(at('A4', 0)),
-  go(at('A4', 0) + 1, centre(btnR('e4-v1-saved', 'Votes', 0)), vote0, true),
+  go(mid('A4', 0, 0.16), clearBtn, clear0, true),
+  rest(clear0 + 10),
+  go(at('A4', 1) + 1, centre(btnR('e4-v1-saved', 'Votes', 0)), vote0, true),
   go(vote0 + 6, centre(btnR('e4-c1-vote0', 'Votes', 2)), vote2a, true),
   go(vote2a + 2, centre(btnR('e4-c1-vote2a', 'Votes', 2)), vote2b, true),
-  go(at('A4', 1), centre(boxR('e4-c1-vote2b', 2)), clickBox1, true),
+  rest(vote2b + 10),
+  go(at('A4B', 0), centre(boxR('e4-c1-vote2b', 2)), clickBox1, true),
   go(clickBox1 + 10, near(centre(boxR('e4-c1-vote2b', 2)), 40, 70), clickBox1 + 30),
   // A5: wait at Record the video's checkbox; A6: tick
   go(at('A5', 0) + 2, centre(cardCheck('e4-c1-type-07', 2)), at('A5', 0) + 40),
@@ -757,21 +795,25 @@ const POINTER: PointerMove[] = [
   go(at('A9', 2) - 14, centre(btnR('e4-c1-hide', 'Show done')), show1, true),
   rest(show1 + 14),
   hide(at('A10', 0)),
-  // B4: the first box, type; B5: wait at Votes; B6: click
+  // B4: clear the console, the first box, type; B5: wait at Votes; B6: click
   show(at('B4', 0)),
-  go(at('B4', 0) + 1, centre(boxR('e4-v2-saved', 0)), clickBox2, true),
+  go(at('B4', 0) + 1, clearBtn, clearB4, true),
+  go(clearB4 + 6, centre(boxR('e4-v2-saved', 0)), clickBox2, true),
   go(clickBox2 + 10, near(centre(boxR('e4-v2-saved', 0)), 30, 70), clickBox2 + 30),
   go(at('B5', 0) + 2, centre(btnR('e4-c2-type-08', 'Votes', 0)), at('B5', 0) + 40),
   go(at('B6', 0), centre(btnR('e4-c2-type-08', 'Votes', 0)), vote3, true),
   rest(vote3 + 14),
+  hide(at('B7D', 0) - 8),
   // B8: second box "ok", Add box "x"
+  show(at('B8', 0)),
   go(at('B8', 0) + 2, centre(boxR('e4-c2-vote', 1)), clickBox3, true),
   go(mid('B8', 0, 0.66), centre({...addBox('e4-c2-vote'), w: addBox('e4-c2-vote').w * 0.6}), clickAdd1, true),
   rest(keyX + 14),
   hide(at('B9', 0)),
   // B13: the first box again; wait at Votes; B14: click, then the Add box
   show(at('B13', 0)),
-  go(at('B13', 0) + 2, centre(boxR('e4-v4-saved', 0)), clickBox4, true),
+  go(at('B13', 0) + 1, clearBtn, clearB13, true),
+  go(clearB13 + 6, centre(boxR('e4-v4-saved', 0)), clickBox4, true),
   go(at('B13', 1), centre(btnR('e4-c2b-type-08', 'Votes', 0)), at('B13', 1) + 30),
   go(at('B14', 0), centre(btnR('e4-c2b-type-08', 'Votes', 0)), vote4, true),
   go(mid('B14', 1, 0.45), centre({...addBox('e4-c2b-vote'), w: addBox('e4-c2b-vote').w * 0.6}), clickAdd2, true),
@@ -784,10 +826,10 @@ const POINTER: PointerMove[] = [
   go(at('C4', 0) + 2, centre(btnR('e4-c3-vote', 'Delete', 0)), at('C4', 0) + 40),
   go(at('C5', 0), centre(btnR('e4-c3-vote', 'Delete', 0)), del1, true),
   rest(del1 + 14),
-  hide(at('C6', 0)),
-  // C7: clear the console (it opens under the page)
-  show(at('C7', 0) + 10),
-  go(at('C7', 0) + 11, clearBtn, clear1, true),
+  hide(at('C6D', 0) - 8),
+  // C7: clear the console (open since A4)
+  show(at('C7', 0)),
+  go(mid('C7', 0, 0.2), clearBtn, clear1, true),
   rest(clear1 + 14),
   hide(at('C7', 1)),
   // C10: the Add box (console open), type, wait at Add; C11: click
@@ -797,6 +839,13 @@ const POINTER: PointerMove[] = [
   go(at('C11', 0), centre(btnR('e4-c3-addtype-14', 'Add'), C), add3, true),
   rest(add3 + 14),
   hide(at('C12', 0)),
+  // C12B: the second box, type, Votes on #2, Delete on #1 (id keys)
+  show(at('C12B', 0)),
+  go(at('C12B', 0) + 1, centre(boxR('e4-c3-reload2', 1)), clickBox6, true),
+  go(mid('C12B', 0, 0.64), centre(btnR('e4-c12b-type-08', 'Votes', 1)), vote6, true),
+  go(vote6 + 6, centre(btnR('e4-c12b-vote', 'Delete', 0)), del2, true),
+  rest(del2 + 14),
+  hide(at('C13', 0)),
   // D7: Edit on #1, the end of the editor box, type
   show(at('D7', 0)),
   go(at('D7', 0) + 1, centre(btnR('e4-v12-saved', 'Edit', 0)), edit1, true),
@@ -822,8 +871,8 @@ const POINTER: PointerMove[] = [
 // The one label (checkpoint names go in the description, not on screen: FORMAT-CODEALONG §4)
 // =====================================================================================================================
 const LABELS: Span<string>[] = [
-  {from: at('O1', 0), to: at('O1', 2), v: 'E04 · Identity, position and keys'},
   {from: at('A1', 0), to: at('A1', 1), v: 'Chapter 1 · State lives at a place in the tree'},
+  {from: at('A4', 0), to: at('A4', 1), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
   {from: at('B1', 0), to: at('B1', 1), v: 'Chapter 2 · Same place, different type: fresh state'},
   {from: at('B11', 0), to: mid('B11', 0, 0.5), v: 'Ctrl + `'},
   {from: mid('B9', 0, 0.55), to: at('B10', 0), v: 'Ctrl + Shift + `'},
@@ -831,13 +880,26 @@ const LABELS: Span<string>[] = [
   {from: at('C8', 0) + 10, to: lint2.from, v: 'Ctrl + `'},
   {from: at('C10', 0), to: mid('C10', 0, 0.4), v: 'Ctrl + `'},
   {from: mid('C2', 2, 0.3), to: at('C3', 0), v: '⌘ R   /   Ctrl + R'},
-  {from: at('C7', 0), to: at('C7', 1), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
-  {from: mid('C12', 2, 0.3), to: at('C13', 0), v: '⌘ R   /   Ctrl + R'},
+  {from: mid('C12', 2, 0.3), to: at('C12B', 0), v: '⌘ R   /   Ctrl + R'},
+  {from: at('C12B', 2), to: at('C13', 0), v: '⌘ R   /   Ctrl + R'},
   {from: at('D1', 0), to: at('D1', 1), v: 'Chapter 4 · Reset state on purpose with a key'},
   {from: at('D12', 0), to: at('D12', 1), v: '⌘ R   /   Ctrl + R'},
 ];
+// Predict prompts (owner 2026-12-23, as E01/E03): "Pause the video and think about it." + a 1.5 s hold, with ONE label from that
+// sentence until the answer beat (the next scene's first beat); it wins over any other label in that span. Counted back from
+// the answer's start (E01 G8 r2 S5): the prompt sentence + tail + lead ≈ 2.75 s, plus the hold, plus 0.5 s lead-in, but never
+// before the question beat starts. Same list as script.json "pauses" (script_src.py prints it).
+const PAUSE_LABEL = '⏸  Pause and think';
+const PAUSE_HOLD_S = 1.5;
+const PROMPT_TO_ANSWER_S = 2.75;
+const PROMPT_LEAD_S = 0.5;
+const PAUSES: Span<string>[] = ([['A5', 0, 'A6'], ['A8', 0, 'A9'], ['B5', 0, 'B6'], ['B13', 1, 'B14'], ['C4', 0, 'C5'], ['C10', 2, 'C11'], ['D8', 0, 'D9'], ['D13', 0, 'D14']] as [string, number, string][]).map(
+  ([id, b, next]) => {
+    const answer = at(next, 0);
+    return {from: Math.max(at(id, b), answer - Math.round((PAUSE_HOLD_S + PROMPT_TO_ANSWER_S + PROMPT_LEAD_S) * 30)), to: answer, v: PAUSE_LABEL};
+  });
 const labelAt = (f: number) => {
-  const s = LABELS.find((x) => f >= x.from && f < x.to);
+  const s = PAUSES.find((x) => f >= x.from && f < x.to) ?? LABELS.find((x) => f >= x.from && f < x.to);
   if (!s) return null;
   return {text: s.v, opacity: Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))};
 };
@@ -855,7 +917,9 @@ export const E04: React.FC = () => {
   const cf = consoleFocus(f, all);
   const {rows, shift} = visibleRows(all, cf);
   const blank = reloading(f);
-  const dOp = diaOpacity(f);
+  const dA7 = diaOpacity('A7')(f);
+  const dB7 = diaOpacity('B7D')(f);
+  const dC6 = diaOpacity('C6D')(f);
   const panelH = Lt.panel * (PANEL_BIG / 680);
   const ed = Lt.editor;
   return (
@@ -889,7 +953,7 @@ export const E04: React.FC = () => {
       </Place>
       {ed && panelH > 50 ? (
         <div style={{position: 'absolute', left: ed.rect.x + 1 + Lt.sidebar, top: ed.rect.y + ed.rect.h - panelH + 44, width: ed.rect.w - 2 - Lt.sidebar, height: panelH - 46, overflow: 'hidden', opacity: ed.opacity}}>
-          <div style={{position: 'absolute', left: 0, top: -termTop(f) * 41, width: ed.rect.w - 2 - Lt.sidebar}}>
+          <div style={{position: 'absolute', left: 0, top: -termTop(f) * 41 - (termTop(f) > 0 ? 18 : 0) /* old G8 r1 S4: no half row at the top */, width: ed.rect.w - 2 - Lt.sidebar}}>
             <TerminalView steps={PANEL_STEPS} f={f} width={ed.rect.w - 2 - Lt.sidebar} height={(screenRows(f).length * 2 + 8) * 41 + 44} pad={22} focus={active(PANEL_FOCUS, f)} />
           </div>
         </div>
@@ -921,8 +985,19 @@ export const E04: React.FC = () => {
           />
         )}
       </Place>
-      {dOp > 0 ? <TreeDiagram step={diaStep(f)} opacity={dOp} fade={(k) => fade(f, at('A7', k), 12)} /> : null}
+      {dA7 > 0 ? <TreeDiagram f={f} beats={beatsOf('A7')} opacity={dA7} /> : null}
+      {dB7 > 0 ? <TypeDiagram f={f} beats={beatsOf('B7D')} opacity={dB7} /> : null}
+      {dC6 > 0 ? <KeyDiagram f={f} beats={beatsOf('C6D')} opacity={dC6} /> : null}
       <Pointer moves={POINTER} f={f} />
+      {f < end('T1') ? (
+        <TitleCard
+          episode="React series · Episode 4"
+          title="Identity, position and keys"
+          points={['Why state belongs to a place in the tree', 'Why a nested component loses its state', 'How keys tell items apart, and reset a form']}
+          at={[at('T1', 0), at('T1', 1), at('T1', 2), at('T1', 3)]} // each point on the beat that says it
+          out={end('T1') - 12}
+        />
+      ) : null}
       {lab ? <Label text={lab.text} opacity={lab.opacity} /> : null}
     </Desk>
   );

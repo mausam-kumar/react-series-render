@@ -11,6 +11,11 @@
  * changes after a click are placed at their captured milliseconds (MS in files.gen.ts).
  * The code is the real step files (files.gen.ts, from lessons/E07/steps via make_steps.py): three files (Board.tsx, api.ts,
  * tasksReducer.ts), each edited by typed stages, checked at every save against its step file.
+ *
+ * 2026-12-24, the E01 treatment (lessons/E07/NOTES.md): S1 is the opening title card (kit TitleCard); predict questions end
+ * with the pause prompt (one "⏸  Pause and think" label from that sentence until the answer, PAUSES below; 1.5 s hold); three
+ * full-screen diagrams (./Diagrams.tsx: B3D race timeline, C2D abort signal, D7D shared cache); B8–B8R show WHEN cleanup runs
+ * with a temporary log (real captures x-cleanup-*, demo.gen.ts), typed, saved, then deleted and saved again (= s5).
  */
 import React from 'react';
 import {Audio, staticFile, useCurrentFrame} from 'remotion';
@@ -31,6 +36,7 @@ import {
   Rect,
   Stage,
   Span,
+  TitleCard,
   active,
   applyStage,
   checkStages,
@@ -49,16 +55,25 @@ import {
 } from '../../codealong';
 import timingJson from './timing.json';
 import * as FILES from './files.gen';
+import {BOARD_X, XCONSOLE, XMS, XRECTS} from './demo.gen';
+import {AbortDiagram, CacheDiagram, TimelineDiagram} from './Diagrams';
 
 const {API_S0, BOARD_S0, RED_S0, API_S1, BOARD_S1, BOARD_S2, RED_S2, BOARD_S3, API_S4, BOARD_S4, BOARD_S5, API_S6, BOARD_S6, BOARD_S7, BOARD_S8} = FILES;
 type Cap = {type: string; text: string};
-const CONSOLE = ((FILES as Record<string, unknown>).CONSOLE ?? {}) as Record<string, Cap[]>;
-const RECTS = ((FILES as Record<string, unknown>).RECTS ?? {}) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-const MSOF = ((FILES as Record<string, unknown>).MS ?? {}) as Record<string, number>;
+// the step captures (files.gen.ts) + the chapter-2 demo captures (demo.gen.ts: x-cleanup-*, a second real run on s5)
+const CONSOLE = {...((FILES as Record<string, unknown>).CONSOLE ?? {}), ...XCONSOLE} as Record<string, Cap[]>;
+const RECTS = {...((FILES as Record<string, unknown>).RECTS ?? {}), ...XRECTS} as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const MSOF = {...((FILES as Record<string, unknown>).MS ?? {}), ...XMS} as Record<string, number>;
 
 const timing = timingJson as unknown as {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 export const E07_TOTAL = timing.total;
 const {at, mid, beatEnd} = makeClock(timing);
+const scene = (id: string) => {
+  const s = timing.scenes.find((x) => x.id === id);
+  if (!s) throw new Error(`E07: no scene ${id} in timing.json`);
+  return s;
+};
+const end = (id: string) => scene(id).from + scene(id).dur;
 const E = (id: string, b: number) => beatEnd(id, b) - 4;
 const MS = (ms: number) => Math.round((ms * 30) / 1000);
 /** Frames after the click at which a captured shot was taken (its real milliseconds after the click). */
@@ -173,9 +188,10 @@ board.lines(board.before('export function Board() {'), "type FetchStatus = 'load
 board.lines(board.after("useState<BoardId>('work')\n"), '  const [fetchStatus, setFetchStatus] =\n    useState<FetchStatus>(\'loading\')\n', ...B('A7', 1, 0.45, 0.99));
 board.lines(board.before('      })\n  }, [boardId])'), "        setFetchStatus('ready')\n", ...B('A8', 0, 0.35));
 board.lines(board.after('    setBoardId(id)\n'), "    setFetchStatus('loading')\n", ...B('A8', 1, 0.6));
-board.lines(board.after('  const selected = tasks.find(t => t.id === selectedId)\n'), "  const ready = fetchStatus === 'ready'\n", ...B('A9', 0, 0.15, 0.45));
-board.lines(board.before('      <Panel>'), "      {fetchStatus === 'loading' && <p>Loading…</p>}\n", ...B('A9', 0, 0.5, 0.98));
-board.add(board.before('COLUMNS.map('), 'ready && ', mid('A9', 1, 0.2), E('A9', 1));
+board.lines(board.before('      <Panel>'), "      {fetchStatus === 'loading' && <p>Loading…</p>}\n", ...B('A9', 0, 0.2, 0.98));
+// review r1 S4: b0 no longer mentions the constant, so `const ready` is typed in b1 ("only when the data is ready")
+board.lines(board.after('  const selected = tasks.find(t => t.id === selectedId)\n'), "  const ready = fetchStatus === 'ready'\n", ...B('A9', 1, 0.03, 0.5));
+board.add(board.before('COLUMNS.map('), 'ready && ', mid('A9', 1, 0.6), E('A9', 1));
 const saveS3 = saveAt(board, mid('A10', 0, 0.1), BOARD_S3, 's3');
 
 const tabApiA11 = at('A11', 0);
@@ -198,9 +214,14 @@ board.lines(board.before("        dispatch({ type: 'loaded'"), '        if (igno
 board.replace("      .catch(() => setFetchStatus('error'))\n", "      .catch(() => {\n        if (ignore) return\n        setFetchStatus('error')\n      })\n", mid('B5', 1, 0.33), E('B5', 1));
 board.lines(board.before('  }, [boardId, attempt])'), '    return () => {\n      ignore = true\n    }\n', ...B('B5', 2, 0.05, 0.75));
 const saveS5 = saveAt(board, mid('B5', 2, 0.85), BOARD_S5, 's5');
+// the demo (B8–B8R): a temporary log in the cleanup, saved (= BOARD_X, the captured file), then deleted and saved (= s5 again)
+board.lines(board.after('      ignore = true\n'), "      console.log('cleanup', boardId)\n", ...B('B8', 0, 0.55, 0.95));
+const saveX = saveAt(board, mid('B8', 1, 0.93), BOARD_X, 'x-cleanup');
+board.replace("      console.log('cleanup', boardId)\n", '', mid('B8R', 2, 0.35), mid('B8R', 2, 0.6));
+const saveS5b = saveAt(board, mid('B8R', 2, 0.9), BOARD_S5, 's5 (log deleted)');
 
 // ---------- Chapter 3 (s6)
-const tabApiC2 = mid('C2', 2, 0.7);
+const tabApiC2 = at('C3', 0);
 api.replace('boardId: BoardId) {', '\n  boardId: BoardId,\n  signal: AbortSignal,\n) {', mid('C3', 0, 0.1), mid('C3', 0, 0.98));
 api.add(api.before('setTimeout(() => {'), 'const timer = ', mid('C3', 1, 0.05), mid('C3', 1, 0.2));
 api.lines(api.before('  })\n}\n'), "    signal.onabort = () => {\n      clearTimeout(timer)\n      console.log('server: cancelled', boardId)\n      reject(signal.reason)\n    }\n", ...B('C3', 1, 0.25, 0.98));
@@ -263,17 +284,14 @@ hl('board', 'A8', 2, 'function chooseBoard', "    setFetchStatus('loading')\n  }
 hl('board', 'A15', 0, 'const [fetchStatus', "useState<FetchStatus>('loading')", 0.27, 0.45);
 hl('board', 'A15', 0, 'function chooseBoard', "    setFetchStatus('loading')\n  }", 0.46, 0.58);
 hl('board', 'A15', 0, '    fetchTasks(boardId)', '  }, [boardId, attempt])', 0.6, 0.97);
-hl('board', 'B3', 0, '  useEffect(() => {\n    fetchTasks', '  }, [boardId, attempt])');
-hl('board', 'B3', 1, '      .then(data => {', "        setFetchStatus('ready')");
-hl('board', 'B3', 2, '      .then(data => {', "        setFetchStatus('ready')");
 hl('board', 'B4', 0, '  }, [boardId, attempt])');
 hl('board', 'B6', 0, '    let ignore = false');
 hl('board', 'B6', 1, '        if (ignore) return');
 hl('board', 'B6', 2, '    return () => {\n      ignore', '      ignore = true');
-hl('board', 'B8', 1, '    return () => {\n      ignore', '      ignore = true');
-hl('board', 'B9', 0, '    let ignore = false', undefined, 0.3, 0.5);
-hl('board', 'B9', 0, '      ignore = true', undefined, 0.5, 0.75);
-hl('board', 'B9', 0, '        if (ignore) return', undefined, 0.75, 0.97);
+// B9 recap (52 words): sentence 2 at 16/52, sentence 3 at 25/52, sentence 4 at 42/52 (word shares: PROVISIONAL, re-check on the voice)
+hl('board', 'B9', 0, '    let ignore = false', undefined, 0.31, 0.48);
+hl('board', 'B9', 0, '      ignore = true', undefined, 0.48, 0.8);
+hl('board', 'B9', 0, '        if (ignore) return', undefined, 0.8, 0.97);
 hl('board', 'C1', 1, '        if (ignore) return');
 hl('api', 'C3', 2, 'reject(signal.reason)');
 hl('board', 'C4B', 0, 'new AbortController()');
@@ -281,10 +299,6 @@ hl('board', 'C5', 1, '      .catch(() => {', "        setFetchStatus('error')\n 
 hl('board', 'C9', 0, '      controller.abort()', undefined, 0.02, 0.3);
 hl('board', 'C9', 0, '    fetchTasks(boardId, controller.signal)', undefined, 0.3, 0.55);
 hl('board', 'C9', 0, 'if (controller.signal.aborted)', undefined, 0.72, 0.97);
-hl('board', 'D7', 1, '    fetchTasks(boardId, controller.signal)');
-hl('board', 'D7B', 0, "{fetchStatus === 'loading' && <p>Loading…</p>}");
-hl('board', 'D7B', 1, '<BoardSummary boardId={boardId} />');
-hl('board', 'D7', 2, '    const controller = new AbortController()', '  }, [boardId, attempt])', 0.35, 1);
 const codeFocus = (k: FileKey, f: number) => {
   let v: [number, number] | undefined;
   for (const s of CODE_FOCUS) if (s.k === k && f >= s.from && f < s.to) v = s.v;
@@ -350,7 +364,16 @@ const consoleClose = at('D6', 0);
 const consoleH = (f: number) =>
   f < consoleOpen ? 0 : panelH(f) * (1 - Math.pow(1 - prog(f, consoleOpen, consoleOpen + 12), 3)) * (1 - prog(f, consoleClose, consoleClose + 12));
 const filterFrom = mid('A4', 0, 0.55);
-const filterText = (f: number) => (f < filterFrom ? '' : 'server'.slice(0, Math.min(6, Math.floor((f - filterFrom) / 3) + 1)));
+/** B8 b1: the filter becomes a pattern (Chrome's /regex/ filter) so the temporary cleanup lines show too; it stays for the episode. */
+const FILTER2 = '/server|cleanup/';
+const filter2From = mid('B8', 1, 0.45);
+const filterText = (f: number) =>
+  f < filterFrom ? '' : f < filter2From ? 'server'.slice(0, Math.min(6, Math.floor((f - filterFrom) / 3) + 1)) : FILTER2.slice(0, Math.min(FILTER2.length, Math.floor((f - filter2From) / 2) + 1));
+/** Chrome: text between slashes is a regular expression; anything else (also a half-typed pattern) matches as plain text. */
+const passes = (q: string, t: string) => {
+  const m = /^\/(.+)\/$/.exec(q);
+  return m ? new RegExp(m[1]).test(t) : t.includes(q);
+};
 
 const SHOTS: [number, string][] = [[0, 'e7-s0-start']];
 const CLEARS: number[] = [];
@@ -374,7 +397,7 @@ const clickHomeO7 = clickThen(mid('O7', 1, 0.08), 'e7-s1-home');
 const clickWorkO7 = clickThen(mid('O7', 1, 0.86), 'e7-s1-work');
 shotAt(saveS2 + 14, 'e7-s2-saved');
 const reloadA5B = reloadAt(mid('A5B', 0, 0.7), 'e7-s2-reload-early', 'e7-s2-reload');
-const clickHomeA6 = clickThen(mid('A6', 0, 0.35), 'e7-s2-home-wait', 'e7-s2-home');
+const clickHomeA6 = clickThen(mid('A6', 0, 0.3), 'e7-s2-home-wait', 'e7-s2-home'); // on "Click Home"; b1 says it afterwards (past tense)
 shotAt(saveS3 + 14, 'e7-s3-saved');
 const clickHomeA10 = clickThen(at('A10', 1) - 20, 'e7-s3-home-loading', 'e7-s3-home');
 const clickWorkA10 = clickThen(mid('A10', 2, 0.1), 'e7-s3-work-loading', 'e7-s3-work');
@@ -385,14 +408,21 @@ const retryA14b = clickThen(mid('A14', 1, 0.55), 'e7-s4-retry2-loading', 'e7-s4-
 const clickWorkB1 = clickThen(mid('B1', 1, 0.08), 'e7-s4-work-loading', 'e7-s4-work');
 const clearB1 = mid('B1', 1, 0.4);
 CLEARS.push(clearB1);
-const raceB2 = Math.max(mid('B2', 0, 0.1), at('B2', 1) - after('e7-s4-race-late') + 6);
+const raceB2 = mid('B2', 0, 0.15); // on "Home, then Work."; b1 says what happened afterwards (past tense)
 clickThen(raceB2, 'e7-s4-race-early', 'e7-s4-race-late');
 shotAt(saveS5 + 14, 'e7-s5-saved');
 const clearB7 = mid('B7', 0, 0.5);
 CLEARS.push(clearB7);
 const raceB7 = mid('B7', 0, 0.75);
 clickThen(raceB7, 'e7-s5-race-early', 'e7-s5-race-late');
-const reloadB8 = reloadAt(mid('B8', 0, 0.45), 'e7-s5-reload');
+// the demo: save with the log (nothing new in the filtered console), clear, race, reload, delete + save (real run x-cleanup-*)
+shotAt(saveX + 14, 'x-cleanup-saved');
+const clearB8P = mid('B8P', 0, 0.2);
+CLEARS.push(clearB8P);
+const raceB8A = mid('B8A', 0, 0.15);
+clickThen(raceB8A, 'x-cleanup-race-early', 'x-cleanup-race-late');
+const reloadB8R = reloadAt(mid('B8R', 0, 0.62), 'x-cleanup-reload-early', 'x-cleanup-reload');
+shotAt(saveS5b + 14, 'x-cleanup-removed');
 shotAt(saveS6 + 14, 'e7-s6-saved');
 const clearC6 = mid('C6', 0, 0.08);
 CLEARS.push(clearC6);
@@ -431,7 +461,7 @@ const consoleRowsAt = (f: number): ConsoleRow[] => {
   for (const [t, name] of SHOTS) if (t <= f && t >= start && t > 0) msgs.push(...(CONSOLE[name] ?? []));
   const rows = groupConsole(msgs);
   const q = filterText(f);
-  return q ? rows.filter((r) => r.text.includes(q)) : rows;
+  return q ? rows.filter((r) => passes(q, r.text)) : rows;
 };
 const visibleRows = (rows: ConsoleRow[], h: number) => {
   const n = Math.floor((h - CONSOLE_TABS_H - CONSOLE_BAR_H - 6) / CONSOLE_ROW_H);
@@ -445,9 +475,12 @@ const CONSOLE_FOCUS: CFocus[] = [
   {from: at('A5', 2), to: at('A5B', 0), text: 'server: answered work'},
   {from: at('A5B', 1), to: at('A6', 0), text: 'server: GET work', text2: 'server: answered work'},
   {from: mid('B2', 2, 0.55), to: mid('B2', 2, 0.8), text: 'server: answered work'},
-  {from: mid('B2', 2, 0.8), to: at('B3', 0), text: 'server: answered home'},
+  {from: mid('B2', 2, 0.8), to: at('B3D', 0), text: 'server: answered home'},
   {from: at('B7', 2), to: at('B8', 0), text: 'server: answered home'},
-  {from: mid('B8', 0, 0.75), to: at('B8', 1), text: 'server: GET work', text2: 'server: answered work'},
+  {from: at('B8A', 1), to: at('B8A', 2), text: 'server: GET home', text2: 'server: GET work'},
+  {from: at('B8A', 2), to: at('B8R', 0), text: 'server: answered home'},
+  {from: at('B8R', 1), to: mid('B8R', 1, 0.42), text: 'server: GET work'},
+  {from: mid('B8R', 1, 0.42), to: at('B8R', 2), text: 'server: answered work'},
   {from: at('C7', 1), to: mid('C7', 1, 0.5), text: 'server: GET work', pick: [0], text2: 'server: cancelled work'},
   {from: mid('C7', 1, 0.5), to: at('C7', 2), text: 'server: GET work', pick: [1], text2: 'server: answered work'},
   {from: at('C7', 2), to: at('C8', 0), text: 'server: cancelled work'},
@@ -500,13 +533,12 @@ const BROWSER_FOCUS: Span<Rect>[] = [
   {from: saveS1 + 24, to: mid('O7', 0, 0.6), v: clampX(h1R('e7-s1-saved'))},
   {from: mid('O7', 0, 0.6), to: at('O7', 1), v: both(btnR('e7-s1-saved', 'Work'), btnR('e7-s1-saved', 'Home'))},
   {from: clickHomeO7 + 14, to: clickWorkO7 - 6, v: listR('e7-s1-home')},
-  {from: clickHomeA6 + 14, to: at('A6', 1), v: listR('e7-s2-home-wait')},
-  {from: mid('A6', 1, 0.2), to: at('A7', 0), v: listR('e7-s2-home')},
+  {from: clickHomeA6 + 14, to: clickHomeA6 + after('e7-s2-home'), v: listR('e7-s2-home-wait')},
+  {from: clickHomeA6 + after('e7-s2-home'), to: at('A6', 2), v: listR('e7-s2-home')},
   {from: at('A10', 1) + 6, to: at('A10', 2), v: listR('e7-s3-home')},
   {from: clickHomeA13 + after('e7-s4-error') + 6, to: mid('A13', 2, 0.62), v: clampX(pR('e7-s4-error', 'Could not'))},
   {from: mid('A13', 2, 0.62), to: at('A14', 0), v: clampX(pR('e7-s4-error', '0 of 3'))},
-  {from: at('B2', 1) + 6, to: mid('B2', 2, 0.5), v: listR('e7-s4-race-late')},
-  {from: at('B3B', 0), to: at('B4', 0), v: both(btnR('e7-s4-race-late', 'Work'), btnR('e7-s4-race-late', 'Home'))},
+  {from: Math.max(at('B2', 1), raceB2 + after('e7-s4-race-late') + 6), to: mid('B2', 2, 0.5), v: listR('e7-s4-race-late')},
   {from: at('B7', 0), to: clearB7 - 4, v: listR('e7-s5-saved')},
   {from: at('B7', 1), to: at('B7', 2), v: listR('e7-s5-race-late')},
   {from: at('C8', 1), to: mid('C8', 1, 0.5), v: listR('e7-s6-race')},
@@ -518,9 +550,7 @@ const BROWSER_FOCUS: Span<Rect>[] = [
   {from: at('D6', 1), to: mid('D6', 1, 0.55), v: clampX(pR('e7-s7-added', '0 of 4'))},
   {from: mid('D6', 1, 0.55), to: at('D6', 2), v: clampX(pR('e7-s7-added', 'Summary'))},
   {from: at('D6', 2), to: mid('D6', 2, 0.5), v: clampX(pR('e7-s7-added', 'Summary'))},
-  {from: mid('D6', 2, 0.5), to: at('D7', 0), v: listR('e7-s7-added', 1000)},
-  {from: at('D7', 0), to: mid('D7', 0, 0.5), v: clampX(pR('e7-s7-added', 'Summary'))},
-  {from: mid('D7', 0, 0.5), to: at('D7', 1), v: clampX(pR('e7-s7-added', '0 of 4'))},
+  {from: mid('D6', 2, 0.5), to: at('D7D', 0), v: listR('e7-s7-added', 1000)},
 ];
 
 // =====================================================================================================================
@@ -549,9 +579,8 @@ const ADDBTN = btnR('e7-s7-type-15', 'Add');
 const ADDRESS = {x: BR_SPLIT.x + 300, y: BR_SPLIT.y + 82};
 const POINTER: PointerMove[] = [
   {at: 6, x: 1700, y: 930, dur: 1},
-  {at: at('O1', 0) + 12, x: 1500, y: 520, dur: 150},
-  {at: at('O1', 1) + 6, x: 1820, y: 420, dur: 110},
-  {at: at('O1', 2) + 6, x: REST.x, y: REST.y, dur: 60},
+  {at: at('O1', 0) + 12, x: 1500, y: 520, dur: 120},
+  {at: at('O1', 1) + 6, x: REST.x, y: REST.y, dur: 90},
   hide(at('O2', 0)),
   show(at('O7', 1)),
   go(at('O7', 1) + 1, centre(HOME), clickHomeO7, true),
@@ -587,15 +616,23 @@ const POINTER: PointerMove[] = [
   go(raceB2 - 8, centre(HOME), raceB2, true),
   go(raceB2 + 1, centre(WORK), raceB2 + MS(100), true),
   rest(raceB2 + 40),
-  hide(at('B3', 0)),
+  hide(at('B3D', 0)),
   show(at('B7', 0)),
   go(at('B7', 0) + 1, clearBtn, clearB7, true),
   go(clearB7 + 4, centre(HOME), raceB7, true),
   go(raceB7 + 1, centre(WORK), raceB7 + MS(100), true),
   rest(raceB7 + 40),
-  go(at('B8', 0), ADDRESS, reloadB8),
-  rest(reloadB8 + 20),
-  hide(at('B9', 0)),
+  hide(at('B8', 0)),
+  show(at('B8P', 0)),
+  go(at('B8P', 0) + 1, clearBtn, clearB8P, true),
+  go(clearB8P + 8, near(HOME, 40, 26), clearB8P + 40),
+  go(at('B8P', 1), centre(HOME), at('B8P', 1) + 30),
+  go(raceB8A - 8, centre(HOME), raceB8A, true),
+  go(raceB8A + 1, centre(WORK), raceB8A + MS(100), true),
+  rest(raceB8A + 40),
+  go(at('B8R', 0), ADDRESS, reloadB8R),
+  rest(reloadB8R + 20),
+  hide(at('B8R', 2)),
   show(at('C6', 0)),
   go(at('C6', 0) + 1, clearBtn, clearC6, true),
   go(clearC6 + 8, ADDRESS, clearC6 + 40),
@@ -615,14 +652,14 @@ const POINTER: PointerMove[] = [
   go(at('D6', 0), centre({...ADDBOX, w: ADDBOX.w * 0.6}), clickBoxD6, true),
   go(mid('D6', 0, 0.88), centre(ADDBTN), clickAddD6, true),
   rest(clickAddD6 + 14),
-  hide(at('D7', 0)),
+  hide(at('D7D', 0)),
 ];
 
 // =====================================================================================================================
 // The one label (checkpoint names are in the description, never on screen: FORMAT-CODEALONG §4)
 // =====================================================================================================================
 const LABELS: Span<string>[] = [
-  {from: at('O1', 0), to: at('O1', 2), v: 'E07 · Fetching in an effect'},
+  {from: at('O1', 0), to: at('O1', 1), v: 'Setup · Two boards and a fake server'},
   {from: at('A1', 0), to: at('A1', 1), v: 'Chapter 1 · Loading and error states'},
   {from: at('A4', 0), to: mid('A4', 0, 0.55), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
   {from: at('A5B', 0), to: at('A5B', 1), v: '⌘ R   /   Ctrl + R'},
@@ -632,12 +669,62 @@ const LABELS: Span<string>[] = [
   {from: at('C1', 0), to: at('C1', 1), v: 'Chapter 3 · Cancel with AbortController'},
   {from: at('D1', 0), to: at('D1', 1), v: "Chapter 4 · What this still doesn't do"},
 ];
+// ---------- predict prompts (owner 2026-12-23, as E01/E02): "Pause the video and think about it." + a 1.5 s hold, with ONE label
+// from that sentence until the answer beat (the next scene's first beat). It wins over any other label in that span. It is
+// counted back from the answer beat's start (E01 G8 r2 S5): prompt speech + tail + lead ≈ 2.75 s, plus the hold, plus 0.5 s
+// so the label lands in the pause after "…?", before "Pause the video". The list = script.json "pauses" (script_src.py).
+const PAUSE_LABEL = '⏸  Pause and think';
+const PROMPT_TO_ANSWER_S = 2.75;
+const PROMPT_LEAD_S = 0.5;
+const PAUSE_HOLD_S = 1.5;
+const PAUSE_AT: [string, number, string][] = [['A4', 1, 'A5'], ['B1', 2, 'B2'], ['B8P', 1, 'B8A'], ['C6', 0, 'C7'], ['D3', 1, 'D4']];
+const PAUSES: Span<string>[] = PAUSE_AT.map(([id, beat, next]) => {
+  const answer = at(next, 0);
+  const from = answer - Math.round((PAUSE_HOLD_S + PROMPT_TO_ANSWER_S + PROMPT_LEAD_S) * 30);
+  return {from: Math.max(at(id, beat), from), to: answer, v: PAUSE_LABEL};
+});
 const labelAt = (f: number) => {
-  const s = LABELS.find((x) => f >= x.from && f < x.to);
+  const s = PAUSES.find((x) => f >= x.from && f < x.to) ?? LABELS.find((x) => f >= x.from && f < x.to);
   if (!s) return null;
   return {text: s.v, opacity: Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))};
 };
 const MODES: [number, Mode][] = [[0, 'split']];
+
+// ---------- full-screen diagrams (B3D, C2D, D7D): parts appear on the scene's beats; solid background; fade in at the scene start,
+// out only after the speech ("Back to the code"), so the last part is fully visible for its whole beat
+const TAIL = 18; // frames of silence after a scene's speech (0.6 s, build_lesson_audio.py / script_src.py)
+const DIAGRAMS: {id: string; C: typeof TimelineDiagram}[] = [
+  {id: 'B3D', C: TimelineDiagram},
+  {id: 'C2D', C: AbortDiagram},
+  {id: 'D7D', C: CacheDiagram},
+];
+const Diagram: React.FC = () => {
+  const f = useCurrentFrame();
+  for (const d of DIAGRAMS) {
+    const s = scene(d.id);
+    const endF = s.from + s.dur;
+    if (f < s.from || f >= endF) continue;
+    const out = endF - TAIL + 4; // speech has ended
+    const o = Math.min(fade(f, s.from, 12), 1 - fade(f, out, endF - out));
+    return <d.C f={f} beats={(s.sents ?? [0]).map((_, k) => at(d.id, k))} opacity={o} />;
+  }
+  return null;
+};
+
+// ---------- the opening title card (owner 2026-12-23, series rule): S1, one point per beat; it fades into the split at the scene end
+const Opening: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f >= end('S1')) return null;
+  return (
+    <TitleCard
+      episode="React series · Episode 7"
+      title="Fetching in an effect"
+      points={['How to show loading and error states', 'Why an old answer can beat a new one', "Cancelling requests, and what effects can't do"]}
+      at={[at('S1', 0), at('S1', 1), at('S1', 2), at('S1', 3)]} // each point on the beat that says it
+      out={end('S1') - 12}
+    />
+  );
+};
 
 export const E07: React.FC = () => {
   const f = useCurrentFrame();
@@ -710,7 +797,9 @@ export const E07: React.FC = () => {
           />
         )}
       </Place>
-      <Pointer moves={POINTER} f={f} />
+      {f >= end('S1') - 12 ? <Pointer moves={POINTER} f={f} /> : null /* not over the title card */}
+      <Diagram />
+      <Opening />
       {lab ? <Label text={lab.text} opacity={lab.opacity} /> : null}
     </Desk>
   );

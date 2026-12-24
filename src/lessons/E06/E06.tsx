@@ -11,6 +11,12 @@
  * console messages of the same run (CONSOLE in files.gen.ts); the terminal shows the real `npm run lint` output
  * (captures/e6-lint*.txt). The code is the real step files (files.gen.ts, from lessons/E06/steps via make_steps.py): every
  * save point is checked to equal its step file (checkStages), so the screen always ends on what the viewer has.
+ *
+ * 2026-12-24, the E01 treatment (lessons/E06/NOTES.md): T1 is the opening title card (kit TitleCard; no O1 label any more);
+ * B9D = DG14 EFFECT-LOOP (production/DIAGRAMS.md). Predict questions end with "Pause the video and think about it." and the "⏸  Pause and think" label until the answer
+ * (PAUSES below; 1.5 s hold); two full-screen diagrams (./Diagrams.tsx: B9D, C6D); B5B-B5C is the depth demo (the dependency
+ * swapped to storage.key for a moment, real captures x-key-*, then back to s2 and saved). Old G8 r1 fixes: S1 (the pointer
+ * waits ON the control during a hold), S4 (A10's console ends on the newest row), S6 (Saved at outline), S7 (timing slips).
  */
 import React from 'react';
 import {Audio, staticFile, useCurrentFrame} from 'remotion';
@@ -31,6 +37,7 @@ import {
   Rect,
   Stage,
   Span,
+  TitleCard,
   TermStep,
   active,
   applyStage,
@@ -49,6 +56,7 @@ import {
 } from '../../codealong';
 import timingJson from './timing.json';
 import * as FILES from './files.gen';
+import {CleanupDiagram, LoopDiagram} from './Diagrams';
 
 const {BOARD_S0, BOARD_S1, BOARD_S2, BOARD_S3, BOARD_S4, BOARD_S5, BOARD_S6, BOARD_S7, BOARD_S8, BOARD_S9, BOARD_S10} = FILES;
 type Cap = {type: string; text: string};
@@ -62,7 +70,7 @@ const LINT_CLEAN = ((F.LINT_CLEAN ?? '') as string).replace(/\n+$/, '');
 
 const timing = timingJson as unknown as {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 export const E06_TOTAL = timing.total;
-const {at, mid, beatEnd} = makeClock(timing);
+const {at, mid, beatEnd, end, scene} = makeClock(timing);
 const E = (id: string, b: number) => beatEnd(id, b) - 4;
 
 // =====================================================================================================================
@@ -124,7 +132,7 @@ const SHOWN = '  const shown = hideDone';
 
 // ---------- Chapter 1 (s1)
 add(before('useReducer, useState }'), 'useEffect, ', mid('A3', 0, 0.45), E('A3', 0));
-linesBefore(SHOWN, '  const open = tasks.length - doneCount\n\n', ...B('A3', 1, 0.3));
+linesBefore(SHOWN, '  const open = tasks.length - doneCount\n\n', ...B('A3', 1, 0.12));
 linesBefore(SHOWN, '  useEffect(() => {\n    document.title = `(${open}) Tasklane`\n', ...B('A4', 0, 0.12));
 linesBefore(SHOWN, "    console.log('title effect')\n", ...B('A4', 1, 0.15));
 linesBefore(SHOWN, '  }, [open])\n\n', ...B('A4', 2, 0.35, 0.6));
@@ -135,18 +143,24 @@ linesBefore(SHOWN, "  const storage = { key: 'tasklane-tasks' }\n\n", ...B('B2',
 linesBefore(SHOWN, "  useEffect(() => {\n    const json = JSON.stringify(tasks)\n    localStorage.setItem(storage.key, json)\n    console.log('saved')\n", ...B('B2', 1, 0.05));
 linesBefore(SHOWN, '  }, [tasks, storage])\n\n', ...B('B2', 2, 0.3, 0.75));
 const saveS2 = saveAt(mid('B3', 0, 0.06), BOARD_S2, 's2-storage');
+// B5B-B5C (depth demo, TEMPORARY): the dependency becomes the plain string for a moment, then storage again (= s2), saved
+add(after('}, [tasks, storage'), '.key', mid('B5B', 0, 0.55), mid('B5B', 0, 0.85));
+const XKEY = BOARD_S2.replace('}, [tasks, storage])', '}, [tasks, storage.key])');
+const saveXKey = saveAt(mid('B5B', 1, 0.04), XKEY, 'x-key (temporary)');
+replace('.key])', '])', mid('B5C', 2, 0.3), mid('B5C', 2, 0.5));
+const saveBack = saveAt(mid('B5C', 2, 0.62), BOARD_S2, 's2-storage (again, after the demo)');
 lines(after('    useState<string | null>(null)\n'), '  const [savedAt, setSavedAt] =\n    useState<Date | null>(null)\n', ...B('B6', 1, 0.1));
 linesBefore("    console.log('saved')", '    setSavedAt(new Date())\n', ...B('B6', 2, 0.05, 0.4));
 linesBefore('      <input\n        value={text}', '      <p>Saved at {savedAt?.toLocaleTimeString()}</p>\n', ...B('B6', 2, 0.45));
 const saveS3 = saveAt(mid('B8', 0, 0.3), BOARD_S3, 's3-loop');
-replace("  const storage = { key: 'tasklane-tasks' }\n\n", '', mid('B10', 0, 0.55), mid('B10', 0, 0.68));
-lines(before('    const json = JSON.stringify(tasks)'), "    const storage = { key: 'tasklane-tasks' }\n", mid('B10', 0, 0.72), mid('B10', 0, 0.98));
+replace("  const storage = { key: 'tasklane-tasks' }\n\n", '', mid('B10', 0, 0.5), mid('B10', 0, 0.62));
+lines(before('    const json = JSON.stringify(tasks)'), "    const storage = { key: 'tasklane-tasks' }\n", mid('B10', 0, 0.64), mid('B10', 1, 0.08));
 replace(', storage])', '])', mid('B10', 1, 0.7), mid('B10', 1, 0.9));
 const saveS4 = saveAt(mid('B11', 0, 0.3), BOARD_S4, 's4-inside');
-replace('  const [savedAt, setSavedAt] =\n    useState<Date | null>(null)\n', '', mid('B13', 1, 0.08), mid('B13', 1, 0.28));
-replace('    setSavedAt(new Date())\n', '', mid('B13', 1, 0.32), mid('B13', 1, 0.5));
-replace('      <p>Saved at {savedAt?.toLocaleTimeString()}</p>\n', '', mid('B13', 1, 0.55), mid('B13', 1, 0.75));
-const saveS5 = saveAt(mid('B13', 1, 0.85), BOARD_S5, 's5-saved');
+replace('  const [savedAt, setSavedAt] =\n    useState<Date | null>(null)\n', '', mid('B13', 1, 0.05), mid('B13', 1, 0.2));
+replace('    setSavedAt(new Date())\n', '', mid('B13', 1, 0.23), mid('B13', 1, 0.38));
+replace('      <p>Saved at {savedAt?.toLocaleTimeString()}</p>\n', '', mid('B13', 1, 0.41), mid('B13', 1, 0.58));
+const saveS5 = saveAt(mid('B13', 1, 0.64), BOARD_S5, 's5-saved');
 
 // ---------- Chapter 3 (s6, s7)
 linesBefore(SHOWN, '  useEffect(() => {\n    function onKey(e: KeyboardEvent) {\n', ...B('C2', 0, 0.3));
@@ -155,8 +169,8 @@ linesBefore(SHOWN, "    window.addEventListener('keydown', onKey)\n    console.l
 linesBefore(SHOWN, '  }, [])\n\n', ...B('C2', 3, 0.4, 0.8));
 const saveS6 = saveAt(mid('C3', 0, 0.06), BOARD_S6, 's6-shortcut');
 const END_SHORTCUT = '  }, [])\n\n' + SHOWN;
-linesBefore(END_SHORTCUT, '    return () => {\n', ...B('C7', 0, 0.2, 0.5));
-linesBefore(END_SHORTCUT, "      window.removeEventListener('keydown', onKey)\n      console.log('shortcut off')\n    }\n", ...B('C7', 1, 0.05));
+linesBefore(END_SHORTCUT, '    return () => {\n', ...B('C7', 1, 0.15, 0.45));
+linesBefore(END_SHORTCUT, "      window.removeEventListener('keydown', onKey)\n      console.log('shortcut off')\n    }\n", ...B('C7', 2, 0.05));
 const saveS7 = saveAt(mid('C8', 0, 0.1), BOARD_S7, 's7-cleanup');
 
 // ---------- Chapter 4 (s8, s9, s10)
@@ -200,14 +214,11 @@ hl('B4', 2, '  }, [tasks, storage])', undefined, 0.15, 1);
 hl('B5', 0, "  const storage = { key: 'tasklane-tasks' }", undefined, 0.3, 1);
 hl('B5', 1, "  const storage = { key: 'tasklane-tasks' }");
 hl('B5', 2, '  }, [tasks, storage])', undefined, 0.45, 1);
-hl('B9', 0, '    setSavedAt(new Date())', undefined, 0.15, 1);
-hl('B9', 1, "  const storage = { key: 'tasklane-tasks' }", undefined, 0.0, 0.5);
-hl('B9', 1, '  }, [tasks, storage])', undefined, 0.5, 1);
 hl('B12', 0, "    const storage = { key: 'tasklane-tasks' }", undefined, 0.3, 0.65);
 hl('B13', 0, '    setSavedAt(new Date())', undefined, 0.0, 0.6);
 hl('B14', 0, "    const storage = { key: 'tasklane-tasks' }", '  }, [tasks])', 0.75, 1);
-hl('C6', 1, '    function onKey(e: KeyboardEvent) {', "    console.log('shortcut on')", 0.0, 1);
-hl('C6', 2, "    window.addEventListener('keydown', onKey)", undefined, 0.1, 1);
+hl('C6', 0, '    function onKey(e: KeyboardEvent) {', "    console.log('shortcut on')", 0.3, 1);
+hl('C7', 0, "    window.addEventListener('keydown', onKey)", undefined, 0.1, 1);
 hl('C11', 0, '    return () => {', "      console.log('shortcut off')", 0.3, 0.75);
 hl('D1', 2, '    useReducer(tasksReducer, TASKS)', undefined, 0.4, 1);
 hl('D6', 0, '  }, [tasks])', undefined, 0.6, 1);
@@ -305,6 +316,13 @@ CLEARS.push(clearB3);
 const clickBoxB3 = mid('B3', 1, 0.5);
 const typeB4 = mid('B4', 0, 0.45);
 shotAt(typeB4, 'e6-s2-type');
+shotAt(saveXKey + 14, 'x-key-saved');
+const clearB5B = mid('B5B', 1, 0.9); // after "Then clear the console" (review r1 M1: the saved row is seen first)
+CLEARS.push(clearB5B);
+const clickBoxB5B = mid('B5B', 2, 0.3);
+const typeB5C = mid('B5C', 0, 0.45);
+shotAt(typeB5C, 'x-key-type');
+shotAt(saveBack + 14, 'x-back-saved');
 shotAt(saveS3 + 14, 'e6-s3-loop700');
 shotAt(mid('B8', 1, 0.2), 'e6-s3-loop1500');
 shotAt(mid('B8', 2, 0.0), 'e6-s3-loop2500');
@@ -335,9 +353,9 @@ shotAt(slashC10, 'e6-s7-slash');
 const slash2C10 = mid('C10', 1, 0.62);
 shotAt(slash2C10, 'e6-s7-slash2');
 // ch4
-const pickD1 = mid('D1', 1, 0.35);
+const pickD1 = mid('D1', 1, 0.62);
 shotAt(pickD1 + 3, 'e6-s7-done2');
-const reloadD1 = mid('D1', 1, 0.8);
+const reloadD1 = mid('D1', 1, 0.9);
 RELOADS.push(reloadD1);
 shotAt(reloadD1 + 15, 'e6-s7-reload2');
 shotAt(saveS8 + 14, 'e6-s8-saved');
@@ -449,7 +467,7 @@ const consoleRowsAt = (f: number): ConsoleRow[] => {
     const k = frozen ? 0 : ((Math.max(0, f - saveS3) * 3) % 17);
     const seq = [...cycle, ...cycle, ...cycle].slice(0, 34 + k);
     const tail = groupConsole(seq.slice(-24));
-    if (f >= at('B8', 2) && f < at('B9', 0)) {
+    if (f >= at('B8', 2) && f < at('B9D', 0)) {
       const k = tail.map((r) => r.text).lastIndexOf('saved');
       const head = k > 0 ? tail.slice(0, k) : tail;
       return [...rows, ...head, {text: LOOP_ERR, count: 1, error: true}];
@@ -492,15 +510,22 @@ const CONSOLE_FOCUS: CFocus[] = [
   {from: mid('A5', 2, 0.1), to: mid('A5', 2, 0.8), rows: ['title effect'], badge: true},
   {from: mid('A7', 1, 0.05), to: mid('A7', 1, 0.6), rows: ['Board rendered'], badge: true, first: true},
   {from: mid('A7', 1, 0.6), to: at('A7', 2), rows: ['title effect']},
-  {from: mid('A10', 1, 0.05), to: at('A10', 2), rows: ['Board rendered', 'TaskCard rendered: Write the plan'], first: true},
+  // A10 b1 (G8 r1 S4): first Board … the cards, then the newest rows, so the last row (no "title effect" under it) is in view
+  {from: mid('A10', 1, 0.05), to: mid('A10', 1, 0.5), rows: ['Board rendered', 'TaskCard rendered: Record the video'], first: true},
+  {from: mid('A10', 1, 0.5), to: at('A10', 2), rows: ['TaskCard rendered: Write the plan']},
   {from: mid('B4', 1, 0.0), to: at('B4', 2), rows: ['saved']},
   {from: mid('B8', 1, 0.05), to: mid('B8', 1, 0.6), rows: ['saved']},
-  {from: at('B8', 2), to: at('B9', 0), rows: [LOOP_ERR]},
+  // B5B b1 (the demo, review r1 M1): the single `saved` of the save, before the clear
+  {from: mid('B5B', 1, 0.15), to: mid('B5B', 1, 0.8), rows: ['saved']},
+  // B5C b1 (the demo): Board … the cards rendered, then the newest row: nothing saved under it
+  {from: mid('B5C', 1, 0.05), to: mid('B5C', 1, 0.4), rows: ['Board rendered', 'TaskCard rendered: Record the video'], first: true},
+  {from: mid('B5C', 1, 0.4), to: at('B5C', 2), rows: ['TaskList rendered']},
+  {from: at('B8', 2), to: at('B9D', 0), rows: [LOOP_ERR]},
   {from: mid('B11', 2, 0.85), to: at('B12', 0), rows: ['saved']},
   {from: mid('C5', 2, 0.1), to: at('C6', 0), rows: ['shortcut on', 'shortcut on'], first: true},
   {from: mid('C9', 0, 0.05), to: at('C9', 1), rows: ['shortcut on', 'shortcut on'], first: true},
   {from: mid('C9', 1, 0.1), to: at('C10', 0), rows: ['title effect', 'saved'], first: true},
-  {from: mid('D6', 1, 0.42), to: mid('D6', 1, 0.8), rows: [fmtErr(((CONSOLE['e6-s9-saved'] ?? []).find((m) => m.type === 'error') ?? {text: ''}).text)]},
+  {from: Math.max(saveS9 + 16, mid('D6', 1, 0.3)), to: mid('D6', 1, 0.8), rows: [fmtErr(((CONSOLE['e6-s9-saved'] ?? []).find((m) => m.type === 'error') ?? {text: ''}).text)]},
 ];
 const consoleFocus = (f: number, all: ConsoleRow[]) => {
   const s = CONSOLE_FOCUS.find((x) => f >= x.from && f < x.to);
@@ -558,10 +583,11 @@ const selectOf = (shot: string, title: string) => {
   return (R(shot).selects as Box[]).find((s) => Math.abs(s.y + s.h / 2 - (c.y + c.h / 2)) < 16 || (s.y >= c.y && s.y < c.y + 30)) ?? NONE;
 };
 
+const inY = (r: Rect, d: number): Rect => ({x: r.x, y: r.y + d, w: r.w, h: r.h - 2 * d});
 const BROWSER_FOCUS: Span<Rect>[] = [
   {from: at('B3', 0) + 30, to: at('B3', 1), v: cardBox('e6-s2-saved', 'Write the plan')},
-  {from: mid('B8', 1, 0.6), to: at('B8', 2), v: pad(pBox('e6-s3-loop1500', 'Saved at'), 0)},
-  {from: mid('B11', 1, 0.0), to: at('B11', 2), v: pad(pBox('e6-s4-saved', 'Saved at'), 0)},
+  {from: mid('B8', 1, 0.6), to: at('B8', 2), v: inY(pad(pBox('e6-s3-loop1500', 'Saved at'), 0), 3)},
+  {from: mid('B11', 1, 0.0), to: at('B11', 2), v: inY(pad(pBox('e6-s4-saved', 'Saved at'), 0), 3)},
   {from: at('C1', 1), to: at('C2', 0), v: pad(btnR('e6-s5-saved', 'Hide done'))},
   {from: mid('C5', 1, 0.0), to: mid('C5', 1, 0.55), v: cardBox('e6-s6-slash', 'Record the video')},
   {from: mid('C5', 1, 0.55), to: at('C5', 2), v: pad(btnR('e6-s6-slash', 'Hide done'))},
@@ -624,28 +650,31 @@ const sel = (f: number, shot: string, title: string) => centre(f, selectOf(shot,
 const box = (f: number, shot: string) => centre(f, {...addBox(shot), w: addBox(shot).w * 0.6});
 const addBtn = (f: number, shot: string) => centre(f, btnR(shot, 'Add'));
 const POINTER: PointerMove[] = [
-  {at: 6, x: 1700, y: 930, dur: 1},
-  {at: at('O1', 0) + 12, x: 1500, y: 520, dur: 150},
-  {at: at('O1', 1) + 6, x: 1820, y: 420, dur: 110},
-  {at: at('O1', 2) + 6, x: REST.x, y: REST.y, dur: 60},
+  {at: end('T1') - 12, x: 1700, y: 930, dur: 1},
+  {at: at('O1', 0) + 12, x: 1500, y: 520, dur: 120},
+  {at: mid('O1', 0, 0.75), x: 1820, y: 420, dur: 70},
+  {at: at('O1', 1) + 6, x: REST.x, y: REST.y, dur: 50},
   hide(at('O2', 0)),
   // A6: clear, wait on Write the plan's menu; A7: pick Done
   show(at('A6', 0)),
   go(at('A6', 0) + 1, clearBtn, clearA6, true),
-  go(clearA6 + 8, near(sel(clearA6 + 40, 'e6-s1-saved', 'Write the plan')), clearA6 + 40),
+  go(clearA6 + 8, sel(clearA6 + 40, 'e6-s1-saved', 'Write the plan'), clearA6 + 40), // waits ON the menu (G8 r1 S1)
   go(at('A7', 0), sel(pickA7, 'e6-s1-saved', 'Write the plan'), pickA7, true),
   rest(pickA7 + 12),
   // A9: clear, click into the box; A10: type
   go(at('A9', 0) + 2, clearBtn, clearA9, true),
   go(clearA9 + 6, box(clickBoxA9, 'e6-s1-done'), clickBoxA9, true),
-  go(clickBoxA9 + 10, near(box(clickBoxA9, 'e6-s1-done')), clickBoxA9 + 30),
   hide(at('A10', 1) + 20),
   // B3: clear, click into the box
   show(at('B3', 1)),
   go(at('B3', 1) + 1, clearBtn, clearB3, true),
   go(clearB3 + 6, box(clickBoxB3, 'e6-s2-saved'), clickBoxB3, true),
-  go(clickBoxB3 + 10, near(box(clickBoxB3, 'e6-s2-saved')), clickBoxB3 + 30),
   hide(at('B4', 1) + 20),
+  // B5B: clear, click into the box (waits IN it); B5C: type
+  show(at('B5B', 1)),
+  go(mid('B5B', 1, 0.8), clearBtn, clearB5B, true),
+  go(clearB5B + 6, box(clickBoxB5B, 'x-key-saved'), clickBoxB5B, true),
+  hide(at('B5C', 1) + 20),
   // B11: clear, type a letter, pick Done
   show(at('B11', 2)),
   go(at('B11', 2) + 1, clearBtn, clearB11, true),
@@ -695,7 +724,6 @@ const POINTER: PointerMove[] = [
 // Checkpoint names go in the description, not on screen (FORMAT-CODEALONG §4; same as E01–E03).
 const RELOAD_LABEL = '⌘ R   /   Ctrl + R';
 const LABELS: Span<string>[] = [
-  {from: at('O1', 0), to: at('O1', 2), v: 'E06 · Effects are synchronization'},
   {from: at('A1', 0), to: at('A1', 1), v: 'Chapter 1 · An effect syncs with something outside React'},
   {from: at('A5', 1), to: at('A5', 2), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
   {from: at('B1', 0), to: at('B1', 1), v: 'Chapter 2 · Dependencies are compared with Object.is'},
@@ -706,17 +734,68 @@ const LABELS: Span<string>[] = [
   {from: mid('C10', 0, 0.8), to: at('C10', 1), v: '/'},
   {from: mid('C10', 1, 0.5), to: mid('C10', 1, 0.9), v: '/'},
   {from: at('D1', 0), to: at('D1', 1), v: "Chapter 4 · Load the board, and don't silence the dependency rule"},
-  {from: mid('D1', 1, 0.6), to: at('D1', 2), v: RELOAD_LABEL},
+  {from: mid('D1', 1, 0.86), to: at('D1', 2), v: RELOAD_LABEL},
   {from: at('D5', 1), to: mid('D5', 1, 0.6), v: RELOAD_LABEL},
   {from: mid('D6', 1, 0.75), to: at('D7', 0), v: RELOAD_LABEL},
   {from: mid('D8', 0, 0.75), to: at('D8', 1), v: RELOAD_LABEL},
   {from: termOpen, to: at('D9', 1), v: 'Ctrl + `   (backtick)'},
   {from: mid('D11', 1, 0.35), to: mid('D11', 1, 0.5), v: RELOAD_LABEL},
 ].filter((s) => s.to > s.from);
+// ---------- predict prompts (owner 2026-12-23, as E01/E02): "Pause the video and think about it." + a 1.5 s hold, with ONE label
+// from that sentence until the answer beat (the next scene's first beat). It wins over any other label in that span. Counted
+// back from the answer beat's start (E01 G8 r2 S5): prompt speech + tail + lead ≈ 2.75 s, plus the hold, plus 0.5 s. The list =
+// script.json "pauses" (script_src.py).
+const PAUSE_LABEL = '⏸  Pause and think';
+const PROMPT_TO_ANSWER_S = 2.75;
+const PROMPT_LEAD_S = 0.5;
+const PAUSE_HOLD_S = 1.5;
+const PAUSE_AT: [string, number, string][] = [
+  ['A6', 0, 'A7'], ['A9', 0, 'A10'], ['B3', 1, 'B4'], ['B5B', 2, 'B5C'], ['B7', 0, 'B8'], ['C4', 0, 'C5'], ['D7', 0, 'D8'],
+];
+const PAUSES: Span<string>[] = PAUSE_AT.map(([id, beat, next]) => {
+  const answer = at(next, 0);
+  const from = answer - Math.round((PAUSE_HOLD_S + PROMPT_TO_ANSWER_S + PROMPT_LEAD_S) * 30);
+  return {from: Math.max(at(id, beat), from), to: answer, v: PAUSE_LABEL};
+});
 const labelAt = (f: number) => {
-  const s = LABELS.find((x) => f >= x.from && f < x.to);
+  const s = PAUSES.find((x) => f >= x.from && f < x.to) ?? LABELS.find((x) => f >= x.from && f < x.to);
   if (!s) return null;
   return {text: s.v, opacity: Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))};
+};
+
+// ---------- full-screen diagrams (B9D, C6D): parts appear on the scene's beats; solid background; fade in at the scene start, out
+// only after the speech ("Back to the code"), so the last part is fully visible for its whole beat
+const TAIL = 18; // frames of silence after a scene's speech (0.6 s, build_lesson_audio.py / script_src.py)
+const DIAGRAMS: {id: string; C: typeof LoopDiagram}[] = [
+  {id: 'B9D', C: LoopDiagram},
+  {id: 'C6D', C: CleanupDiagram},
+];
+const Diagram: React.FC = () => {
+  const f = useCurrentFrame();
+  for (const d of DIAGRAMS) {
+    const s = scene(d.id);
+    const endF = s.from + s.dur;
+    if (f < s.from || f >= endF) continue;
+    const out = endF - TAIL + 4; // speech has ended
+    const o = Math.min(fade(f, s.from, 12), 1 - fade(f, out, endF - out));
+    return <d.C f={f} beats={(s.sents ?? [0]).map((_, k) => at(d.id, k))} opacity={o} />;
+  }
+  return null;
+};
+
+// ---------- the opening title card (owner 2026-12-23, series rule): T1, one point per beat; it fades into the split at the scene end
+const Opening: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f >= end('T1')) return null;
+  return (
+    <TitleCard
+      episode="React series · Episode 6"
+      title="Effects are synchronization"
+      points={['When an effect runs, and runs too often', 'Why it runs twice, and cleanup', 'Why every dependency must be listed']}
+      at={[at('T1', 0), at('T1', 1), at('T1', 2), at('T1', 3)]} // each point on the beat that says it ("First," / "Second," / "And third,")
+      out={end('T1') - 12}
+    />
+  );
 };
 
 export const E06: React.FC = () => {
@@ -795,7 +874,9 @@ export const E06: React.FC = () => {
           />
         )}
       </Place>
-      <Pointer moves={POINTER} f={f} />
+      {f >= end('T1') - 12 ? <Pointer moves={POINTER} f={f} /> : null /* not over the title card */}
+      <Diagram />
+      <Opening />
       {lab ? <Label text={lab.text} opacity={lab.opacity} /> : null}
     </Desk>
   );
