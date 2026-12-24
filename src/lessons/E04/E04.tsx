@@ -180,28 +180,28 @@ replaceAt(before('task.id}\n          number'), 'task.id'.length, 'i', mid('C2',
 const saveV5 = saveAt(mid('C2', 2, 0.05), 'v5-index');
 replace('          key={i}\n', '', ...B('C7', 1, 0.05, 0.45));
 const saveV6 = saveAt(mid('C7', 1, 0.85), 'v6-nokey'); // its own beat: the save lands right after "and save" (old G8 r1 M1)
-lines(before('          number={i + 1}'), '          key={task.title}\n', mid('C10', 0, 0.62), mid('C10', 0, 0.88));
+lines(before('          number={i + 1}'), '          key={task.title}\n', mid('C10', 0, 0.66), mid('C10', 0, 0.88)); // G8 treat r1 S2
 const saveV7 = saveAt(mid('C10', 0, 0.96), 'v7-title');
 replaceAt(before('title}\n          number'), 'title'.length, 'id', mid('C12', 0, 0.62), mid('C12', 0, 0.84));
 const saveV8 = saveAt(mid('C12', 0, 0.94), 'v8-id');
 
 // ---------- Chapter 4 (TaskEditor.tsx; Board; TaskList; TaskCard: s9-editor; Board: s10-key)
 inFile(P.editor);
-lines(0, "import { useState } from 'react'\nimport type { Task } from './tasks'\n\n", ...B('D2', 0, 0.1, 0.99));
+lines(0, "import { useState } from 'react'\nimport type { Task } from './tasks'\n\n", ...B('D2', 0, 0.42, 0.99)); // G8 treat r1 S3: on "It needs use state"
 lines(endOf(), 'export function TaskEditor({ task, onSave }: {\n  task: Task\n  onSave: (title: string) => void\n}) {\n', mid('D2', 1, 0.0), E('D2', 1));
 lines(endOf(), '  const [draft, setDraft] = useState(task.title)\n', ...B('D2', 2, 0.45, 0.99));
-lines(endOf(), '  return (\n    <div>\n      Editing: {task.title}{\' \'}\n', mid('D2B', 0, 0.05), E('D2B', 0));
-lines(endOf(), '      <input\n        value={draft}\n        onChange={e => setDraft(e.target.value)}\n      />\n', mid('D2B', 1, 0.0), E('D2B', 1));
+lines(endOf(), '  return (\n    <div>\n      Editing: {task.title}{\' \'}\n', mid('D2B', 0, 0.05), mid('D2B', 0, 0.78));
+lines(endOf(), '      <input\n        value={draft}\n        onChange={e => setDraft(e.target.value)}\n      />\n', mid('D2B', 0, 0.84), E('D2B', 1)); // typing speed: b1 is 2.7 s; starts in b0's closing pause (speech ends 0.81), just before "Then a box for the draft"
 lines(endOf(), '      <button onClick={() => onSave(draft)}>\n        Save\n      </button>\n    </div>\n  )\n}\n', mid('D2B', 2, 0.0), mid('D2B', 2, 0.58));
 const saveV9 = saveAt(mid('D2B', 2, 0.68), 'v9-editor'); // on "Save the file" (word share; old G8 r1 S1)
 inFile(P.board);
 lines(after("import { TaskList } from './TaskList'\n"), "import { TaskEditor } from './TaskEditor'\n", ...B('D3', 0, 0.4, 0.62));
 lines(after('  const [hideDone, setHideDone] = useState(false)\n'), '  const [selectedId, setSelectedId] =\n    useState<string | null>(null)\n', ...B('D3', 0, 0.64, 0.99));
-linesBefore('  function remove(id: string) {', '  function rename(id: string, title: string) {\n    setTasks(tasks.map(t =>\n      t.id === id ? { ...t, title } : t\n    ))\n  }\n\n', ...B('D3', 1, 0.2));
+linesBefore('  function remove(id: string) {', '  function rename(id: string, title: string) {\n    setTasks(tasks.map(t =>\n      t.id === id ? { ...t, title } : t\n    ))\n  }\n\n', ...B('D3', 1, 0.12, 0.99)); // typing speed: from "Then rename" to the beat end
 lines(after('    : tasks\n'), '  const selected = tasks.find(t => t.id === selectedId)\n', ...B('D3', 2, 0.12, 0.85));
 linesBefore('      <Panel>', '      {selected && (\n        <TaskEditor\n          task={selected}\n          onSave={title => rename(selected.id, title)}\n        />\n      )}\n', ...B('D4', 0, 0.1, 0.98));
 lines(after('          onToggleItem={toggleItem}\n'), '          onEdit={setSelectedId}\n', ...B('D4', 1, 0.15, 0.6));
-const saveV10 = saveAt(mid('D4', 1, 0.95), 'v10-board'); // after "Save." (old G8 r1 S1: was 0.27 s early)
+const saveV10 = saveAt(mid('D4', 1, 0.88), 'v10-board'); // on "Save." (G8 treat r1 S3: 0.95 was 0.64 s late)
 inFile(P.list);
 add(after('onDelete, onToggleItem'), ', onEdit', mid('D5', 0, 0.1), mid('D5', 0, 0.2));
 lines(after('  onToggleItem: (id: string, itemId: string) => void\n'), '  onEdit: (id: string) => void\n', ...B('D5', 0, 0.22, 0.45));
@@ -244,10 +244,10 @@ const ACTIVE: [number, string][] = [
   [0, P.app],
   ...TL.map(([x, p]) => [tlFrame(x), p] as [number, string]),
   [at('B1', 0) + 8, P.card],
-  [at('B11', 0) + 40, P.box],
+  [mid('B11', 0, 0.75), P.box], // G8 treat r1 S1: on "create a new file"
   [at('B12', 0), P.card],
   [at('C1', 0) + 8, P.list],
-  [at('D1', 1) + 40, P.editor],
+  [mid('D1', 1, 0.62), P.editor], // G8 treat r1 S1
   [at('D3', 0), P.board],
   [at('D5', 0), P.list],
   [at('D6', 0), P.card],
@@ -288,7 +288,7 @@ const hl = (path: string, id: string, b: number, a: string, z?: string, f0 = 0, 
 hl(P.board, 'A10', 0, '? tasks.filter(t => !t.done)');
 hl(P.board, 'A11', 0, '  const shown = hideDone', '    : tasks', 0, 0.3);
 hl(P.card, 'B1', 1, '<input placeholder="Note" />');
-hl(P.card, 'B6', 2, '  function CommentBox() {', undefined, 0.45); // after the console row (word share; re-check on the voice)
+hl(P.card, 'B6', 2, '  function CommentBox() {', undefined, 0.35); // after the console row (word share; re-check on the voice)
 hl(P.card, 'B7', 0, '  function CommentBox() {');
 hl(P.card, 'B14', 2, '<CommentBox />', undefined, 0.45); // after the console row (word share)
 hl(P.card, 'B15', 0, '<CommentBox />', undefined, 0.42, 0.75);
@@ -348,7 +348,7 @@ const dirtyAt = (p: string, f: number) => {
 
 // ---------- the file tree (only in the time-lapse: layout `editor`)
 const treeAt = (f: number): TreeItem[] => {
-  const later: Record<string, number> = {[P.box]: at('B11', 0) + 40, [P.editor]: at('D1', 1) + 40}; // new files, made in the video
+  const later: Record<string, number> = {[P.box]: mid('B11', 0, 0.75), [P.editor]: mid('D1', 1, 0.62)}; // new files, made in the video
   const shownNew = (p: string) => (p in later ? f >= later[p] : f >= TL_END || TL.some(([x, q]) => q === p && f >= tlFrame(x)));
   const src: TreeItem[] = [
     {name: 'assets', depth: 1, dir: true, open: false, path: 'src/assets'},
@@ -445,7 +445,7 @@ const keyY = mid('B14', 1, 0.75);
 shotAt(keyY, 'e4-c2b-addkey');
 // ch3
 shotAt(saveV5 + 14, 'e4-v5-saved');
-const reload1 = mid('C2', 2, 0.6);
+const reload1 = mid('C2', 2, 0.36); // G8 treat r1 S3: on "and reload the page"
 RELOADS.push(reload1);
 shotAt(reload1 + 15, 'e4-c3-reload');
 const clickBox5 = mid('C3', 0, 0.12);
@@ -488,7 +488,7 @@ const clickEd1 = mid('D7', 2, 0.35);
 typeShots('e4-c4-type', 6, mid('D7', 2, 0.62), E('D7', 2));
 const edit2 = at('D9', 0) + 6;
 shotAt(edit2 + 3, 'e4-c4-edit2');
-const save1 = mid('D9', 2, 0.22);
+const save1 = mid('D9', 2, 0.14); // G8 treat r1 S3: on "Click Save"
 shotAt(save1 + 3, 'e4-c4-save');
 shotAt(saveV13 + 14, 'e4-v13-saved');
 const reload3 = mid('D12', 0, 0.2);
@@ -566,7 +566,7 @@ const CONSOLE_FOCUS: CFocus[] = [
   {from: at('A4', 2), to: mid('A4', 2, 0.45), row: 'TaskCard rendered: Write the plan'},
   {from: mid('A4', 2, 0.45), to: at('A4B', 0), row: 'TaskCard rendered: Record the video'},
   {from: at('A6', 2), to: at('A6', 3), row: 'TaskCard rendered: Record the video'},
-  {from: at('B6', 2), to: mid('B6', 2, 0.45), row: 'TaskCard rendered: Write the plan'},
+  {from: at('B6', 2), to: mid('B6', 2, 0.35), row: 'TaskCard rendered: Write the plan'}, // G8 treat r1 S3
   {from: at('B14', 2), to: mid('B14', 2, 0.45), row: 'TaskCard rendered: Write the plan'},
   {from: at('C7', 3), to: at('C8', 0), row: 'Each child in a list'},
   {from: at('C11', 1), to: at('C12', 0), row: 'Encountered two children'},
@@ -673,9 +673,9 @@ const BROWSER_FOCUS: Span<Rect>[] = [
 // Layout: split; the full editor for the time-lapse; editor+term for `npm run lint`; three diagrams (A7, B7D, C6D) cover it
 // =====================================================================================================================
 const panel1 = mid('B9', 0, 0.8);
-const panel1Hide = mid('B11', 0, 0.3);
+const panel1Hide = mid('B11', 0, 0.47); // G8 treat r1 S1: on "Hide the panel"
 const panel2 = mid('C8', 0, 0.45);
-const panel2Hide = mid('C10', 0, 0.3);
+const panel2Hide = mid('C10', 0, 0.58); // G8 treat r1 S2: on "Hide the panel"
 const MODES: [number, Mode][] = [
   [0, 'split'],
   [OPEN0, 'editor'],
@@ -874,12 +874,12 @@ const LABELS: Span<string>[] = [
   {from: at('A1', 0), to: at('A1', 1), v: 'Chapter 1 · State lives at a place in the tree'},
   {from: at('A4', 0), to: at('A4', 1), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
   {from: at('B1', 0), to: at('B1', 1), v: 'Chapter 2 · Same place, different type: fresh state'},
-  {from: at('B11', 0), to: mid('B11', 0, 0.5), v: 'Ctrl + `'},
+  {from: mid('B11', 0, 0.33), to: mid('B11', 0, 0.6), v: 'Ctrl + `'}, // G8 treat r1 S1
   {from: mid('B9', 0, 0.55), to: at('B10', 0), v: 'Ctrl + Shift + `'},
   {from: at('C1', 0), to: at('C1', 1), v: 'Chapter 3 · Keys tell React which item is which'},
-  {from: at('C8', 0) + 10, to: lint2.from, v: 'Ctrl + `'},
-  {from: at('C10', 0), to: mid('C10', 0, 0.4), v: 'Ctrl + `'},
-  {from: mid('C2', 2, 0.3), to: at('C3', 0), v: '⌘ R   /   Ctrl + R'},
+  {from: mid('C8', 0, 0.3), to: lint2.from, v: 'Ctrl + `'}, // G8 treat r1 S2
+  {from: mid('C10', 0, 0.52), to: mid('C10', 0, 0.66), v: 'Ctrl + `'}, // G8 treat r1 S2
+  {from: mid('C2', 2, 0.18), to: at('C3', 0), v: '⌘ R   /   Ctrl + R'}, // G8 treat r1 S3
   {from: mid('C12', 2, 0.3), to: at('C12B', 0), v: '⌘ R   /   Ctrl + R'},
   {from: at('C12B', 2), to: at('C13', 0), v: '⌘ R   /   Ctrl + R'},
   {from: at('D1', 0), to: at('D1', 1), v: 'Chapter 4 · Reset state on purpose with a key'},
