@@ -277,14 +277,14 @@ hl('C11', 0, 'tasks.toSorted(', undefined, 0.53, 0.73); // E03 G8 r1 S1: on "to 
 hl('D3', 1, 'const [tasks, setTasks]');
 hl('D9', 0, 'structuredClone(tasks)');
 hl('D9', 2, 'structuredClone(tasks)');
-hl('D10B', 0, 'const next = tasks.map', undefined, 0, 0.69); // E03 G8 r1 M3: on the words ("the list" … "the task" … "the item")
-hl('D10B', 0, 'return { ...t, items }', undefined, 0.69, 0.8);
-hl('D10B', 0, '? { ...i, done: !i.done }', undefined, 0.8, 1);
+hl('D10B', 0, 'const next = tasks.map', undefined, 0, 0.66); // E03 G8 r1 M3: on the words ("the list" … "the task" … "the item")
+hl('D10B', 0, 'return { ...t, items }', undefined, 0.66, 0.72);
+hl('D10B', 0, '? { ...i, done: !i.done }', undefined, 0.72, 1);
 hl('D10B', 1, 'return { ...t, items }');
-hl('D15', 1, 'const next = tasks.map', undefined, 0.22, 0.29); // on the words (treatment r1 wording; word share, re-check on the voice)
-hl('D15', 1, 'return { ...t, items }', undefined, 0.29, 0.34);
-hl('D15', 1, '? { ...i, done: !i.done }', undefined, 0.34, 0.41);
-hl('D15', 1, 'if (t.id !== id) return t', undefined, 0.41, 0.56);
+hl('D15', 1, 'const next = tasks.map', undefined, 0.19, 0.228); // on the words (treatment r1 wording; word share, re-check on the voice)
+hl('D15', 1, 'return { ...t, items }', undefined, 0.228, 0.267);
+hl('D15', 1, '? { ...i, done: !i.done }', undefined, 0.267, 0.39);
+hl('D15', 1, 'if (t.id !== id) return t', undefined, 0.39, 0.58);
 const codeFocus = (f: number) => {
   let v: [number, number] | undefined;
   for (const s of CODE_FOCUS) if (f >= s.from && f < s.to) v = s.v;
@@ -824,7 +824,7 @@ export const E03: React.FC = () => {
           episode="React series · Episode 3"
           title="Updating arrays and objects"
           points={['New arrays, and the methods that make them', 'Why a copy still shares its items', 'How to update nested data']}
-          at={[at('T1', 0), mid('T1', 1, 0.4), at('T1', 2), at('T1', 3)]} // point 1 on "First," (after "You'll learn three things.")
+          at={[at('T1', 0), at('T1', 1), at('T1', 2), at('T1', 3)]} // point 1 on "First," (G8 treat r1 M1)
           out={end('T1') - 12}
         />
       ) : null}
