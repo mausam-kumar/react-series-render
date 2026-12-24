@@ -205,25 +205,25 @@ const hl = (id: string, b: number, a: string, z?: string, f0 = 0, f1 = 1) => {
   CODE_FOCUS.push({from, to, v: [L(from, a), L(from, z ?? a)]});
 };
 const TITLE_FX = ['  useEffect(() => {\n    document.title', '  }, [open])'] as const;
-hl('O2', 0, '  const [tasks, dispatch] =', '    useReducer(tasksReducer, TASKS)', 0.62, 1);
-hl('O2', 1, '  const doneCount =', "    tasks.filter(t => t.status === 'done').length", 0.15, 1);
+hl('O1', 1, '  const [tasks, dispatch] =', '    useReducer(tasksReducer, TASKS)', 0.5, 1); // "one reducer" ≈ 0.55 (G8 treat r1 M1)
+hl('O2', 0, '  const doneCount =', "    tasks.filter(t => t.status === 'done').length", 0.05, 1);
 hl('A8', 1, ...TITLE_FX, 0.3, 1);
 hl('A10', 2, '  }, [open])', undefined, 0.1, 1);
-hl('A11', 0, ...TITLE_FX, 0.0, 0.55);
+hl('A11', 0, ...TITLE_FX, 0.0, 0.36);
+hl('A11', 0, '  }, [open])', undefined, 0.5, 1); // "The dependency list tells React…" (G8 treat r1 S1)
 hl('B4', 2, '  }, [tasks, storage])', undefined, 0.15, 1);
 hl('B5', 0, "  const storage = { key: 'tasklane-tasks' }", undefined, 0.3, 1);
 hl('B5', 1, "  const storage = { key: 'tasklane-tasks' }");
 hl('B5', 2, '  }, [tasks, storage])', undefined, 0.45, 1);
-hl('B12', 0, "    const storage = { key: 'tasklane-tasks' }", undefined, 0.3, 0.65);
 hl('B13', 0, '    setSavedAt(new Date())', undefined, 0.0, 0.6);
-hl('B14', 0, "    const storage = { key: 'tasklane-tasks' }", '  }, [tasks])', 0.75, 1);
+hl('B14', 0, "    const storage = { key: 'tasklane-tasks' }", '  }, [tasks])', 0.02, 1);
 hl('C6', 0, '    function onKey(e: KeyboardEvent) {', "    console.log('shortcut on')", 0.3, 1);
 hl('C7', 0, "    window.addEventListener('keydown', onKey)", undefined, 0.1, 1);
 hl('C11', 0, '    return () => {', "      console.log('shortcut off')", 0.3, 0.75);
 hl('D1', 2, '    useReducer(tasksReducer, TASKS)', undefined, 0.4, 1);
 hl('D6', 0, '  }, [tasks])', undefined, 0.6, 1);
-hl('D8', 2, '    const json = JSON.stringify(tasks)', undefined, 0.0, 0.45);
-hl('D8', 2, '  }, [])\n\n  useEffect(() => {\n    function onKey', undefined, 0.45, 1);
+hl('D8', 2, '    const json = JSON.stringify(tasks)', undefined, 0.0, 0.24);
+hl('D8', 2, '  }, [])\n\n  useEffect(() => {\n    function onKey', undefined, 0.24, 1);
 hl('D12', 0, '    const json = JSON.stringify(tasks)', '  }, [tasks])', 0.6, 1);
 const codeFocus = (f: number) => {
   let v: [number, number] | undefined;
@@ -242,7 +242,7 @@ const scrollKeys: [number, number][] = (() => {
   }
   for (const c of CODE_FOCUS) events.push([c.from - 6, Math.round((c.v[0] + c.v[1]) / 2)]);
   // chosen views
-  events.push([at('O2', 0) + 5, L(at('O2', 0), 'export function Board()') + 3]);
+  // (the old O2-start view of Board's top is gone: O1 b1's focus scrolls there, and O2 must scroll to doneCount; G8 treat r1 M1)
   events.push([at('A1', 0) - 6, L(at('A1', 0), '  const doneCount =') + 2]);
   events.push([at('B1', 0) - 6, L(at('B1', 0), '  }, [open])')]);
   events.push([at('C1', 0) - 6, L(at('C1', 0), "    console.log('saved')")]);
@@ -276,7 +276,7 @@ const dirtyAt = (f: number) => {
 // =====================================================================================================================
 // Layout: split for the whole episode, the editor's terminal panel for `npm run lint` (D9–D11)
 // =====================================================================================================================
-const termOpen = mid('D9', 0, 0.2);
+const termOpen = mid('D9', 0, 0.45); // on "Open the terminal" (G8 treat r1 S3)
 const termClose = at('D11', 1);
 const MODES: [number, Mode][] = [[0, 'split'], [termOpen, 'editor+term'], [termClose, 'split']];
 
@@ -381,9 +381,9 @@ shotAt(saveS10 + 14, 'e6-s10-saved');
 const reloadD11 = mid('D11', 1, 0.42);
 RELOADS.push(reloadD11);
 shotAt(reloadD11 + 15, 'e6-s10-reload');
-const addD11 = mid('D11', 1, 0.7);
+const addD11 = mid('D11', 1, 0.6);
 shotAt(addD11 + 3, 'e6-s10-add');
-const reload2D11 = mid('D11', 1, 0.82);
+const reload2D11 = mid('D11', 1, 0.7); // on "reload once more" (G8 treat r1 S4)
 RELOADS.push(reload2D11);
 shotAt(reload2D11 + 15, 'e6-s10-reload2');
 SHOTS.sort((a, b) => a[0] - b[0]);
@@ -511,15 +511,15 @@ const CONSOLE_FOCUS: CFocus[] = [
   {from: mid('A7', 1, 0.05), to: mid('A7', 1, 0.6), rows: ['Board rendered'], badge: true, first: true},
   {from: mid('A7', 1, 0.6), to: at('A7', 2), rows: ['title effect']},
   // A10 b1 (G8 r1 S4): first Board … the cards, then the newest rows, so the last row (no "title effect" under it) is in view
-  {from: mid('A10', 1, 0.05), to: mid('A10', 1, 0.5), rows: ['Board rendered', 'TaskCard rendered: Record the video'], first: true},
-  {from: mid('A10', 1, 0.5), to: at('A10', 2), rows: ['TaskCard rendered: Write the plan']},
+  {from: mid('A10', 1, 0.05), to: mid('A10', 1, 0.25), rows: ['Board rendered', 'TaskCard rendered: Record the video'], first: true},
+  {from: mid('A10', 1, 0.25), to: at('A10', 2), rows: ['TaskCard rendered: Write the plan']},
   {from: mid('B4', 1, 0.0), to: at('B4', 2), rows: ['saved']},
   {from: mid('B8', 1, 0.05), to: mid('B8', 1, 0.6), rows: ['saved']},
   // B5B b1 (the demo, review r1 M1): the single `saved` of the save, before the clear
   {from: mid('B5B', 1, 0.15), to: mid('B5B', 1, 0.8), rows: ['saved']},
   // B5C b1 (the demo): Board … the cards rendered, then the newest row: nothing saved under it
-  {from: mid('B5C', 1, 0.05), to: mid('B5C', 1, 0.4), rows: ['Board rendered', 'TaskCard rendered: Record the video'], first: true},
-  {from: mid('B5C', 1, 0.4), to: at('B5C', 2), rows: ['TaskList rendered']},
+  {from: mid('B5C', 1, 0.05), to: mid('B5C', 1, 0.15), rows: ['Board rendered', 'TaskCard rendered: Record the video'], first: true},
+  {from: mid('B5C', 1, 0.15), to: at('B5C', 2), rows: ['TaskList rendered']},
   {from: at('B8', 2), to: at('B9D', 0), rows: [LOOP_ERR]},
   {from: mid('B11', 2, 0.85), to: at('B12', 0), rows: ['saved']},
   {from: mid('C5', 2, 0.1), to: at('C6', 0), rows: ['shortcut on', 'shortcut on'], first: true},
@@ -605,7 +605,7 @@ const TAB_FOCUS: [number, number][] = [
   [mid('A1', 1, 0.05), at('A2', 0)],
   [saveS1 + 24, at('A5', 1)],
   [at('A7', 2), at('A8', 0)],
-  [mid('A11', 0, 0.55), beatEnd('A11', 0)],
+  [mid('A11', 0, 0.36), mid('A11', 0, 0.5)],
 ];
 const tabFocus = (f: number) => TAB_FOCUS.some(([a, b]) => f >= a && f < b);
 
@@ -613,11 +613,11 @@ const tabFocus = (f: number) => TAB_FOCUS.some(([a, b]) => f >= a && f < b);
 // The editor's terminal panel (chapter 4): the REAL `npm run lint` output, before and after the fix
 // =====================================================================================================================
 const PROMPT = '~/projects/tasklane $ ';
-const lint1 = mid('D9', 0, 0.62);
+const lint1 = mid('D9', 0, 0.8);
 const lint2 = mid('D11', 0, 0.45);
 const outLines = (t: string) => t.split('\n').map((l) => (/^\s*! /.test(l) ? {t: l, c: '#E5C07B'} : /^\s*help:/.test(l) ? {t: l, c: '#56B6C2'} : l));
 const PANEL: TermStep[] = [
-  {kind: 'cmd', prompt: PROMPT, text: 'npm run lint', show: termOpen + 8, typeFrom: mid('D9', 0, 0.5), typeTo: mid('D9', 0, 0.6), enter: lint1},
+  {kind: 'cmd', prompt: PROMPT, text: 'npm run lint', show: termOpen + 8, typeFrom: mid('D9', 0, 0.62), typeTo: mid('D9', 0, 0.76), enter: lint1},
   {kind: 'out', lines: outLines(LINT), from: lint1 + 8},
   {kind: 'cmd', prompt: PROMPT, text: 'npm run lint', show: lint1 + 9, typeFrom: mid('D11', 0, 0.3), typeTo: mid('D11', 0, 0.42), enter: lint2},
   {kind: 'out', lines: outLines(LINT_CLEAN), from: lint2 + 8},
@@ -711,9 +711,9 @@ const POINTER: PointerMove[] = [
   rest(addD8 + 12),
   hide(at('D9', 0)),
   // D11: add Call Sam again
-  show(mid('D11', 1, 0.5)),
-  go(mid('D11', 1, 0.5) + 1, box(mid('D11', 1, 0.55), 'e6-s10-reload'), mid('D11', 1, 0.55), true),
-  go(mid('D11', 1, 0.62), addBtn(addD11, 'e6-s10-reload'), addD11, true),
+  show(mid('D11', 1, 0.46)),
+  go(mid('D11', 1, 0.46) + 1, box(mid('D11', 1, 0.5), 'e6-s10-reload'), mid('D11', 1, 0.5), true),
+  go(mid('D11', 1, 0.53), addBtn(addD11, 'e6-s10-reload'), addD11, true),
   rest(addD11 + 12),
   hide(at('D12', 0)),
 ];
