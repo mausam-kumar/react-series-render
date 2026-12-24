@@ -1,6 +1,8 @@
 import React from 'react';
 import {Composition, Still} from 'remotion';
 import {E01Thumb} from './thumbs/E01Thumb';
+import {E02Thumb} from './thumbs/E02Thumb';
+import {E03Thumb} from './thumbs/E03Thumb';
 import {V01, V01_TOTAL} from './lessons/V01/V01';
 import {V02, V02_TOTAL} from './lessons/V02/V02';
 import {V01CA, V01CA_TOTAL} from './lessons/V01CA/V01CA';
@@ -27,6 +29,8 @@ export const RemotionRoot: React.FC = () => (
     <Still id="E01Thumb" component={E01Thumb} width={1280} height={720} />
     <Composition id="E01" component={E01} durationInFrames={E01_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E02" component={E02} durationInFrames={E02_TOTAL} fps={30} width={1920} height={1080} />
+    <Still id="E02Thumb" component={E02Thumb} width={1280} height={720} />
+    <Still id="E03Thumb" component={E03Thumb} width={1280} height={720} />
     <Composition id="E03" component={E03} durationInFrames={E03_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E04" component={E04} durationInFrames={E04_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E05" component={E05} durationInFrames={E05_TOTAL} fps={30} width={1920} height={1080} />

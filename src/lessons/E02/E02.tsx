@@ -10,6 +10,11 @@
  * the saves in D7 and D12), messages and page changes appear at their captured milliseconds after the first click.
  * The code is the real step files (files.gen.ts, from lessons/E02/steps via make_steps.py); every staged edit is checked to end
  * on its step file.
+ *
+ * 2026-12-24, the E01 treatment (lessons/E02/NOTES.md): S1 is the opening title card (kit TitleCard); chapter labels
+ * "Chapter N · …"; predict questions end with the pause prompt (one "⏸  Pause and think" label from that sentence until the
+ * answer, PAUSES below; 1.5 s hold); two full-screen diagrams (./Diagrams.tsx: A8D, C8D); A5 b3 points at the console order;
+ * D9B–D9C remove `await` for a moment and run the real three clicks (captures x-noawait-*), then type it back (= s9 again).
  */
 import React from 'react';
 import {Audio, staticFile, useCurrentFrame} from 'remotion';
@@ -32,6 +37,7 @@ import {
   Span,
   SIDEBAR_W,
   SIZE,
+  TitleCard,
   TreeItem,
   TreeMenu,
   active,
@@ -53,11 +59,12 @@ import {
   typeSpan,
 } from '../../codealong';
 import timingJson from './timing.json';
+import {QueueDiagram, SnapshotDiagram} from './Diagrams';
 import {API, APP_S0, APP_S1, APP_S10, APP_S2, APP_S3, APP_S4, APP_S5, APP_S6, APP_S7, APP_S9, CONSOLE, RECTS, TIMELINES} from './files.gen';
 
 const timing = timingJson as unknown as {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 export const E02_TOTAL = timing.total;
-const {at, mid, beatEnd} = makeClock(timing);
+const {at, mid, beatEnd, end, scene} = makeClock(timing);
 const E = (id: string, b: number) => beatEnd(id, b) - 4;
 const MS = (ms: number) => Math.round((ms * 30) / 1000);
 
@@ -182,6 +189,13 @@ app.replace("    const next = likes + 1\n    setLikes(next)\n    setTimeout(() =
 app.addLine(app.before('  }\n\n  return ('), '    await saveLike()\n    setLikes(likes + 1)\n', mid('D5', 0, 0.05), mid('D5', 0, 0.6));
 const saveS9 = mid('D5', 1, 0.05);
 checkStages(APP_S0, app.list, APP_S9, 'App.tsx (s9)');
+// ---- D9B–D9C: the temporary experiment: `await` deleted and saved (the real capture x-noawait), then typed back (= s9 again)
+mark('x1');
+app.replace('await ', '', mid('D9B', 0, 0.3), mid('D9B', 0, 0.45), mid('D9B', 0, 0.5));
+const saveX1 = mid('D9B', 0, 0.86);
+mark('x2');
+app.add(app.before('saveLike()\n'), 'await ', mid('D9C', 2, 0.62), E('D9C', 2));
+checkStages(APP_S0, app.list, APP_S9, 'App.tsx (s9 again, after the no-await experiment)');
 // ---- D10: the updater (s10)
 mark('s10');
 app.replace('likes + 1', 'l => l + 1', mid('D10', 0, 0.62), mid('D10', 0, 0.72), mid('D10', 0, 0.77), E('D10', 0));
@@ -224,15 +238,15 @@ const activeAt = (f: number) => current(ACTIVE, f, 'app' as FileKey);
 type CF = {from: number; to: number; v: (f: number) => [number, number]};
 const F = (from: number, to: number, v: (f: number) => [number, number]): CF => ({from, to, v});
 const CODE_FOCUS: CF[] = [
-  F(at('A1', 2), at('A2', 0), (f) => one(f, 'const [likes')),
+  F(at('A1', 1), at('A2', 0), (f) => one(f, 'const [likes')),
   F(at('A2', 0), mid('A2', 0, 0.42), (f) => one(f, '<button onClick={() => setLikes')),
   F(at('A4', 0), at('A5', 0), (f) => one(f, "console.log('likes is'")),
   F(mid('A6', 1, 0), at('A7', 0), (f) => one(f, 'setLikes(likes + 1)')),
   F(at('A7', 0), at('A7', 1), (f) => one(f, 'const [likes')),
   F(at('A7', 1), at('A7', 2), (f) => one(f, 'function handleLike')),
-  F(at('A7', 2), at('A8', 0), (f) => one(f, 'setLikes(likes + 1)')),
-  F(at('A8', 1), at('A8', 2), (f) => one(f, 'const [likes')),
-  F(at('A8', 2), at('A9', 0), (f) => [L(f, 'function handleLike'), L(f, "console.log('likes is'") + 1]),
+  F(at('A7', 2), at('A8D', 0), (f) => one(f, 'setLikes(likes + 1)')),
+  F(at('A8', 0), at('A8', 1), (f) => one(f, 'const [likes')),
+  F(at('A8', 1), at('A9', 0), (f) => [L(f, 'function handleLike'), L(f, "console.log('likes is'") + 1]),
   F(at('A10', 2), at('A11', 0), (f) => one(f, 'const next')),
   F(at('A11', 0), at('A11', 1), (f) => one(f, 'setLikes(next)')),
   F(at('A11', 1), at('B1', 0), (f) => one(f, 'const next')),
@@ -244,24 +258,22 @@ const CODE_FOCUS: CF[] = [
   F(at('B8', 1), at('C1', 0), (f) => one(f, "console.log('timer sees'")),
   F(at('C3', 0), at('C4', 0), (f) => [L(f, 'setLikes(likes + 1)', 0), L(f, 'setLikes(likes + 1)', 2)]),
   F(at('C4', 2), at('C5', 0), (f) => [L(f, 'setLikes(likes + 1)', 0), L(f, 'setLikes(likes + 1)', 2)]),
-  F(at('C5', 0), at('C5', 1), (f) => span(f, 'function handleAddThree', 'setLikes(likes + 1)\n  }')),
-  F(at('C5', 1), mid('C5', 1, 0.45), (f) => one(f, 'setLikes(likes + 1)', 0)),
-  F(mid('C5', 1, 0.45), mid('C5', 1, 0.7), (f) => one(f, 'setLikes(likes + 1)', 1)),
-  F(mid('C5', 1, 0.7), at('C6', 0), (f) => one(f, 'setLikes(likes + 1)', 2)),
+  F(at('C5', 0), at('C5', 2), (f) => span(f, 'function handleAddThree', 'setLikes(likes + 1)\n  }')),
+  F(at('C5', 2), mid('C5', 2, 0.45), (f) => one(f, 'setLikes(likes + 1)', 0)),
+  F(mid('C5', 2, 0.45), mid('C5', 2, 0.7), (f) => one(f, 'setLikes(likes + 1)', 1)),
+  F(mid('C5', 2, 0.7), at('C6', 0), (f) => one(f, 'setLikes(likes + 1)', 2)),
   F(at('C6', 0), mid('C6', 1, 0.55), (f) => one(f, 'setLikes(likes + 1)', 0)),
-  F(mid('C8', 2, 0.25), mid('C8', 2, 0.5), (f) => one(f, 'setLikes(l => l + 1)', 0)),
-  F(mid('C8', 2, 0.5), mid('C8', 2, 0.7), (f) => one(f, 'setLikes(l => l + 1)', 1)),
-  F(mid('C8', 2, 0.7), at('C9', 0), (f) => one(f, 'setLikes(l => l + 1)', 2)),
   F(at('C9', 0), at('C9', 1), (f) => [L(f, 'setLikes(l => l + 1)', 0), L(f, 'setLikes(l => l + 1)', 2)]),
   F(at('C11', 0), at('C11', 1), (f) => [L(f, 'setLikes(l => {', 0), L(f, 'setLikes(l => {', 2)]),
-  F(at('C12', 1), at('C13', 0), (f) => one(f, '<button onClick={handleLike}>')),
+  F(at('C12', 0), at('C13', 0), (f) => one(f, '<button onClick={handleLike}>')),
   F(at('C13', 0), at('C13', 1), (f) => [L(f, 'setLikes(l => l + 1)', 0), L(f, 'setLikes(l => l + 1)', 2)]),
   F(at('D8', 0), at('D8', 1), (f) => span(f, 'async function handleLike', 'setLikes(likes + 1)')),
   F(at('D8', 1), at('D8', 2), (f) => one(f, 'setLikes(likes + 1)')),
   F(at('D9', 0), at('D9', 1), (f) => one(f, 'setLikes(likes + 1)')),
-  F(at('D9', 1), at('D9', 2), (f) => one(f, 'await saveLike()')),
+  F(at('D9', 1), at('D9B', 0), (f) => one(f, 'await saveLike()')),
+  F(at('D9C', 1), at('D9C', 2), (f) => span(f, '    saveLike()', 'setLikes(likes + 1)')),
   F(at('D10', 1), at('D10', 2), (f) => one(f, 'setLikes(l => l + 1)')),
-  F(mid('D12', 1, 0.6), at('D13', 0), (f) => one(f, 'setLikes(l => l + 1)')),
+  F(mid('D12', 2, 0.5), at('D13', 0), (f) => one(f, 'setLikes(l => l + 1)')),
   F(at('D13', 0), at('D13', 1), (f) => one(f, 'async function handleLike')),
   F(at('D13', 1), at('D13', 2), (f) => one(f, 'await saveLike()')),
   F(at('D13', 2), at('Z1', 0), (f) => one(f, 'setLikes(l => l + 1)')),
@@ -309,6 +321,8 @@ const DIRTY: [FileKey, number, number][] = [
   ['app', APP_STAGES[firstOf.s6b].selectFrom ?? 0, saveS6b],
   ['app', APP_STAGES[firstOf.s7].selectFrom ?? 0, saveS7],
   ['app', APP_STAGES[firstOf.s9].typeFrom, saveS9],
+  ['app', APP_STAGES[firstOf.x1].selectFrom ?? 0, saveX1],
+  ['app', APP_STAGES[firstOf.x2].typeFrom, saveS10], // `await` typed back (D9C), then the updater (D10), saved once
   ['app', APP_STAGES[firstOf.s10].selectFrom ?? 0, saveS10],
   ['api', API_STAGES[0].typeFrom, saveApi],
 ];
@@ -389,6 +403,12 @@ const clearD5 = mid('D5', 2, 0.75);
 const TL9 = TIMELINES['e2-s9'];
 const D7_0 = at('D7', 0) + 4 - MS(TL9.clicks[0]);
 const clickD7 = TL9.clicks.map((ms) => D7_0 + MS(ms));
+// D9B: the no-await experiment (real timeline x-noawait: three clicks ~150 ms apart, renders at once, saves ~0.8 s later)
+const resetD9B = mid('D9B', 1, 0.3);
+const clearD9B = mid('D9B', 1, 0.75);
+const TLX = TIMELINES['x-noawait'];
+const D9B_0 = mid('D9B', 2, 0.3) - MS(TLX.clicks[0]);
+const clickD9B = TLX.clicks.map((ms) => D9B_0 + MS(ms));
 const resetD10 = mid('D10', 2, 0.45);
 const clearD10 = mid('D10', 2, 0.8);
 const TL10 = TIMELINES['e2-s10'];
@@ -418,7 +438,11 @@ const SHOTS: [number, string][] = [
   [saveS9 + 15, 'e2-s9-saved'],
   [resetD5 + 4, 'e2-s9-reset'],
   [btnAt(TL9, D7_0, 'Likes: 1'), 'e2-s9-l1'],
-  [saveS10 + 15, 'e2-s10-saved'],
+  // D9B: the page doesn't change on the save (fast refresh keeps Likes 1); Reset → 0; the three clicks → 3 (captured at 480 ms,
+  // 170 ms after the third click; the 1 and 2 in between last ~150 ms each and weren't captured, so the swap is at the last click)
+  [resetD9B + 4, 'x-noawait-reset'],
+  [clickD9B[2] + 3, 'x-noawait-clicked'],
+  // D10's save keeps Likes 3 (fast refresh), so no new page until Reset (e2-s10-saved was captured on Likes 1: not used now)
   [resetD10 + 4, 'e2-s10-reset'],
   [btnAt(TL10, D12_0, 'Likes: 1'), 'e2-s10-l1'],
   [btnAt(TL10, D12_0, 'Likes: 2'), 'e2-s10-l2'],
@@ -469,8 +493,12 @@ const CONSOLE_AT: CStep[] = [
   [resetD5 + 2, [CLEARED, ...G('e2-s6-plus3', 'e2-s6-removed', 'e2-s7-saved', 'e2-s9-saved', 'e2-s9-reset')]],
   [clearD5, [CLEARED]],
   [clickD7[0], (f) => [CLEARED, ...groupConsole(timed(TL9, D7_0, f))]],
-  [saveS10 + 12, [CLEARED, ...groupConsole(TL9.console), ...G('e2-s10-saved')]],
-  [resetD10 + 2, [CLEARED, ...groupConsole(TL9.console), ...G('e2-s10-saved', 'e2-s10-reset')]],
+  [saveX1 + 12, [CLEARED, ...groupConsole(TL9.console), ...G('x-noawait-saved')]],
+  [resetD9B + 2, [CLEARED, ...groupConsole(TL9.console), ...G('x-noawait-saved', 'x-noawait-reset')]],
+  [clearD9B, [CLEARED]],
+  [clickD9B[0], (f) => [CLEARED, ...groupConsole(timed(TLX, D9B_0, f))]],
+  [saveS10 + 12, [CLEARED, ...groupConsole(TLX.console), ...G('e2-s10-saved')]],
+  [resetD10 + 2, [CLEARED, ...groupConsole(TLX.console), ...G('e2-s10-saved', 'e2-s10-reset')]],
   [clearD10, [CLEARED]],
   [clickD12[0], (f) => [CLEARED, ...groupConsole(timed(TL10, D12_0, f))]],
 ];
@@ -496,21 +524,29 @@ type CFocus = {match: (t: string) => boolean; badge?: boolean; last?: boolean};
 const CONSOLE_FOCUS: Span<CFocus>[] = [
   {from: at('A5', 1), to: at('A5', 2), v: {match: (t) => t === 'likes is 0'}},
   {from: at('A5', 2), to: mid('A5', 2, 0.35), v: {match: (t) => t === 'Panel rendered', last: true}},
-  {from: mid('A5', 2, 0.35), to: at('A6', 0), v: {match: (t) => t === 'Panel rendered', last: true, badge: true}},
+  {from: mid('A5', 2, 0.35), to: at('A5', 3), v: {match: (t) => t === 'Panel rendered', last: true, badge: true}},
+  // A5 b3 (depth): the real order: our log first, then Panel's render
+  {from: at('A5', 3), to: mid('A5', 3, 0.45), v: {match: (t) => t === 'likes is 0'}},
+  {from: mid('A5', 3, 0.45), to: at('A6', 0), v: {match: (t) => t === 'Panel rendered', last: true}},
   {from: clickA6 + 8, to: at('A6', 1), v: {match: (t) => t === 'likes is 1'}},
   {from: at('A10', 1), to: at('A10', 2), v: {match: (t) => t === 'likes is 2' || t === 'next is 3'}},
   {from: at('B4', 2), to: at('B5', 0), v: {match: (t) => t.startsWith('timer sees')}},
   {from: at('B5', 1), to: at('B5', 2), v: {match: (t) => t === 'timer sees 0' || t === 'timer sees 1'}},
   {from: at('B7', 0), to: at('B7', 1), v: {match: (t) => t === 'timer sees 3'}},
   {from: mid('C4', 1, 0.35), to: at('C4', 2), v: {match: (t) => t === 'Panel rendered', last: true, badge: true}},
-  {from: mid('C8', 1, 0.45), to: at('C8', 2), v: {match: (t) => t === 'Panel rendered', last: true}},
+  {from: mid('C8', 1, 0.45), to: at('C8D', 0), v: {match: (t) => t === 'Panel rendered', last: true}},
   {from: at('C10', 1), to: mid('C10', 1, 0.45), v: {match: (t) => /^\d+$/.test(t)}},
   {from: mid('C10', 1, 0.45), to: at('C10', 2), v: {match: (t) => t === 'Panel rendered'}},
   {from: at('C10', 2), to: mid('C10', 2, 0.45), v: {match: (t) => /^\d+$/.test(t), last: true, badge: true}},
   {from: mid('D7', 2, 0.05), to: mid('D7', 2, 0.55), v: {match: (t) => t === 'like saved'}},
   {from: mid('D8', 2, 0.05), to: mid('D8', 2, 0.6), v: {match: (t) => t === 'Panel rendered', last: true}},
   {from: mid('D8', 2, 0.6), to: at('D9', 0), v: {match: (t) => t === 'like saved', last: true}},
-  {from: mid('D12', 1, 0.5), to: at('D12', 2), v: {match: (t) => t === 'like saved'}},
+  // D9C: the renders came first, the saves afterwards
+  {from: mid('D9C', 0, 0.25), to: mid('D9C', 0, 0.45), v: {match: (t) => t === 'Panel rendered'}},
+  {from: mid('D9C', 0, 0.45), to: mid('D9C', 0, 0.78), v: {match: (t) => t === 'Panel rendered', badge: true}}, // review r1 M1: the 6
+  {from: mid('D9C', 0, 0.78), to: at('D9C', 1), v: {match: (t) => t === 'like saved'}},
+  // D12 b1 (G8 r1 S4): what the viewer can see is the three renders, one per save
+  {from: at('D12', 1), to: mid('D12', 1, 0.6), v: {match: (t) => t === 'Panel rendered'}},
 ];
 const resolveFocus = (rows: ConsoleRow[], c: CFocus | undefined) => {
   if (!c) return {};
@@ -523,18 +559,20 @@ const resolveFocus = (rows: ConsoleRow[], c: CFocus | undefined) => {
 
 // browser focus boxes (screenshot coordinates, from the captured rects)
 const pad = (r: {x: number; y: number; w: number; h: number}, p = 4): Rect => ({x: r.x - p, y: r.y - p, w: r.w + 2 * p, h: r.h + 2 * p});
-const BTN = (shot: string, i: number) => pad(RECTS[shot].buttons[i]);
+const BTN = (shot: string, i: number) => pad(RECTS[shot].buttons[i], 0);
+const FOCUS_MARGIN = -4; // G8 r1 S2: the 4 px outline sits exactly on the button's own edge (the buttons touch each other)
 const BROWSER_FOCUS: Span<Rect>[] = [
   {from: at('B4', 1), to: mid('B4', 1, 0.5), v: BTN('e2-s3-c4', 0)},
   {from: mid('B4', 2, 0.6), to: at('B5', 0), v: BTN('e2-s3-c4', 0)},
   {from: mid('B7', 0, 0.5), to: at('B7', 1), v: BTN('e2-s3-c4', 0)},
-  {from: mid('C2', 1, 0.3), to: at('C2', 2), v: pad(RECTS['e2-s4-saved'].buttons[1], 1)},
+  {from: mid('C2', 1, 0.3), to: at('C2', 2), v: BTN('e2-s4-saved', 1)},
   {from: at('C4', 1), to: mid('C4', 1, 0.35), v: BTN('e2-s4-plus3', 0)},
   {from: at('C8', 1), to: mid('C8', 1, 0.45), v: BTN('e2-s5-plus3', 0)},
   {from: mid('C10', 2, 0.6), to: at('C11', 0), v: BTN('e2-s6-plus3', 0)},
   {from: mid('D7', 1, 0.6), to: at('D7', 2), v: BTN('e2-s9-l1', 0)},
   {from: mid('D7', 2, 0.55), to: at('D8', 0), v: BTN('e2-s9-l1', 0)},
-  {from: at('D12', 1), to: mid('D12', 1, 0.5), v: BTN('e2-s10-l3', 0)},
+  {from: at('D9C', 0), to: mid('D9C', 0, 0.25), v: BTN('x-noawait-clicked', 0)},
+  {from: mid('D12', 1, 0.6), to: at('D12', 2), v: BTN('e2-s10-l3', 0)},
   {from: at('D12', 2), to: mid('D12', 2, 0.6), v: BTN('e2-s10-l3', 0)},
 ];
 
@@ -560,7 +598,7 @@ const POINTER: PointerMove[] = [
   {at: 6, x: 1700, y: 930, dur: 1},
   {at: at('A1', 0) + 12, x: 1500, y: 520, dur: 150},
   {at: at('A1', 1) + 6, x: 1820, y: 420, dur: 110},
-  {at: at('A1', 2) + 6, x: REST.x, y: REST.y, dur: 60},
+  {at: mid('A1', 1, 0.6), x: REST.x, y: REST.y, dur: 60},
   {at: at('A2', 0), x: REST.x, y: REST.y, dur: 1, hide: true},
   // A3: open + clear the console
   {at: consoleOpen + 6, x: 1700, y: 700, dur: 1},
@@ -626,9 +664,17 @@ const POINTER: PointerMove[] = [
   ...quickClicks(clickD7, LIKES('e2-s9-reset')),
   {at: clickD7[2] + 14, x: REST.x, y: REST.y, dur: 40},
   {at: at('D8', 0), x: REST.x, y: REST.y, dur: 1, hide: true},
+  // D9B: Reset, clear, three quick clicks (no await)
+  {at: at('D9B', 1), x: 1700, y: 600, dur: 1},
+  go(at('D9B', 1) + 2, btnPt('e2-s9-l1', 1), resetD9B, true),
+  go(resetD9B + 4, clearBtn, clearD9B, true),
+  go(clickD9B[0] - 10, LIKES('x-noawait-reset'), clickD9B[0], true),
+  ...quickClicks(clickD9B, LIKES('x-noawait-reset')),
+  {at: clickD9B[2] + 14, x: REST.x, y: REST.y, dur: 40},
+  {at: at('D9C', 1), x: REST.x, y: REST.y, dur: 1, hide: true},
   // D10: Reset, clear; D11 wait; D12 three quick clicks
   {at: at('D10', 2), x: 1700, y: 600, dur: 1},
-  go(at('D10', 2) + 2, btnPt('e2-s10-saved', 1), resetD10, true),
+  go(at('D10', 2) + 2, btnPt('x-noawait-done', 1), resetD10, true), // the page shows Likes 3 (the experiment's end) until Reset
   go(resetD10 + 4, clearBtn, clearD10, true),
   {at: at('D11', 0) + 4, ...waitRight(LIKES('e2-s10-reset')), dur: 30},
   go(at('D12', 0) - 8, LIKES('e2-s10-reset'), clickD12[0], true),
@@ -642,17 +688,66 @@ POINTER.sort((a, b) => a.at - b.at);
 // The one label
 // =====================================================================================================================
 const LABELS: Span<string>[] = [
-  {from: at('A1', 1), to: at('A1', 2), v: "Part 1 · set doesn't change your variable"},
+  {from: at('A1', 0), to: at('A1', 1), v: "Chapter 1 · set doesn't change your variable"},
   {from: at('A3', 2), to: at('A4', 0), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
-  {from: at('B1', 0), to: at('B1', 1), v: 'Part 2 · Functions keep the values of their render'},
-  {from: at('C1', 0), to: at('C1', 1), v: 'Part 3 · Batching and updater functions'},
-  {from: at('D1', 0), to: at('D1', 1), v: 'Part 4 · Stale state after await'},
+  {from: at('B1', 0), to: at('B1', 1), v: 'Chapter 2 · Functions keep the values of their render'},
+  {from: at('C1', 0), to: at('C1', 1), v: 'Chapter 3 · Batching and updater functions'},
+  {from: at('D1', 0), to: at('D1', 1), v: 'Chapter 4 · Stale state after await'},
   {from: at('D2', 0), to: at('D2', 1), v: '⌘ B   /   Ctrl + B'},
 ];
+// ---------- predict prompts (owner 2026-12-23, as E01.tsx): "Pause the video and think about it." + a 1.5 s hold, with ONE label
+// from that sentence until the answer beat (the next scene's first beat). It wins over any other label in that span. It is
+// counted back from the answer beat's start (E01 G8 r2 S5): prompt speech + tail + lead ≈ 2.75 s, plus the hold, plus 0.5 s
+// so the label lands in the pause after "…?", before "Pause the video". The list = script.json "pauses" (script_src.py).
+const PAUSE_LABEL = '⏸  Pause and think';
+const PROMPT_TO_ANSWER_S = 2.75;
+const PROMPT_LEAD_S = 0.5;
+const PAUSE_HOLD_S = 1.5;
+const PAUSE_AT: [string, number, string][] = [['A4', 0, 'A5'], ['B3', 1, 'B4'], ['C3', 0, 'C4'], ['C7', 1, 'C8'], ['D6', 0, 'D7'], ['D11', 0, 'D12']];
+const PAUSES: Span<string>[] = PAUSE_AT.map(([id, beat, next]) => {
+  const answer = at(next, 0);
+  const from = answer - Math.round((PAUSE_HOLD_S + PROMPT_TO_ANSWER_S + PROMPT_LEAD_S) * 30);
+  return {from: Math.max(at(id, beat), from), to: answer, v: PAUSE_LABEL};
+});
 const labelAt = (f: number) => {
-  const s = LABELS.find((x) => f >= x.from && f < x.to);
+  const s = PAUSES.find((x) => f >= x.from && f < x.to) ?? LABELS.find((x) => f >= x.from && f < x.to);
   if (!s) return null;
   return {text: s.v, opacity: Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))};
+};
+
+// ---------- full-screen diagrams (A8D, C8D): parts appear on the scene's beats; solid background; fade in at the scene start, out
+// only after the speech ("Back to the code"), so the last part is fully visible for its whole beat
+const TAIL = 18; // frames of silence after a scene's speech (0.6 s, build_lesson_audio.py / script_src.py)
+const DIAGRAMS: {id: string; C: typeof SnapshotDiagram}[] = [
+  {id: 'A8D', C: SnapshotDiagram},
+  {id: 'C8D', C: QueueDiagram},
+];
+const Diagram: React.FC = () => {
+  const f = useCurrentFrame();
+  for (const d of DIAGRAMS) {
+    const s = scene(d.id);
+    const endF = s.from + s.dur;
+    if (f < s.from || f >= endF) continue;
+    const out = endF - TAIL + 4; // speech has ended
+    const o = Math.min(fade(f, s.from, 12), 1 - fade(f, out, endF - out));
+    return <d.C f={f} beats={(s.sents ?? [0]).map((_, k) => at(d.id, k))} opacity={o} />;
+  }
+  return null;
+};
+
+// ---------- the opening title card (owner 2026-12-23, series rule): S1, one point per beat; it fades into the split at the scene end
+const Opening: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f >= end('S1')) return null;
+  return (
+    <TitleCard
+      episode="React series · Episode 2"
+      title="State is a snapshot"
+      points={["Why set doesn't change your variable", 'Why a timer sees an old value', 'How batching and updater functions work']}
+      at={[at('S1', 0), mid('S1', 1, 0.4), at('S1', 2), at('S1', 3)]} // point 1 on "First," (after "You'll learn three things.")
+      out={end('S1') - 12}
+    />
+  );
 };
 
 export const E02: React.FC = () => {
@@ -714,6 +809,7 @@ export const E02: React.FC = () => {
             view={VIEW}
             top
             focus={active(BROWSER_FOCUS, f) ?? null}
+            focusMargin={FOCUS_MARGIN}
             consoleH={cH}
             consolePanel={
               <ConsolePanel
@@ -727,7 +823,9 @@ export const E02: React.FC = () => {
           />
         )}
       </Place>
-      <Pointer moves={POINTER} f={f} />
+      {f >= end('S1') - 12 ? <Pointer moves={POINTER} f={f} /> : null /* not over the title card */}
+      <Diagram />
+      <Opening />
       {lab ? <Label text={lab.text} opacity={lab.opacity} /> : null}
     </Desk>
   );
