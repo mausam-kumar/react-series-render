@@ -160,7 +160,7 @@ board.lines(board.after('    useState<Task | null>(null)\n'), '  let timer = 0\n
 board.lines(board.after('    setDeleted(tasks.find(t => t.id === id) ?? null)\n'), '    clearTimeout(timer)\n    timer = setTimeout(() => {\n      setDeleted(null)\n    }, 5000)\n', ...B('A5', 2, 0.05, 0.97));
 const saveS2 = saveAt(board, mid('A6', 0, 0.05), S('BOARD_S2'), 's2');
 board.lines(board.before('    clearTimeout(timer)\n'), "    console.log('clear timer', timer)\n", ...B('A8', 0, 0.6));
-const saveS3 = saveAt(board, mid('A8', 2, 0.04), S('BOARD_S3'), 's3');
+const saveS3 = saveAt(board, mid('A8', 2, 0.02), S('BOARD_S3'), 's3');
 board.lines(board.before('  useState,\n} from'), '  useRef,\n', ...B('A10', 0, 0.2, 0.42));
 board.replace('let timer = 0', 'const timer = useRef(0)', mid('A10', 0, 0.5), E('A10', 0));
 board.add(board.after("'clear timer', timer"), '.current', mid('A10', 1, 0.35), mid('A10', 1, 0.52));
@@ -169,13 +169,13 @@ board.add(board.before(' = setTimeout(() => {'), '.current', mid('A10', 1, 0.77)
 const saveS4 = saveAt(board, mid('A11', 0, 0.04), S('BOARD_S4'), 's4');
 board.replace("    console.log('clear timer', timer.current)\n", '', mid('A12', 0, 0.04), mid('A12', 0, 0.2));
 const tabRed = mid('A12', 0, 0.3);
-red.lines(red.after("  | { type: 'loaded'; tasks: Task[] }\n"), "  | { type: 'restored'; task: Task }\n", mid('A12', 0, 0.34), mid('A12', 0, 0.6));
-red.lines(red.before('    default: {'), "    case 'restored':\n      return [...tasks, action.task]\n", mid('A12', 0, 0.63), mid('A12', 0, 0.93));
-const saveRed = saveAt(red, mid('A12', 0, 0.97), S('RED_S5'), 's5');
-const tabBoardA12 = at('A12', 1);
-board.lines(board.after('    }, 5000)\n  }\n\n'), '  function undo() {\n    if (!deleted) return\n    clearTimeout(timer.current)\n    change({ type: \'restored\', task: deleted })\n    setDeleted(null)\n  }\n\n', ...B('A12', 1, 0.03, 0.98));
+red.lines(red.after("  | { type: 'loaded'; tasks: Task[] }\n"), "  | { type: 'restored'; task: Task }\n", mid('A12', 0, 0.32), mid('A12', 0, 0.5));
+red.lines(red.before('    default: {'), "    case 'restored':\n      return [...tasks, action.task]\n", mid('A12', 0, 0.52), mid('A12', 0, 0.76)); // real voice: tightened so undo() can start in b0
+const saveRed = saveAt(red, mid('A12', 0, 0.79), S('RED_S5'), 's5');
+const tabBoardA12 = mid('A12', 0, 0.83);
+board.lines(board.after('    }, 5000)\n  }\n\n'), '  function undo() {\n    if (!deleted) return\n    clearTimeout(timer.current)\n    change({ type: \'restored\', task: deleted })\n    setDeleted(null)\n  }\n\n', mid('A12', 0, 0.86), mid('A12', 1, 0.88)); // real voice: b1 is only 5 s, so typing starts at the end of b0
 board.replace('      {deleted && <p>Deleted: {deleted.title}</p>}\n',
-  "      {deleted && (\n        <p>\n          Deleted: {deleted.title}{' '}\n          <button onClick={undo}>Undo</button>\n        </p>\n      )}\n", mid('A12', 2, 0.02), E('A12', 2));
+  "      {deleted && (\n        <p>\n          Deleted: {deleted.title}{' '}\n          <button onClick={undo}>Undo</button>\n        </p>\n      )}\n", mid('A12', 1, 0.9), E('A12', 2));
 const saveS5 = saveAt(board, mid('A13', 0, 0.04), S('BOARD_S5'), 's5');
 
 // ---------- Chapter 2: a ref to the input (s6), read while rendering (s7, s8), TextInput with ref as a prop (s9), a handle (s10, s11)
@@ -208,12 +208,12 @@ ti.replace('{ref}', '{inputRef}', mid('B10', 1, 0.82), E('B10', 1));
 ti.lines(ti.after("} from 'react'\n\n"), 'export type TextInputHandle = {\n  focus: () => void\n}\n\n', ...B('B10', 2, 0.03, 0.28));
 ti.lines(ti.before('  return (\n'), '  useImperativeHandle(ref, () => ({\n    focus() {\n      inputRef.current?.focus()\n    },\n  }))\n\n', ...B('B10', 2, 0.3, 0.72));
 ti.replace('ref: Ref<HTMLInputElement>', 'ref: Ref<TextInputHandle>', mid('B10', 2, 0.76), E('B10', 2));
-const tabBoardB11 = at('B11', 0);
-board.replace("import { TextInput } from './TextInput'\n", "import {\n  TextInput,\n  type TextInputHandle,\n} from './TextInput'\n", mid('B11', 0, 0.02), mid('B11', 0, 0.45));
-board.replace('HTMLInputElement>(null)', 'TextInputHandle>(null)', mid('B11', 0, 0.47), mid('B11', 0, 0.66));
-board.lines(board.after('    inputRef.current?.focus()\n'), "    console.log('input ref:', inputRef.current)\n", ...B('B11', 0, 0.68, 0.99));
-const saveTi10 = saveAt(ti, mid('B11', 1, 0.03), S('TI_S10'), 's10');
-const saveS10 = saveAt(board, mid('B11', 1, 0.05), S('BOARD_S10'), 's10');
+const tabBoardB11 = at('B11', 0) - 12;
+board.replace("import { TextInput } from './TextInput'\n", "import {\n  TextInput,\n  type TextInputHandle,\n} from './TextInput'\n", mid('B11', 0, -0.04), mid('B11', 0, 0.46)); // real voice: starts in the scene lead
+board.replace('HTMLInputElement>(null)', 'TextInputHandle>(null)', mid('B11', 0, 0.47), mid('B11', 0, 0.72));
+board.lines(board.after('    inputRef.current?.focus()\n'), "    console.log('input ref:', inputRef.current)\n", mid('B11', 0, 0.74), mid('B11', 1, 0.03));
+const saveTi10 = saveAt(ti, mid('B11', 1, 0.05), S('TI_S10'), 's10');
+const saveS10 = saveAt(board, mid('B11', 1, 0.07), S('BOARD_S10'), 's10');
 board.replace("    console.log('input ref:', inputRef.current)\n", '', mid('B12', 2, 0.1), mid('B12', 2, 0.45));
 const saveS11 = saveAt(board, mid('B12', 2, 0.6), S('BOARD_S11'), 's11');
 
@@ -221,7 +221,7 @@ const saveS11 = saveAt(board, mid('B12', 2, 0.6), S('BOARD_S11'), 's11');
 board.lines(board.after('  const inputRef = useRef<TextInputHandle>(null)\n'), '  const cards = useRef(new Map<string, HTMLLIElement>())\n', ...B('C2', 0, 0.45, 0.98));
 board.lines(board.after('              onEdit={setSelectedId}\n'), '              cards={cards}\n', ...B('C2', 1, 0.1, 0.9));
 const tabTl = at('C2', 2);
-tl.lines(0, "import type { RefObject } from 'react'\n", ...B('C2', 2, 0.04, 0.3));
+tl.lines(0, "import type { RefObject } from 'react'\n", ...B('C2', 2, 0.02, 0.31));
 tl.add(tl.after('onToggleItem, onEdit,'), ' cards,', mid('C2', 2, 0.33), mid('C2', 2, 0.42));
 tl.lines(tl.after('  onEdit: (id: string) => void\n'), '  cards: RefObject<Map<string, HTMLLIElement>>\n', ...B('C2', 2, 0.44, 0.75));
 tl.lines(tl.after('          onEdit={() => onEdit(task.id)}\n'), '          cards={cards}\n', ...B('C2', 2, 0.78, 0.97));
@@ -327,27 +327,27 @@ const hl = (k: FileKey, id: string, b: number, a: string, z?: string, f0 = 0, f1
 };
 hl('board', 'A2', 0, '  function remove', "    change({ type: 'deleted', id })");
 hl('board', 'A9', 1, '  let timer = 0');
-// A14 recap (54 words): sentence 3 (the ref) at 33/54, sentence 4 at 46/54 (word shares: PROVISIONAL, re-check on the voice)
-hl('board', 'A14', 0, '  const timer = useRef(0)', undefined, 0.6, 0.73);
-hl('board', 'A14', 0, '    clearTimeout(timer.current)', '    timer.current = setTimeout', 0.73, 0.95);
+// A14 recap, real voice (caption times): "A ref keeps" at 0.507, "quietly: change current" at 0.645
+hl('board', 'A14', 0, '  const timer = useRef(0)', undefined, 0.51, 0.645);
+hl('board', 'A14', 0, '    clearTimeout(timer.current)', '    timer.current = setTimeout', 0.645, 0.95);
 hl('board', 'B2', 0, '      <input');
 hl('ti', 'B8', 2, '  ref, value, onChange, placeholder,');
-// B13 recap (50 words): sentence 2 at 21/50, sentence 3 at 30/50
-hl('board', 'B13', 0, '  const inputRef = useRef', undefined, 0.02, 0.42);
-hl('board', 'B13', 0, '    inputRef.current?.focus()', undefined, 0.42, 0.6);
-hl('ti', 'B13', 0, '  useImperativeHandle(ref', '  }))', 0.62, 0.97);
+// B13 recap, real voice: "Read refs" at 0.373, "In React nineteen" at 0.557
+hl('board', 'B13', 0, '  const inputRef = useRef', undefined, 0.02, 0.37);
+hl('board', 'B13', 0, '    inputRef.current?.focus()', undefined, 0.37, 0.55);
+hl('ti', 'B13', 0, '  useImperativeHandle(ref', '  }))', 0.56, 0.97);
 hl('tc', 'C3', 2, '    <li ref={(node: HTMLLIElement) => {');
 hl('board', 'C6', 2, '  function handleAdd() {', '    cards.current.get(id)?.scrollIntoView()');
 hl('board', 'C8', 0, '    flushSync(() => {', "    })\n    setText('')");
-hl('tc', 'C10', 1, '    <li ref={(node: HTMLLIElement) => {', undefined, 0.66, 1);
+hl('tc', 'C10', 1, '    <li ref={(node: HTMLLIElement) => {', undefined, 0.38, 1); // real voice: "Our arrow function" at 0.382
 hl('tc', 'C10', 2, '        cards.current.delete(task.id)', undefined, 0, 0.5);
 hl('tc', 'C10', 2, '      cards.current.set(task.id, node)', undefined, 0.5, 1);
-// C12 recap (53 words): sentence 2 at 19/53, sentence 3 at 29/53
-hl('board', 'C12', 0, '    flushSync(() => {', "    })\n    setText('')", 0.36, 0.54);
-hl('tc', 'C12', 0, '    <li ref={(node: HTMLLIElement) => {', '      cards.current.set(task.id, node)', 0.56, 0.75);
-hl('tc', 'C12', 0, '      return () => {', '        cards.current.delete(task.id)', 0.75, 0.97);
+// C12 recap, real voice: "Flush sync" at 0.34, "A ref callback" at 0.558, "and its cleanup" at 0.72
+hl('board', 'C12', 0, '    flushSync(() => {', "    })\n    setText('')", 0.34, 0.54);
+hl('tc', 'C12', 0, '    <li ref={(node: HTMLLIElement) => {', '      cards.current.set(task.id, node)', 0.56, 0.72);
+hl('tc', 'C12', 0, '      return () => {', '        cards.current.delete(task.id)', 0.72, 0.97);
 hl('tt', 'D9', 1, '  useLayoutEffect(() => {');
-// D10 recap (51 words): sentence 2 at 20/51
+// D10 recap, real voice: "A layout effect" at 0.385
 hl('tt', 'D10', 0, '  useLayoutEffect(() => {', '  }, [anchor])', 0.39, 0.97);
 const codeFocus = (k: FileKey, f: number) => {
   let v: [number, number] | undefined;
@@ -485,14 +485,16 @@ const delA4 = clickThen(mid('A4', 0, 0.5), 'e9-s1-deleted');
 shotAt(mid('A4', 1, 0.5), 'e9-s1-still');
 shotAt(saveS2 + 14, 'e9-s2-saved');
 const reloadA6 = reloadAt(mid('A6', 0, 0.55), 'e9-s2-reload');
-const delA7 = clickThen(mid('A7', 0, 0.06), 'e9-s2-del1', 'e9-s2-del2', 'e9-s2-del2-later', 'e9-s2-5s');
+// real voice: the 2nd delete lands just before b1 ("The second notice is up"), so the vanish (+3 s) comes just before b2 ("Gone…")
+const delA7 = clickThen(at('A7', 1) - after('e9-s2-del2') - 5, 'e9-s2-del1', 'e9-s2-del2', 'e9-s2-del2-later', 'e9-s2-5s');
 shotAt(consoleOpen, 'e9-s2-console');
 shotAt(saveS3 + 14, 'e9-s3-saved');
-const reloadA8 = reloadAt(mid('A8', 2, 0.14), 'e9-s3-reload');
-const delA8 = clickThen(reloadA8 + after('e9-s3-reload') + 8, 'e9-s3-del1', 'e9-s3-del2', 'e9-s3-del2-later', 'e9-s3-5s');
+const reloadA8 = reloadAt(mid('A8', 2, 0.07), 'e9-s3-reload'); // real voice: earlier, so both rows are up when A9 says "Zero, both times"
+const delA8 = clickThen(reloadA8 + after('e9-s3-reload') + 3, 'e9-s3-del1', 'e9-s3-del2', 'e9-s3-del2-later', 'e9-s3-5s');
 shotAt(saveS4 + 14, 'e9-s4-saved');
 const reloadA11 = reloadAt(mid('A11', 0, 0.14), 'e9-s4-reload');
-const delA11 = clickThen(reloadA11 + after('e9-s4-reload') + 8, 'e9-s4-del1', 'e9-s4-del2', 'e9-s4-del2-later', 'e9-s4-5s', 'e9-s4-gone');
+const delA11 = clickThen(reloadA11 + after('e9-s4-reload') + 18, // real voice: +10 so the vanish lands at b2 ("And there it goes")
+  'e9-s4-del1', 'e9-s4-del2', 'e9-s4-del2-later', 'e9-s4-5s', 'e9-s4-gone');
 shotAt(saveS5 + 14, 'e9-s5-saved');
 const reloadA13 = reloadAt(mid('A13', 0, 0.1), 'e9-s5-reload');
 const delA13 = clickThen(reloadA13 + after('e9-s5-reload') + 8, 'e9-s5-deleted', 'e9-s5-undone');
@@ -615,8 +617,8 @@ const CONSOLE_FOCUS: CFocus[] = [
   {from: at('B12', 1), to: mid('B12', 1, 0.45), text: 'input ref: {focus: ƒ}'},
   {from: at('C6', 1), to: mid('C6', 1, 0.4), text: 'card ref: undefined'},
   {from: at('C7', 2), to: mid('C7', 2, 0.45), text: 'card ref: <li>'},
-  {from: at('C10', 1), to: mid('C10', 1, 0.33), prefix: 'ref cleanup'},
-  {from: mid('C10', 1, 0.33), to: mid('C10', 1, 0.66), prefix: 'ref set'},
+  {from: at('C10', 1), to: mid('C10', 1, 0.18), prefix: 'ref cleanup'}, // real voice: "…its callback again" ~0.18, sentence 2 at 0.382
+  {from: mid('C10', 1, 0.18), to: mid('C10', 1, 0.38), prefix: 'ref set'},
 ];
 const consoleFocus = (f: number, all: ConsoleRow[]): [number, number] | undefined => {
   const s = CONSOLE_FOCUS.find((x) => f >= x.from && f < x.to);
