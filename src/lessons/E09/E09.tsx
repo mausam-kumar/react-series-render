@@ -611,14 +611,14 @@ type CFocus = {from: number; to: number; text?: string; prefix?: string};
 const ID_ROW = (CONSOLE['e9-s4-del2'] ?? []).find((m) => m.text.startsWith('clear timer'))?.text ?? 'clear timer';
 const CONSOLE_FOCUS: CFocus[] = [
   {from: at('A9', 0), to: at('A9', 1), text: 'clear timer 0'},
-  {from: Math.max(at('A11', 1), delA11 + after('e9-s4-del2')), to: mid('A11', 2, 0.3), text: ID_ROW}, // from the moment the row appears (review r1)
+  {from: Math.max(at('A11', 1), delA11 + after('e9-s4-del2')), to: delA11 + after('e9-s4-gone'), text: ID_ROW}, // from the moment the row appears (review r1) until the vanish (G8 M3)
   {from: at('B5', 1), to: mid('B5', 1, 0.55), text: 'input ref: null'},
   {from: mid('B5', 1, 0.55), to: at('B5', 2), text: 'input ref: <input>'},
   {from: at('B12', 1), to: mid('B12', 1, 0.45), text: 'input ref: {focus: ƒ}'},
   {from: at('C6', 1), to: mid('C6', 1, 0.4), text: 'card ref: undefined'},
   {from: at('C7', 2), to: mid('C7', 2, 0.45), text: 'card ref: <li>'},
-  {from: at('C10', 1), to: mid('C10', 1, 0.18), prefix: 'ref cleanup'}, // real voice: "…its callback again" ~0.18, sentence 2 at 0.382
-  {from: mid('C10', 1, 0.18), to: mid('C10', 1, 0.38), prefix: 'ref set'},
+  {from: at('C10', 1), to: mid('C10', 1, 0.15), prefix: 'ref cleanup'}, // real voice: "and then every card…" at 0.145 (G8 S2), sentence 2 at 0.382
+  {from: mid('C10', 1, 0.15), to: mid('C10', 1, 0.38), prefix: 'ref set'},
 ];
 const consoleFocus = (f: number, all: ConsoleRow[]): [number, number] | undefined => {
   const s = CONSOLE_FOCUS.find((x) => f >= x.from && f < x.to);
@@ -669,7 +669,7 @@ const BROWSER_FOCUS: Span<Rect>[] = [
   {from: at('A4', 1), to: at('A5', 0), v: clampX(pR('e9-s1-deleted', 'Deleted'))},
   {from: Math.max(at('A7', 1), delA7 + after('e9-s2-del2') + 4), to: delA7 + after('e9-s2-5s'), v: clampX(pR('e9-s2-del2', 'Deleted'))},
   {from: Math.max(at('A7', 2), delA7 + after('e9-s2-5s') + 4), to: at('A8', 0), v: clampX(pR('e9-s2-5s', 'Showing'))},
-  {from: Math.max(mid('A11', 2, 0.3), delA11 + after('e9-s4-del2') + 30), to: Math.max(mid('A11', 2, 0.3) + 30, delA11 + after('e9-s4-gone')), v: clampX(pR('e9-s4-5s', 'Deleted'))},
+  {from: delA11 + after('e9-s4-gone') + 4, to: at('A12', 0), v: clampX(pR('e9-s4-gone', 'Showing'))}, // G8 M3: as A7 b2 (the notice is gone before b2)
   {from: at('A13', 1), to: at('A14', 0), v: listR('e9-s5-undone')},
   {from: at('B1', 2), to: at('B2', 0), v: boxR('e9-s5-added')},
   {from: at('B3', 2), to: at('B4', 0), v: boxR('e9-s6-added')},
