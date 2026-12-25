@@ -150,7 +150,7 @@ const saveS1 = saveAt(board, mid('A5', 0, 0.04), BOARD_S1, 's1');
 board.replace('  const [visibleCount, setVisibleCount] = useState(0)\n' + COUNT_EFFECT, '  const visibleCount = found.length\n', mid('A10', 1, 0.1), E('A10', 1));
 const saveS2 = saveAt(board, mid('A11', 0, 0.04), BOARD_S2, 's2');
 board.replace("\n  console.log('showing', visibleCount)\n", '', mid('A12', 0, 0.35), mid('A12', 0, 0.6));
-const saveS3 = saveAt(board, mid('A12', 0, 0.88), BOARD_S3, 's3');
+const saveS3 = saveAt(board, mid('A12', 0, 0.70), BOARD_S3, 's3');
 
 // ---------- Chapter 2 (s4, s5: the filter reset; s6, s7: the save)
 const RESET_EFFECT = "  useEffect(() => {\n    setQuery('')\n  }, [boardId])\n\n";
@@ -189,13 +189,13 @@ const saveApi8 = saveAt(api, mid('C2', 0, 0.98), API_S8, 's8');
 const tabBoardC3 = at('C3', 0);
 board.lines(board.after('  saveTasks,\n'), '  logVisit,\n', ...B('C3', 0, 0.08, 0.3));
 board.lines(board.after("        setFetchStatus('ready')\n"), '        logVisit(boardId, hideDone)\n', ...B('C3', 0, 0.35, 0.85));
-const saveS8 = saveAt(board, mid('C3', 0, 0.93), BOARD_S8, 's8');
+const saveS8 = saveAt(board, mid('C3', 0, 0.87), BOARD_S8, 's8');
 board.add(board.after('}, [boardId, attempt'), ', hideDone', mid('C5', 0, 0.3), mid('C5', 0, 0.62));
 const saveS9 = saveAt(board, mid('C5', 0, 0.8), BOARD_S9, 's9');
 board.replace('{ useEffect, useReducer, useState }', '{\n  useEffect,\n  useEffectEvent,\n  useReducer,\n  useState,\n}', mid('C8', 0, 0.12), E('C8', 0));
 board.lines(board.before('  useEffect(() => {\n    const controller'), '  const onLoaded = useEffectEvent((id: BoardId) => {\n    logVisit(id, hideDone)\n  })\n\n', ...B('C8', 1, 0.05, 0.97));
 board.replace('logVisit(boardId, hideDone)', 'onLoaded(boardId)', mid('C9', 0, 0.1), E('C9', 0));
-board.replace(', hideDone])', '])', mid('C9', 1, 0.1), mid('C9', 1, 0.8));
+board.replace(', hideDone])', '])', mid('C9', 1, 0.3), mid('C9', 1, 0.8));
 const saveS10 = saveAt(board, mid('C9', 2, 0.06), BOARD_S10, 's10');
 export const E08_SPEED = SPEED;
 
