@@ -51,8 +51,9 @@ export const ModernThumb: React.FC<{
   titleSize?: number;
   kicker?: string; // small mono line above the title, e.g. "useEffect"
   sticker?: string; // the hook question, as a glowing pill under the title
+  bgCode?: {left?: string; right?: string}; // the faint corner code (left: up to 3 lines; right: one short line). Defaults name no app.
   children: React.ReactNode; // the visual, laid out inside the 460×440 glass card
-}> = ({ep, palette: p, title, titleSize = 116, kicker, sticker, children}) => {
+}> = ({ep, palette: p, title, titleSize = 116, kicker, sticker, bgCode, children}) => {
   const n = String(ep).padStart(2, '0');
   return (
     <AbsoluteFill style={{background: '#070A1C', fontFamily: FONT, overflow: 'hidden'}}>
@@ -64,11 +65,11 @@ export const ModernThumb: React.FC<{
 
       {/* faint code in the corners */}
       <div style={{position: 'absolute', left: 40, top: 610, fontFamily: MONO, fontSize: 20, lineHeight: 1.6, color: 'rgba(200,210,255,0.13)', whiteSpace: 'pre'}}>
-        {'export default function Board() {\n  return <TaskList />;\n}'}
+        {bgCode?.left ?? 'function App() {\n  return <h1>Hello</h1>;\n}'}
       </div>
       {/* one line, above the glass card (card top = 64): it must not touch the card */}
       <div style={{position: 'absolute', right: 30, top: 14, fontFamily: MONO, fontSize: 18, lineHeight: 1.6, color: 'rgba(200,210,255,0.13)', whiteSpace: 'pre', textAlign: 'right'}}>
-        {'const [tasks, setTasks] = useState(initial);'}
+        {bgCode?.right ?? 'const [count, setCount] = useState(0);'}
       </div>
 
       {/* grid floor + road */}
