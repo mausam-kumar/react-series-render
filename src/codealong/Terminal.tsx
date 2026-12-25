@@ -70,7 +70,8 @@ export const TerminalView: React.FC<{
   lineHeight?: number;
   focus?: string | string[]; // highlight every visible line that contains this text; '=text' = only the line that is exactly text (trimmed); a list = any of them
   pad?: number;
-}> = ({steps, f, width, height, fontSize = SIZE.term, lineHeight = SIZE.termLine, focus, pad = 26}) => {
+  anchor?: string; // optional (E08): show the rows from the last screen row containing this text, if the newest rows would hide it
+}> = ({steps, f, width, height, fontSize = SIZE.term, lineHeight = SIZE.termLine, focus, pad = 26, anchor}) => {
   const cols = Math.max(20, Math.floor((width - pad * 2) / (fontSize * CH)));
   const maxRows = Math.max(1, Math.floor((height - pad * 2) / lineHeight));
   // wrap each row into screen rows
@@ -83,7 +84,15 @@ export const TerminalView: React.FC<{
     if (r.caret && full.length > 0 && full.length % cols === 0) parts.push('');
     parts.forEach((part, i) => screen.push({row: r, part, first: i === 0, last: i === parts.length - 1, key: `${r.key}-${i}`}));
   }
-  const shown = screen.slice(Math.max(0, screen.length - maxRows));
+  let start = Math.max(0, screen.length - maxRows);
+  if (anchor) {
+    let idx = -1;
+    screen.forEach((s, i) => {
+      if (s.first && ((s.row.prompt ?? '') + s.row.text).includes(anchor)) idx = i;
+    });
+    if (idx >= 0 && idx < start) start = idx;
+  }
+  const shown = screen.slice(start, start + maxRows);
   const blinkOn = Math.floor(f / 16) % 2 === 0;
   return (
     <div style={{width, height, padding: pad, boxSizing: 'border-box', fontFamily: MONO, fontSize, overflow: 'hidden', fontVariantLigatures: 'none', fontFeatureSettings: '"liga" 0, "calt" 0'}}>

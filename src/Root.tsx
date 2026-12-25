@@ -7,6 +7,9 @@ import {E04Thumb} from './thumbs/E04Thumb';
 import {E05Thumb} from './thumbs/E05Thumb';
 import {E06Thumb} from './thumbs/E06Thumb';
 import {E07Thumb} from './thumbs/E07Thumb';
+import {E08Thumb} from './thumbs/E08Thumb';
+import {E09Thumb} from './thumbs/E09Thumb';
+import {E10Thumb} from './thumbs/E10Thumb';
 import {V01, V01_TOTAL} from './lessons/V01/V01';
 import {V02, V02_TOTAL} from './lessons/V02/V02';
 import {V01CA, V01CA_TOTAL} from './lessons/V01CA/V01CA';
@@ -19,6 +22,9 @@ import {E04, E04_TOTAL} from './lessons/E04/E04';
 import {E05, E05_TOTAL} from './lessons/E05/E05';
 import {E06, E06_TOTAL} from './lessons/E06/E06';
 import {E07, E07_TOTAL} from './lessons/E07/E07';
+import {E08, E08_TOTAL} from './lessons/E08/E08';
+import {E09, E09_TOTAL} from './lessons/E09/E09';
+import {E10, E10_TOTAL} from './lessons/E10/E10';
 
 // One <Composition> per React-series video (id = VNN, 1920x1080, 30 fps).
 export const RemotionRoot: React.FC = () => (
@@ -44,5 +50,11 @@ export const RemotionRoot: React.FC = () => (
     <Still id="E06Thumb" component={E06Thumb} width={1280} height={720} />
     <Composition id="E07" component={E07} durationInFrames={E07_TOTAL} fps={30} width={1920} height={1080} />
     <Still id="E07Thumb" component={E07Thumb} width={1280} height={720} />
+    <Composition id="E08" component={E08} durationInFrames={E08_TOTAL} fps={30} width={1920} height={1080} />
+    <Still id="E08Thumb" component={E08Thumb} width={1280} height={720} />
+    <Composition id="E09" component={E09} durationInFrames={E09_TOTAL} fps={30} width={1920} height={1080} />
+    <Still id="E09Thumb" component={E09Thumb} width={1280} height={720} />
+    <Composition id="E10" component={E10} durationInFrames={E10_TOTAL} fps={30} width={1920} height={1080} />
+    <Still id="E10Thumb" component={E10Thumb} width={1280} height={720} />
   </>
 );

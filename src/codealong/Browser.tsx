@@ -45,6 +45,7 @@ export const BrowserWindow: React.FC<{
   focusMargin?: number; // optional (E06+): how far the focus box draws outside its target (default 10, as before)
   tabFocus?: boolean; // optional (E06+): outline the tab title (the page's document.title)
   tabFontSize?: number; // optional (E06+): tab title size (default 20, as before)
+  prevShotSize?: {w: number; h: number}; // optional (E09+): the previous screenshot's size, when it differs (default: shotSize)
 }> = (p) => {
   const barH = BROWSER_BAR;
   const urlH = BROWSER_URL;
@@ -59,9 +60,9 @@ export const BrowserWindow: React.FC<{
   };
   const {scale, ox, oy} = place(v);
   const a = p.swapAt === undefined ? 1 : fade(p.f, p.swapAt, 10);
-  const img = (src: string, opacity: number, vv: Rect = v) => {
+  const img = (src: string, opacity: number, vv: Rect = v, SS: {w: number; h: number} = S) => {
     const q = place(vv);
-    return <Img src={staticFile(src)} style={{position: 'absolute', left: q.ox, top: q.oy, width: S.w * q.scale, height: S.h * q.scale, opacity}} />;
+    return <Img src={staticFile(src)} style={{position: 'absolute', left: q.ox, top: q.oy, width: SS.w * q.scale, height: SS.h * q.scale, opacity}} />;
   };
   return (
     <div style={{width: p.w, height: p.h, background: '#FFFFFF', borderRadius: 14, border: `1px solid ${K.border}`, overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,0.5)', fontFamily: FONT}}>
@@ -95,7 +96,7 @@ export const BrowserWindow: React.FC<{
         </div>
       </div>
       <div style={{position: 'relative', width: cw, height: ch, overflow: 'hidden', background: '#FAFAFA'}}>
-        {p.prevShot && a < 1 ? img(p.prevShot, 1, p.prevView ?? v) : null}
+        {p.prevShot && a < 1 ? img(p.prevShot, 1, p.prevView ?? v, p.prevShotSize ?? S) : null}
         {p.shot ? img(p.shot, a) : null}
         {p.focus ? (
           <div

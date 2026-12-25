@@ -39,6 +39,7 @@ export type EditorProps = {
   panelSteps?: TermStep[];
   panelFocus?: string | string[];
   panelLineHeight?: number; // terminal panel row height (default SIZE.termLine); smaller fits long tool output
+  panelAnchor?: string; // optional (E08): scroll the panel back so the last line containing this text is the top row (long output)
   codeSize?: number;
   breadcrumb?: string; // path line under the tabs, e.g. "app › page.tsx"
   wrap?: boolean; // soft wrap long lines (like VS Code's word wrap), so no line runs off the right edge
@@ -209,7 +210,7 @@ export const EditorWindow: React.FC<EditorProps> = (p) => {
               <div style={{height: 44, display: 'flex', alignItems: 'center', gap: 28, padding: '0 26px', fontFamily: FONT, fontSize: 20, letterSpacing: 1, color: K.dim, flex: 'none'}}>
                 <span style={{color: '#FFFFFF', borderBottom: `2px solid ${K.focusBar}`, paddingBottom: 4}}>TERMINAL</span>
               </div>
-              <TerminalView steps={p.panelSteps ?? []} f={p.f} width={p.w - p.sidebar} height={panel - 44} pad={22} focus={p.panelFocus} lineHeight={p.panelLineHeight} />
+              <TerminalView steps={p.panelSteps ?? []} f={p.f} width={p.w - p.sidebar} height={panel - 44} pad={22} focus={p.panelFocus} lineHeight={p.panelLineHeight} anchor={p.panelAnchor} />
             </div>
           ) : null}
         </div>
