@@ -163,12 +163,12 @@ board.lines(board.after("import { FilterBar } from './FilterBar'\n"), "import { 
 board.replace(' useState(false)', "\n    useLocalStorage('hide-done', false)", mid('A7', 0, 0.5), E('A7', 0));
 const saveS2 = saveAt(board, mid('A7', 1, 0.88), BOARD_S2, 's2');
 const DEPS = "      console.log('shortcut off')\n    }\n  }, [";
-board.add(board.after(DEPS), 'setHideDone', mid('A9', 1, 0.08), mid('A9', 1, 0.3));
-const saveS3 = saveAt(board, mid('A9', 1, 0.36), BOARD_S3, 's3');
+board.add(board.after(DEPS), 'setHideDone', mid('A9', 1, 0.02), mid('A9', 1, 0.13));
+const saveS3 = saveAt(board, mid('A9', 1, 0.18), BOARD_S3, 's3');
 board.lines(board.end(), "\nfunction DoneHint() {\n  const [hideDone] = useLocalStorage('hide-done', false)\n", ...B('A11', 0, 0.45, 0.97));
-board.lines(board.end(), "  return <p>{hideDone ? 'Done tasks hidden' : 'All shown'}</p>\n}\n", ...B('A11', 1, 0.02, 0.6));
-board.lines(board.after('      <h1>Tasklane: {boardId}</h1>\n'), '      <DoneHint />\n', ...B('A11', 1, 0.64, 0.86));
-const saveHint = saveAt(board, mid('A11', 1, 0.92), BOARD_HINT, 'x-hint');
+board.lines(board.end(), "  return <p>{hideDone ? 'Done tasks hidden' : 'All shown'}</p>\n}\n", ...B('A11', 1, 0.02, 0.52));
+board.lines(board.after('      <h1>Tasklane: {boardId}</h1>\n'), '      <DoneHint />\n', ...B('A11', 1, 0.55, 0.72));
+const saveHint = saveAt(board, mid('A11', 1, 0.76), BOARD_HINT, 'x-hint');
 board.replace('      <DoneHint />\n', '', mid('A14', 0, 0.3), mid('A14', 0, 0.5));
 board.replace("\nfunction DoneHint() {\n  const [hideDone] = useLocalStorage('hide-done', false)\n  return <p>{hideDone ? 'Done tasks hidden' : 'All shown'}</p>\n}\n", '', mid('A14', 0, 0.55), mid('A14', 0, 0.8));
 const saveS3b = saveAt(board, mid('A14', 0, 0.9), BOARD_S3, 's3 (hint gone)');
