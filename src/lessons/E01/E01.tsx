@@ -61,9 +61,16 @@ import {APP_CH1, APP_CH2, APP_END, APP_PEEK, APP_S1, APP_S2, APP_S4, APP_START, 
 import {CommitDiffDiagram, RenderTreeDiagram} from './Diagrams';
 
 type Cap = {type: string; text: string};
-const timing = timingJson as unknown as {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
-export const E01_TOTAL = timing.total;
-const {at, mid, beatEnd} = makeClock(timing);
+export type E01Timing = {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
+// makeE01: the whole episode as a function of its timing, so a trial (E01T) can reuse every screen action with other narration.
+//   frac: optional word-share overrides, keyed "SCENE:beat:fraction" as written in the code below (e.g. "B4:0:0.7" -> 0.55);
+//   voice: the static voice file, or null (the caller adds the audio). E01 itself passes no overrides: its output is unchanged.
+export function makeE01(timingIn: unknown, voice: string | null, frac: Record<string, number> = {}) {
+const timing = timingIn as E01Timing;
+const TOTAL = timing.total;
+const clock = makeClock(timing);
+const {at, beatEnd} = clock;
+const mid = (id: string, b: number, x: number) => clock.mid(id, b, frac[`${id}:${b}:${x}`] ?? x);
 const scene = (id: string) => {
   const s = timing.scenes.find((x) => x.id === id);
   if (!s) throw new Error(`E01: no scene ${id} in timing.json`);
@@ -183,7 +190,6 @@ app.add(app.after('function Song({ '), 'number, ', mid('C16', 1, 0.1), mid('C16'
 app.replace('{ title: string }', '{\n  number: number\n  title: string\n}', mid('C16', 1, 0.3), mid('C16', 1, 0.75));
 app.replace('#{trackNumber}', '#{number}', mid('C16', 2, 0.2), mid('C16', 2, 0.7));
 const saveEnd = saveAt(app, mid('C16', 2, 0.85), APP_END, 'end');
-export const E01_SPEED = SPEED;
 
 // ---------- tabs, the active file, the file tree
 const mainOpen = mid('C2', 2, 0.25);
@@ -717,7 +723,7 @@ const Opening: React.FC = () => {
   );
 };
 
-export const E01: React.FC = () => {
+const Comp: React.FC = () => {
   const f = useCurrentFrame();
   const Lt = layoutAt(MODES, f);
   const lab = labelAt(f);
@@ -737,7 +743,7 @@ export const E01: React.FC = () => {
   const panelH = Lt.panel;
   return (
     <Desk>
-      {!timing.provisional && <Audio src={staticFile('lessons/E01/voice.wav')} />}
+      {voice && !timing.provisional && <Audio src={staticFile(voice)} />}
       <Place s={Lt.editor}>
         {(w, h) => (
           <EditorWindow
@@ -802,3 +808,10 @@ export const E01: React.FC = () => {
     </Desk>
   );
 };
+return {Comp, TOTAL, SPEED, timing};
+}
+
+const base = makeE01(timingJson, 'lessons/E01/voice.wav');
+export const E01 = base.Comp;
+export const E01_TOTAL = base.TOTAL;
+export const E01_SPEED = base.SPEED;

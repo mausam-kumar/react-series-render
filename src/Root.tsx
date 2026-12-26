@@ -16,6 +16,7 @@ import {V01CA, V01CA_TOTAL} from './lessons/V01CA/V01CA';
 import {V02CA, V02CA_TOTAL} from './lessons/V02CA/V02CA';
 import {V03CA, V03CA_TOTAL} from './lessons/V03CA/V03CA';
 import {E01, E01_TOTAL} from './lessons/E01/E01';
+import {E01T, E01T_TOTAL} from './lessons/E01T/E01T';
 import {E02, E02_TOTAL} from './lessons/E02/E02';
 import {E03, E03_TOTAL} from './lessons/E03/E03';
 import {E04, E04_TOTAL} from './lessons/E04/E04';
@@ -38,6 +39,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Episode 1 of plan v2: V01CA + V02CA + V03CA as three chapters, one voice (lessons/E01) */}
     <Still id="E01Thumb" component={E01Thumb} width={1280} height={720} />
     <Composition id="E01" component={E01} durationInFrames={E01_TOTAL} fps={30} width={1920} height={1080} />
+    {/* TRIAL 2026-12-26: E01 scenes A13-B13 in the "talkative teacher" style (lessons/E01T) */}
+    <Composition id="E01T" component={E01T} durationInFrames={E01T_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E02" component={E02} durationInFrames={E02_TOTAL} fps={30} width={1920} height={1080} />
     <Still id="E02Thumb" component={E02Thumb} width={1280} height={720} />
     <Still id="E03Thumb" component={E03Thumb} width={1280} height={720} />

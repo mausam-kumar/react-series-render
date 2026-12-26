@@ -1,0 +1,214 @@
+{
+ "fps": 30,
+ "total": 10342,
+ "scenes": [
+  {
+   "id": "A13",
+   "from": 0,
+   "dur": 816,
+   "cues": {},
+   "sents": [
+    18,
+    266,
+    400
+   ],
+   "problems": []
+  },
+  {
+   "id": "A14",
+   "from": 816,
+   "dur": 856,
+   "cues": {},
+   "sents": [
+    18,
+    92,
+    343,
+    587
+   ],
+   "problems": [
+    "words not heard: okay"
+   ]
+  },
+  {
+   "id": "A15",
+   "from": 1672,
+   "dur": 793,
+   "cues": {},
+   "sents": [
+    18,
+    255,
+    556
+   ],
+   "problems": []
+  },
+  {
+   "id": "A16",
+   "from": 2465,
+   "dur": 474,
+   "cues": {},
+   "sents": [
+    18
+   ],
+   "problems": []
+  },
+  {
+   "id": "B1",
+   "from": 2939,
+   "dur": 495,
+   "cues": {},
+   "sents": [
+    18,
+    259
+   ],
+   "problems": []
+  },
+  {
+   "id": "B2",
+   "from": 3434,
+   "dur": 489,
+   "cues": {},
+   "sents": [
+    18,
+    158,
+    334
+   ],
+   "problems": []
+  },
+  {
+   "id": "B3",
+   "from": 3923,
+   "dur": 617,
+   "cues": {},
+   "sents": [
+    18,
+    338
+   ],
+   "problems": [
+    "words not heard: plays, plays"
+   ]
+  },
+  {
+   "id": "B4",
+   "from": 4540,
+   "dur": 618,
+   "cues": {},
+   "sents": [
+    18,
+    119,
+    285,
+    431
+   ],
+   "problems": []
+  },
+  {
+   "id": "B5",
+   "from": 5158,
+   "dur": 887,
+   "cues": {},
+   "sents": [
+    18,
+    266,
+    358,
+    541
+   ],
+   "problems": []
+  },
+  {
+   "id": "B6",
+   "from": 6045,
+   "dur": 728,
+   "cues": {},
+   "sents": [
+    18,
+    214,
+    382,
+    567
+   ],
+   "problems": []
+  },
+  {
+   "id": "B7",
+   "from": 6773,
+   "dur": 735,
+   "cues": {},
+   "sents": [
+    18,
+    193,
+    370,
+    573
+   ],
+   "problems": []
+  },
+  {
+   "id": "B8",
+   "from": 7508,
+   "dur": 469,
+   "cues": {},
+   "sents": [
+    18,
+    309
+   ],
+   "problems": []
+  },
+  {
+   "id": "B9",
+   "from": 7977,
+   "dur": 351,
+   "cues": {},
+   "sents": [
+    18,
+    137
+   ],
+   "problems": []
+  },
+  {
+   "id": "B10",
+   "from": 8328,
+   "dur": 295,
+   "cues": {},
+   "sents": [
+    18,
+    163
+   ],
+   "problems": []
+  },
+  {
+   "id": "B11",
+   "from": 8623,
+   "dur": 585,
+   "cues": {},
+   "sents": [
+    18,
+    233
+   ],
+   "problems": []
+  },
+  {
+   "id": "B12",
+   "from": 9208,
+   "dur": 631,
+   "cues": {},
+   "sents": [
+    18,
+    83,
+    243,
+    479
+   ],
+   "problems": [
+    "words not heard: okay"
+   ]
+  },
+  {
+   "id": "B13",
+   "from": 9839,
+   "dur": 503,
+   "cues": {},
+   "sents": [
+    18
+   ],
+   "problems": [
+    "words not heard: song"
+   ]
+  }
+ ]
+}
