@@ -709,7 +709,7 @@ const Opening: React.FC = () => {
   return (
     <TitleCard
       episode="React series · Episode 1"
-      title="How React renders"
+      title="How React rendering works"
       points={['What React does after a click', 'Why the children render too', 'Why render must be pure']}
       at={[at('S1', 0), at('S1', 1), at('S1', 2), at('S1', 3)]}
       out={end('S1') - 12}
