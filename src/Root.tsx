@@ -18,6 +18,7 @@ import {V03CA, V03CA_TOTAL} from './lessons/V03CA/V03CA';
 import {E01, E01_TOTAL} from './lessons/E01/E01';
 import {E01T, E01T_TOTAL} from './lessons/E01T/E01T';
 import {E01S, E01S_TOTAL} from './lessons/E01S/E01S';
+import {E01I, E01I_TOTAL} from './lessons/E01I/E01I';
 import {E02, E02_TOTAL} from './lessons/E02/E02';
 import {E03, E03_TOTAL} from './lessons/E03/E03';
 import {E04, E04_TOTAL} from './lessons/E04/E04';
@@ -44,6 +45,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="E01T" component={E01T} durationInFrames={E01T_TOTAL} fps={30} width={1920} height={1080} />
     {/* SAMPLE 2026-12-26: interview-style E01 script, first 5 minutes, PAUSE_S 0.6 (lessons/E01S) */}
     <Composition id="E01S" component={E01S} durationInFrames={E01S_TOTAL} fps={30} width={1920} height={1080} />
+    {/* 2026-12-26: E01 interview version, whole video (lessons/E01I) */}
+    <Composition id="E01I" component={E01I} durationInFrames={E01I_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E02" component={E02} durationInFrames={E02_TOTAL} fps={30} width={1920} height={1080} />
     <Still id="E02Thumb" component={E02Thumb} width={1280} height={720} />
     <Still id="E03Thumb" component={E03Thumb} width={1280} height={720} />
