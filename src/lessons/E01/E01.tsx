@@ -65,7 +65,9 @@ export type E01Timing = {provisional?: boolean; fps: number; total: number; scen
 // makeE01: the whole episode as a function of its timing, so a trial (E01T) can reuse every screen action with other narration.
 //   frac: optional word-share overrides, keyed "SCENE:beat:fraction" as written in the code below (e.g. "B4:0:0.7" -> 0.55);
 //   voice: the static voice file, or null (the caller adds the audio). E01 itself passes no overrides: its output is unchanged.
-export function makeE01(timingIn: unknown, voice: string | null, frac: Record<string, number> = {}) {
+//   opts (E01S sample): labels = replace a label's text; extra = more labels [scene, beat, from-fraction, to-fraction, text].
+export type E01Opts = {labels?: Record<string, string>; extra?: [string, number, number, number, string][]};
+export function makeE01(timingIn: unknown, voice: string | null, frac: Record<string, number> = {}, opts: E01Opts = {}) {
 const timing = timingIn as E01Timing;
 const TOTAL = timing.total;
 const clock = makeClock(timing);
@@ -661,7 +663,7 @@ const POINTER: PointerMove[] = [
 // =====================================================================================================================
 // The one label (step names are in the description, never on screen)
 // =====================================================================================================================
-const LABELS: Span<string>[] = [
+const LABELS0: Span<string>[] = [
   {from: at('A1', 0), to: at('A1', 1), v: 'Chapter 1 · Render and commit'},
   {from: at('A4', 0), to: mid('A4', 0, 0.6), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
   {from: at('A4', 1), to: reloadA4 + 10, v: '⌘ R   /   Ctrl + R'},
@@ -670,6 +672,10 @@ const LABELS: Span<string>[] = [
   {from: at('C2', 1), to: at('C2', 2), v: '⌘ B   /   Ctrl + B'},
   {from: at('C13', 2), to: at('C14', 0), v: 'Ctrl + Shift + `'},
   {from: at('C15', 0), to: at('C15', 1), v: 'Ctrl + `'},
+];
+const LABELS: Span<string>[] = [
+  ...(opts.extra ?? []).map(([id, b, f0, f1, v]) => ({from: mid(id, b, f0), to: mid(id, b, f1), v})),
+  ...LABELS0.map((s) => ({...s, v: opts.labels?.[s.v] ?? s.v})),
 ];
 const PAUSE_LABEL = '⏸  Pause and think';
 const PROMPT_TO_ANSWER_S = 2.75;

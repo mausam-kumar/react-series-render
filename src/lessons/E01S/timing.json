@@ -1,0 +1,92 @@
+{
+ "fps": 30,
+ "total": 7906,
+ "scenes": [
+  {
+   "id": "A1",
+   "from": 0,
+   "dur": 922,
+   "cues": {},
+   "sents": [
+    18,
+    209
+   ],
+   "problems": []
+  },
+  {
+   "id": "A2",
+   "from": 922,
+   "dur": 1880,
+   "cues": {},
+   "sents": [
+    18,
+    1649,
+    1730
+   ],
+   "problems": []
+  },
+  {
+   "id": "A3",
+   "from": 2802,
+   "dur": 434,
+   "cues": {},
+   "sents": [
+    18,
+    371
+   ],
+   "problems": []
+  },
+  {
+   "id": "A4",
+   "from": 3236,
+   "dur": 265,
+   "cues": {},
+   "sents": [
+    18,
+    155
+   ],
+   "problems": []
+  },
+  {
+   "id": "A5",
+   "from": 3501,
+   "dur": 2407,
+   "cues": {
+    "h0": 1153
+   },
+   "sents": [
+    18,
+    730,
+    862,
+    1825
+   ],
+   "problems": [
+    "repeat 'strict mode'"
+   ]
+  },
+  {
+   "id": "A6",
+   "from": 5908,
+   "dur": 1299,
+   "cues": {},
+   "sents": [
+    18,
+    678,
+    875
+   ],
+   "problems": []
+  },
+  {
+   "id": "A7",
+   "from": 7207,
+   "dur": 699,
+   "cues": {},
+   "sents": [
+    18,
+    72,
+    299
+   ],
+   "problems": []
+  }
+ ]
+}
