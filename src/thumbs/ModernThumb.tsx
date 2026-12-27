@@ -51,9 +51,10 @@ export const ModernThumb: React.FC<{
   titleSize?: number;
   kicker?: string; // small mono line above the title, e.g. "useEffect"
   sticker?: string; // the hook question, as a glowing pill under the title
+  chip?: string; // chip text; default 'React · EP NN'
   bgCode?: {left?: string; right?: string}; // the faint corner code (left: up to 3 lines; right: one short line). Defaults name no app.
   children: React.ReactNode; // the visual, laid out inside the 460×440 glass card
-}> = ({ep, palette: p, title, titleSize = 116, kicker, sticker, bgCode, children}) => {
+}> = ({ep, palette: p, title, titleSize = 116, kicker, sticker, chip, bgCode, children}) => {
   const n = String(ep).padStart(2, '0');
   return (
     <AbsoluteFill style={{background: '#070A1C', fontFamily: FONT, overflow: 'hidden'}}>
@@ -109,7 +110,7 @@ export const ModernThumb: React.FC<{
         borderRadius: 999, background: 'rgba(20,26,70,0.65)', border: `2px solid ${EDGE}`, boxShadow: '0 8px 30px rgba(0,0,0,0.35)'}}>
         <DevLaneLogo size={52} />
         <span style={{width: 14, height: 14, borderRadius: 7, background: CYAN, boxShadow: `0 0 12px ${CYAN}`}} />
-        <span style={{fontSize: 30, fontWeight: 700, color: '#F2F4FF', letterSpacing: 0.5}}>React · EP {n}</span>
+        <span style={{fontSize: 30, fontWeight: 700, color: '#F2F4FF', letterSpacing: 0.5}}>{chip ?? `React · EP ${n}`}</span>
       </div>
 
       {/* title */}

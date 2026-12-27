@@ -1,6 +1,7 @@
 import React from 'react';
 import {Composition, Still} from 'remotion';
 import {E01Thumb} from './thumbs/E01Thumb';
+import {E01IThumb} from './thumbs/E01IThumb';
 import {E02Thumb} from './thumbs/E02Thumb';
 import {E03Thumb} from './thumbs/E03Thumb';
 import {E04Thumb} from './thumbs/E04Thumb';
@@ -40,6 +41,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V03CA" component={V03CA} durationInFrames={V03CA_TOTAL} fps={30} width={1920} height={1080} />
     {/* Episode 1 of plan v2: V01CA + V02CA + V03CA as three chapters, one voice (lessons/E01) */}
     <Still id="E01Thumb" component={E01Thumb} width={1280} height={720} />
+    <Still id="E01IThumb" component={E01IThumb} width={1280} height={720} />
     <Composition id="E01" component={E01} durationInFrames={E01_TOTAL} fps={30} width={1920} height={1080} />
     {/* TRIAL 2026-12-26: E01 scenes A13-B13 in the "talkative teacher" style (lessons/E01T) */}
     <Composition id="E01T" component={E01T} durationInFrames={E01T_TOTAL} fps={30} width={1920} height={1080} />
