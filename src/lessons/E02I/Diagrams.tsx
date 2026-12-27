@@ -224,7 +224,7 @@ export const TermCard: React.FC<P & {term: string; means: string; at: number; ti
 /** The close: one line per idea, each from its frame. */
 export const SummaryCard: React.FC<P & {items: [number, string, string][]}> = ({f, opacity, items}) => (
   <CardShell opacity={opacity}>
-    <div style={{fontSize: 46, fontWeight: 700, color: TEXT, opacity: fade(f, items[0][0] - 20, 12)}}>Say it in an interview</div>
+    <div style={{fontSize: 46, fontWeight: 700, color: TEXT}}>Say it in an interview</div>
     <div style={{height: 3, width: 120, background: BLUE, borderRadius: 2, margin: '26px 0 20px'}} />
     {items.map(([a, h, d]) => (
       <div key={h} style={{display: 'flex', gap: 26, alignItems: 'baseline', fontSize: 38, lineHeight: 1.3, marginTop: 26, opacity: fade(f, a, 12), transform: `translateY(${(1 - fade(f, a, 12)) * 10}px)`}}>

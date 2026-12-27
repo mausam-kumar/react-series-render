@@ -161,7 +161,7 @@ replace('    const next = cups + 1\n', '', W('B1', 2, 'delete'), W('B1', 2, 'and
 replace("    console.log('next is', next)\n", '', W('B1', 2, 'delete', 1), W('B1', 2, 'Then'));
 replace('setCups(next)', 'setCups(cups + 1)', W('B1', 2, 'Then'), said('B1', 2));
 lines(before(END_FN), '    setTimeout(() => {\n', W('B1', 3, 'add'), W('B1', 3, 'Inside'));
-lines(before(END_FN), "      console.log('timer sees', cups)\n", W('B1', 3, 'Inside'), W('B1', 3, 'And'));
+lines(before(END_FN), "      console.log('timer sees', cups)\n", W('B1', 3, 'Inside'), W('B1', 3, 'And', 1));
 lines(before(END_FN), '    }, 3000)\n', W('B1', 3, 'give'), W('B1', 3, "That's"));
 const saveB1 = saveAt(W('B1', 4, 'file', 0, true), APP_B1, 'b1-timer');
 
@@ -609,7 +609,7 @@ const BatchCard: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <>
-      <Panel from={W('C4', 1, 'That')} to={at('C4', 2)}>
+      <Panel from={W('C4', 1, 'That', 1)} to={at('C4', 2)}>
         <div style={{fontSize: 34, color: '#E6E9EF'}}>all three calls: <span style={{fontFamily: MONO, color: '#F59E0B'}}>set cups to 1</span></div>
       </Panel>
       <Panel from={W('C4', 2, 'batching')} to={end('C4')}>
@@ -641,7 +641,7 @@ const Q = (n: number, question: string, answer: string, aAt: number, notes: [num
 const PARTS: Record<string, Part> = {
   A6: (f, o) => <SnapshotDiagram f={f} opacity={o} t={[at('A6', 1), at('A6', 2), at('A6', 3), W('A6', 4, 'snapshot')]} />,
   A8: (f, o) => <AnswerCard f={f} opacity={o} question="Why does the log show the old value after setState?" qAt={W('A8', 1, 'Why')}
-    lines={ans('A8', 2, [['Each'], ['Inside'], ['When'], ['Instead'], ['only'], ['So']], [
+    lines={ans('A8', 2, [['Each'], ['Inside'], ['When'], ['Instead'], ['only'], ['So', 1]], [
       'Each render has its own state value, like a snapshot.',
       'Inside one render, the state is a constant: it cannot change.',
       'setState does not change this value.',
@@ -651,7 +651,7 @@ const PARTS: Record<string, Part> = {
   B5: (f, o) => <TermCard f={f} opacity={o} term="stale" means="a value from an old render" at={W('B5', 0, 'stale')}
     tipHead="Debugging tip" tip={['Log the value inside the timer.', 'Compare it with the screen.', 'Different? The code reads a value from an old render.']} tipAt={at('B5', 1)} />,
   B6: (f, o) => <AnswerCard f={f} opacity={o} question="Why does my timer show an old state value?" qAt={W('B6', 1, 'Why')}
-    lines={ans('B6', 2, [['timer'], ['created'], ['When'], ['But'], ['So'], ['Each', 0]], [
+    lines={ans('B6', 2, [['timer'], ['created'], ['When'], ['But'], ['So', 1], ['Each', 0]], [
       'The timer function is a closure.',
       'It was created in one render, so it keeps that render’s state value.',
       'Later, the component may have new renders with new values.',
@@ -699,7 +699,7 @@ const PARTS: Record<string, Part> = {
   Q8: Q(8, 'When should a value be state, and when a ref?', 'Is it shown on the screen?', W('Q8', 1, 'Does'),
     [[W('Q8', 1, 'If'), 'Yes → state (a change re-renders).'], [at('Q8', 2), 'No, like a timer ID → a ref (a change does not re-render).']]),
   Q9: Q(9, 'How do I run code after the state changes?', 'No callback in function components.', at('Q9', 1),
-    [[W('Q9', 1, 'So'), 'Calculate the new value first (const next), then use it.'], [W('Q9', 1, 'And'), 'The new render shows the new value.']]),
+    [[W('Q9', 1, 'So'), 'Calculate the new value first (const next), then use it.'], [W('Q9', 1, 'And', 1), 'The new render shows the new value.']]),
   Z1: (f, o) => <SummaryCard f={f} opacity={o} items={[
     [at('Z1', 1), 'snapshot', 'state is fixed in each render'],
     [at('Z1', 2), 'setState', 'asks for a new render'],
