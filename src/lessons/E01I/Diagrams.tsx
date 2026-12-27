@@ -296,20 +296,23 @@ export const TitleOnlyCard: React.FC<P & {title: string; sub: string; subAt: num
     </div>
   </AbsoluteFill>
 );
-/** The close: the four steps as one line, built step by step. */
+/** The close: trigger -> render -> commit, built step by step. Reconciliation is shown INSIDE render (the comparison is
+ * part of rendering, as react.dev describes it): t = [trigger, render, its "compare" line, commit]. */
 export const SummaryCard: React.FC<P & {t: number[]; tail: number}> = ({f, opacity, t, tail}) => {
-  const steps = [['state change', 'trigger'], ['render', 'new tree (virtual DOM)'], ['reconcile', 'compare old and new'], ['commit', 'change only the difference']];
+  const steps: [string, string, string?][] = [['state change', 'trigger'], ['render', 'new tree (virtual DOM)', 'compare with the old tree = reconciliation'], ['commit', 'change only the difference']];
+  const at = [t[0], t[1], t[3]];
   return (
     <AbsoluteFill style={{background: K.desk, opacity, fontFamily: FONT}}>
       <Title text="Say it in an interview" o={fade(f, t[0] - 20, 12)} top={150} />
-      <div style={{position: 'absolute', left: 80, right: 80, top: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18}}>
-        {steps.map(([h, s], i) => (
+      <div style={{position: 'absolute', left: 80, right: 80, top: 380, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22}}>
+        {steps.map(([h, s, extra], i) => (
           <React.Fragment key={h}>
-            {i > 0 ? <div style={{fontSize: 52, color: K.dim, opacity: fade(f, t[i], 12)}}>→</div> : null}
-            <div style={{width: 360, height: 220, borderRadius: 18, background: '#1B2130', border: `4px solid ${i === 3 ? PINK : BLUE}`, display: 'flex', flexDirection: 'column',
-              alignItems: 'center', justifyContent: 'center', opacity: fade(f, t[i], 12)}}>
+            {i > 0 ? <div style={{fontSize: 52, color: K.dim, opacity: fade(f, at[i], 12)}}>→</div> : null}
+            <div style={{width: i === 1 ? 520 : 400, height: 260, borderRadius: 18, background: '#1B2130', border: `4px solid ${i === 2 ? PINK : BLUE}`, display: 'flex', flexDirection: 'column',
+              alignItems: 'center', justifyContent: 'center', opacity: fade(f, at[i], 12)}}>
               <div style={{fontSize: 46, fontWeight: 700, color: TEXT}}>{h}</div>
               <div style={{fontSize: 28, color: K.dim, marginTop: 10, textAlign: 'center', padding: '0 16px'}}>{s}</div>
+              {extra ? <div style={{fontSize: 28, color: TEXT, marginTop: 14, textAlign: 'center', padding: '0 16px', opacity: fade(f, t[2], 12)}}>+ {extra}</div> : null}
             </div>
           </React.Fragment>
         ))}

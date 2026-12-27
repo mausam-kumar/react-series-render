@@ -621,11 +621,10 @@ const ans = (id: string, words: [string, number?][], text: string[]): [number, s
 const PARTS: Record<string, Part> = {
   A6: (f, o) => <RenderTree f={f} opacity={o} t={[at('A6', 0), W('A6', 1, 'SongList'), W('A6', 1, 'three'), W('A6', 2, 're'), W('A6', 3, 'every'), W('A6', 3, 'every', 1), at('A6', 5)]} />,
   A14: (f, o) => <AnswerCard f={f} opacity={o} question="When does a component re-render?" qAt={W('A14', 1, 'When')}
-    lines={ans('A14', [['A'], ['First'], ['Second'], ['third'], ['Now'], ['even']], [
+    lines={ans('A14', [['A'], ['First'], ['second'], ['Now'], ['even']], [
       'First render: when the page loads.',
       'After that, it re-renders when its own state changes,',
-      'when its parent re-renders,',
-      'or when a context that it uses changes.',
+      'or when its parent re-renders.',
       'A re-render starts where the state changed, then goes down to all children.',
       'Children re-render even if their props did not change.'])} />,
   B4: (f, o) => <HouseDrawing f={f} opacity={o} t={[W('B4', 1, 'house'), W('B4', 2, 'new'), W('B4', 3, 'compares'), W('B4', 4, 'fixes')]} />,
