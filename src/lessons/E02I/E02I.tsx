@@ -556,7 +556,7 @@ const LABELS: Span<string>[] = [
   {from: W('A2', 0, 'reload'), to: reloadA2 + 20, v: '⌘ R   /   Ctrl + R'},
   {from: at('B1', 0), to: at('B1', 1), v: 'Why does a timer show an old value?'},
   {from: at('C1', 0), to: at('C1', 1), v: 'Batching and updater functions'},
-  {from: at('D1', 0), to: at('D1', 1), v: 'Why is state wrong after a wait?'},
+  {from: at('D1', 0), to: at('D1', 1), v: 'Why is state wrong after await?'},
 ];
 const PAUSE_LABEL = '⏸  Pause and think';
 const PAUSES: Span<string>[] = PAUSE_AT.map(([id, beat, next]) => ({from: W(id, beat, 'Pause'), to: at(next, 0), v: PAUSE_LABEL}));
