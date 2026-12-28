@@ -1,0 +1,17 @@
+%%{init: {"flowchart": {"rankSpacing": 150, "nodeSpacing": 40}}}%%
+flowchart LR
+  K["<b>key</b> = identity<br/>a name tag for a sibling"]
+  I["<b>index</b><br/>follows the position ❌"]
+  R["<b>Math.random()</b><br/>changes every render ❌"]
+  D["<b>id</b> from your data<br/>follows the item ✅"]
+  N["<b>a new key</b><br/>= fresh state"]
+  K --> I
+  K --> R
+  K --> D
+  K --> N
+  classDef bad stroke:#F87171,stroke-width:3px
+  classDef good stroke:#34D399,stroke-width:3px
+  classDef reset stroke:#F59E0B,stroke-width:3px
+  class I,R bad
+  class D good
+  class N reset

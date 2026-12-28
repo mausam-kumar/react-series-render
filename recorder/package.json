@@ -1,0 +1,10 @@
+{
+  "name": "react-series-recorder",
+  "private": true,
+  "type": "module",
+  "description": "Records real VS Code (code-server) and Chrome as 1080p clips, hidden (headless), timed to the voice. Renders Mermaid diagrams to SVG.",
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0",
+    "playwright-core": "^1.57.0"
+  }
+}

@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph NOKEY["No key"]
+    p1["<b>ShopPanel</b><br/>item: Rice → <span class='chg'>Apples</span><br/>where = corner shop<br/><span class='kept'>kept</span>"]
+  end
+  subgraph WITHKEY["key = selected.id"]
+    old["<b>ShopPanel</b>  key = rice<br/>where = corner shop<br/><span class='removed'>removed</span>"]
+    new["<b>ShopPanel</b>  key = apples<br/>where = (empty)<br/><span class='fresh'>new, empty</span>"]
+  end
+  p1 ~~~ old
+  old -->|"key changes"| new
