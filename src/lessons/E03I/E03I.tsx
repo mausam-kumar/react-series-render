@@ -583,8 +583,8 @@ const PARTS: Record<string, Part> = {
       'The key tells React which old item each new item belongs to.',
       'So React can keep the right state for each item.',
       'Without a key: a warning, and React matches the items by their position.'])} />,
-  B4: (f, o) => <KeyMatchDiagram f={f} opacity={o} mode="index" t={[at('B4', 1), at('B4', 2), at('B4', 3), W('B4', 3, "That's"), at('B4', 4)]} />,
-  B6: (f, o) => <KeyMatchDiagram f={f} opacity={o} mode="id" t={[at('B6', 1), at('B6', 2), W('B6', 2, 'matches'), W('B6', 2, 'matches'), at('B6', 3)]} />,
+  B4: (f, o) => <KeyMatchDiagram f={f} opacity={o} mode="index" t={[at('B4', 0) + 10, at('B4', 2), at('B4', 3), W('B4', 3, "That's"), at('B4', 4)]} />,
+  B6: (f, o) => <KeyMatchDiagram f={f} opacity={o} mode="id" t={[at('B6', 0) + 10, at('B6', 2), W('B6', 2, 'matches'), W('B6', 2, 'matches'), at('B6', 3)]} />,
   B8: (f, o) => <AnswerCard f={f} opacity={o} question="Why should we not use the index as a key?" qAt={W('B8', 1, 'Why')}
     lines={ans('B8', 2, [['belongs'], ['So'], ['Then'], ['shows'], ['So', 1], ['index', 1]], [
       'The index belongs to a position, not to an item.',
@@ -599,7 +599,7 @@ const PARTS: Record<string, Part> = {
       'The best key: an id from my data.',
       'New item in the browser? Create its id once, when the item is created.',
       'Not Math.random() in render: new keys every render → rows recreated, state lost.'])} />,
-  D5: (f, o) => <ResetDiagram f={f} opacity={o} t={[at('D5', 1), W('D5', 1, 'changes'), W('D5', 1, 'keeps'), at('D5', 2), W('D5', 2, 'removes'), W('D5', 2, 'creates'), at('D5', 3)]} />,
+  D5: (f, o) => <ResetDiagram f={f} opacity={o} t={[at('D5', 0) + 10, W('D5', 1, 'changes'), W('D5', 1, 'keeps'), at('D5', 2), W('D5', 2, 'removes'), W('D5', 2, 'creates'), at('D5', 3)]} />,
   D6: (f, o) => <AnswerCard f={f} opacity={o} question="How do you reset a component's state?" qAt={W('D6', 1, 'How')}
     lines={ans('D6', 2, [['keeps'], ['If'], ['When'], ['useful']], [
       'React keeps the state while the component stays at the same position, in the same parent.',

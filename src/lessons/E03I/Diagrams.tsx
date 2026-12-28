@@ -122,7 +122,7 @@ export const ResetDiagram: React.FC<P & {t: number[]}> = ({f, opacity, t}) => {
       <div style={{position: 'absolute', left: 160, top: 180, fontFamily: FONT, fontSize: 38, fontWeight: 700, color: K.dim, opacity: p0}}>no key</div>
       <PanelBox x={160} y={260} head={`<ShopPanel item={${p1 > 0.5 ? 'Apples' : 'Rice'}} />`} where="'corner shop'" o={p0} tone={p2 > 0.5 ? AMBER : undefined} tag="kept" tagO={p2} />
       <div style={{position: 'absolute', left: 160, top: 500, width: 640, fontFamily: FONT, fontSize: 32, color: TEXT, opacity: p1}}>the item changes: Rice → Apples</div>
-      <div style={{position: 'absolute', left: 160, top: 550, width: 640, fontFamily: FONT, fontSize: 32, color: AMBER, opacity: p2}}>same position, same component → state kept</div>
+      <div style={{position: 'absolute', left: 160, top: 550, width: 800, fontFamily: FONT, fontSize: 32, color: AMBER, opacity: p2}}>same position, same component → state kept</div>
       <div style={{position: 'absolute', left: 1040, top: 180, fontFamily: MONO, fontSize: 36, fontWeight: 700, color: K.dim, opacity: p3}}>key = selected.id</div>
       <PanelBox x={1040} y={260} head={'<ShopPanel key="rice" />'} where="'corner shop'" o={p3} tone={p4 > 0.5 ? RED : undefined} tag="removed" tagO={p4} strike={p4} />
       <PanelBox x={1040} y={500} head={'<ShopPanel key="apples" />'} where="''" o={p5} tone={GREEN} tag="new" tagO={p5} />
