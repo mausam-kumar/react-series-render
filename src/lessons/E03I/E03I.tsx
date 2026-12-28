@@ -314,8 +314,8 @@ shotAt(saveC4 + 14, 'e-c4-saved');
 const delC4 = clickThen(W('C4', 1, 'box', 0, true), 'e-c4-cleared');
 const typeC4 = typeAt(W('C4', 1, 'type', 0, true) + 2, W('C4', 1, 'click'), 'e-c4-rice');
 const clickC4 = clickThen(W('C4', 1, 'top', 0, true), 'e-c4-dup');
-shotAt(saveC5 + 14, 'e-c5-saved');
-const reloadC5 = reloadAt(W('C5', 3, 'reload', 0, true) + 6, 'e-c5-reload');
+// the leftover duplicate Rice row (from C4) shows only for a moment: reload right after the save
+const reloadC5 = reloadAt(saveC5 + 10, 'e-c5-reload');
 const typeD1 = typeAt(W('D1', 2, 'Type', 1, true) + 2, said('D1', 2) + 30, 'e-d1-typed');
 const clickD3 = clickThen(W('D3', 0, 'Apples', 0, true), 'e-d3-apples');
 shotAt(saveD4 + 14, 'e-d4-saved');
@@ -480,7 +480,7 @@ const POINTER: PointerMove[] = [
   hide(at('C5B', 0)),
   showP(at('D1', 2)),
   go(lead(W('D1', 2, 'Type', 1), typeD1.from), centre(WHERE), typeD1.from - 2, true),
-  go(at('D2', 0), near(nameR('e-d1-typed', 'Apples'), 40, 20), at('D2', 0) + 30),
+  go(at('D2', 0), centre(nameR('e-d1-typed', 'Apples')), W('D2', 0, 'Apples')),
   go(lead(at('D3', 0), clickD3), centre(nameR('e-d1-typed', 'Apples')), clickD3, true),
   rest(clickD3 + 14),
   hide(at('D4', 0)),
@@ -584,7 +584,7 @@ const PARTS: Record<string, Part> = {
       'So React can keep the right state for each item.',
       'Without a key: a warning, and React matches the items by their position.'])} />,
   B4: (f, o) => <KeyMatchDiagram f={f} opacity={o} mode="index" t={[at('B4', 0) + 10, at('B4', 2), at('B4', 3), W('B4', 3, "That's"), at('B4', 4)]} />,
-  B6: (f, o) => <KeyMatchDiagram f={f} opacity={o} mode="id" t={[at('B6', 0) + 10, at('B6', 2), W('B6', 2, 'matches'), W('B6', 2, 'matches'), at('B6', 3)]} />,
+  B6: (f, o) => <KeyMatchDiagram f={f} opacity={o} mode="id" t={[at('B6', 0) + 10, at('B6', 2), W('B6', 2, 'matches'), W('B6', 2, 'matches'), at('B6', 3)]} newAt={W('B6', 2, 'Milk', 1)} />,
   B8: (f, o) => <AnswerCard f={f} opacity={o} question="Why should we not use the index as a key?" qAt={W('B8', 1, 'Why')}
     lines={ans('B8', 2, [['belongs'], ['So'], ['Then'], ['shows'], ['So', 1], ['index', 1]], [
       'The index belongs to a position, not to an item.',
@@ -617,7 +617,7 @@ const PARTS: Record<string, Part> = {
     [[W('Q4', 1, 'So'), 'Two different lists can use the same keys.']]),
   Q5: Q(5, 'Can a component read its own key?', 'No: key is not passed as a prop.', at('Q5', 1),
     [[W('Q5', 1, 'If'), 'Need the id? Pass it as its own prop: id={item.id}']]),
-  Q6: Q(6, 'In a map, I return two elements in a short fragment. Where do I put the key?', '<Fragment key={item.id}>', W('Q6', 1, 'Then'),
+  Q6: Q(6, 'In a map, I return two elements in a short fragment. Where do I put the key?', '<Fragment key={item.id}>', at('Q6', 1),
     [[at('Q6', 1), 'A fragment groups elements and adds no element to the page.'], [W('Q6', 1, 'But'), 'The short form <> … </> cannot take a key.'],
       [W('Q6', 1, 'So'), "import { Fragment } from 'react'"]]),
   Q7: Q(7, 'Why did my text box keep the old text when the data changed?', 'Same position + same component = state kept.', at('Q7', 1),
@@ -649,9 +649,10 @@ const Parts: React.FC = () => {
   if (!isPart(id)) return null;
   const runFrom = clock.scene(ORDER[a]).from;
   const runEnd = end(ORDER[z]);
-  const bg = Math.min(fade(f, runFrom, 12), 1 - fade(f, runEnd - 14, 14));
+  const last = z === ORDER.length - 1; // the video ends on the summary card: no fade back to the editor
+  const bg = Math.min(fade(f, runFrom, 12), last ? 1 : 1 - fade(f, runEnd - 14, 14));
   const s = clock.scene(id);
-  const o = Math.min(fade(f, s.from, 12), 1 - fade(f, s.from + s.dur - 10, 10));
+  const o = Math.min(fade(f, s.from, 12), last && id === ORDER[z] ? 1 : 1 - fade(f, s.from + s.dur - 10, 10));
   return (
     <>
       <AbsoluteFill style={{background: K.desk, opacity: bg}} />

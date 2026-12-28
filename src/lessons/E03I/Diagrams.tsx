@@ -55,15 +55,16 @@ const KeyRow: React.FC<{x: number; y: number; r: Row; o: number; newO?: number; 
     <span style={{fontFamily: MONO, fontSize: 34, fontWeight: 700, color: '#FFFFFF', padding: '6px 16px', borderRadius: 10, background: 'rgba(79,140,255,0.22)', border: `3px solid ${BLUE}`,
       minWidth: 44, textAlign: 'center'}}>{r.key}</span>
     <span style={{fontSize: 40, fontWeight: 700, color: TEXT}}>{r.name}</span>
-    {r.isNew ? <span style={{marginLeft: 'auto', fontSize: 28, fontWeight: 700, color: GREEN, opacity: newO}}>new</span> : null}
+    {r.isNew ? <span style={{marginLeft: 'auto', fontSize: 28, fontWeight: 700, color: GREEN, opacity: newO}}>new key</span> : null}
   </div>
 );
 const Badge: React.FC<{x: number; y: number; o: number}> = ({x, y, o}) => (
   <div style={{position: 'absolute', left: x, top: y, padding: '8px 18px', borderRadius: 12, background: 'rgba(245,158,11,0.18)', border: `3px solid ${AMBER}`, fontFamily: MONO,
     fontSize: 32, fontWeight: 700, color: AMBER, opacity: o}}>2 kg</div>
 );
-export const KeyMatchDiagram: React.FC<P & {mode: 'index' | 'id'; t: number[]}> = ({f, opacity, mode, t}) => {
+export const KeyMatchDiagram: React.FC<P & {mode: 'index' | 'id'; t: number[]; newAt?: number}> = ({f, opacity, mode, t, newAt}) => {
   const [p0, p1, p2, p3, p4] = t.map((x) => fade(f, x, 12));
+  const pNew = fade(f, newAt ?? t[4], 12);
   const move = fade(f, t[3], 30);
   const idx = mode === 'index';
   const before: Row[] = idx
@@ -90,7 +91,7 @@ export const KeyMatchDiagram: React.FC<P & {mode: 'index' | 'id'; t: number[]}> 
         ))}
       </svg>
       {before.map((r, i) => <KeyRow key={i} x={LX} y={TOP + i * GAP} r={r} o={p0} dim={p1 * 0.6} />)}
-      {after.map((r, i) => <KeyRow key={i} x={RX} y={TOP + i * GAP} r={r} o={p1} newO={p4} />)}
+      {after.map((r, i) => <KeyRow key={i} x={RX} y={TOP + i * GAP} r={r} o={p1} newO={pNew} />)}
       <Badge x={mix(from.x, to.x, move)} y={mix(from.y, to.y, move)} o={p0} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 830, textAlign: 'center', fontFamily: FONT, fontSize: 40, fontWeight: 700, opacity: p4,
         color: wrong ? RED : GREEN}}>
