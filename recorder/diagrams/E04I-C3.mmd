@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"rankSpacing": 90, "nodeSpacing": 60}}}%%
+flowchart TB
+  subgraph LOC["local variable ✅"]
+    direction TB
+    l1["call 1"] --> lb1["new <b>badge</b><br/>0 → 1 → 2 → 3"]
+    l2["call 2"] --> lb2["new <b>badge</b><br/>0 → 1 → 2 → 3"]
+    lb2 --> lr["cards show <b>1, 2, 3</b>"]
+    lb1 --> lr
+  end
+  subgraph OUT["outside variable ❌"]
+    direction TB
+    o2["call 2"] --> ob["one shared <b>badgeCount</b><br/>keeps growing"]
+    o1["call 1"] --> ob
+    ob --> or["cards show <b>2, 4, 6</b>"]
+  end
+  classDef bad stroke:#F87171,stroke-width:3px
+  classDef good stroke:#34D399,stroke-width:3px
+  class ob,or bad
+  class lb1,lb2,lr good

@@ -1,0 +1,15 @@
+%%{init: {"flowchart": {"rankSpacing": 120, "nodeSpacing": 44}}}%%
+flowchart LR
+  S["<b>Strict Mode</b><br/>development only<br/>calls render twice"]
+  I["<b>impure</b> component<br/>two calls, different results ❌<br/>badges 2, 4, 6"]
+  P["<b>pure</b> component<br/>two calls, same result ✅<br/>badges 1, 2, 3"]
+  E["<b>side effects</b><br/>event handlers first<br/>useEffect: last choice"]
+  S --> I
+  S --> P
+  P --> E
+  classDef bad stroke:#F87171,stroke-width:3px
+  classDef good stroke:#34D399,stroke-width:3px
+  classDef eff stroke:#F59E0B,stroke-width:3px
+  class I bad
+  class P good
+  class E eff
