@@ -2,18 +2,18 @@
  "segs": {
   "T1": {
    "a": 1157,
-   "b": 6335,
-   "dur": 5178,
+   "b": 6385,
+   "dur": 5228,
    "clips": {
     "editor": "E03I-T1-editor.mp4"
    },
    "late": [
-    "127.63s props (late 0.60s)"
+    "129.33s props (late 0.42s)"
    ]
   },
   "A": {
-   "a": 6287,
-   "b": 11827,
+   "a": 6337,
+   "b": 11877,
    "dur": 5540,
    "clips": {
     "editor": "E03I-A-editor.mp4",
@@ -23,8 +23,8 @@
    "late": []
   },
   "B1": {
-   "a": 12677,
-   "b": 15385,
+   "a": 12727,
+   "b": 15435,
    "dur": 2708,
    "clips": {
     "editor": "E03I-B1-editor.mp4",
@@ -34,8 +34,8 @@
    "late": []
   },
   "B5": {
-   "a": 16821,
-   "b": 18072,
+   "a": 16871,
+   "b": 18122,
    "dur": 1251,
    "clips": {
     "editor": "E03I-B5-editor.mp4",
@@ -43,15 +43,15 @@
     "devtools": "E03I-B5-devtools.mp4"
    },
    "late": [
-    "20.27s save (late 0.44s)",
+    "20.27s save (late 0.43s)",
     "20.50s hide page pointer (late 1.41s)",
-    "21.43s reload (late 0.48s)"
+    "21.43s reload (late 0.47s)"
    ]
   },
   "B7": {
-   "a": 19151,
-   "b": 20213,
-   "dur": 1062,
+   "a": 19201,
+   "b": 20269,
+   "dur": 1068,
    "clips": {
     "editor": "E03I-B7-editor.mp4",
     "app": "E03I-B7-app.mp4",
@@ -60,32 +60,33 @@
    "late": []
   },
   "C": {
-   "a": 21181,
-   "b": 27997,
-   "dur": 6816,
+   "a": 21237,
+   "b": 28076,
+   "dur": 6839,
    "clips": {
     "editor": "E03I-C-editor.mp4",
     "app": "E03I-C-app.mp4",
     "devtools": "E03I-C-devtools.mp4"
    },
    "late": [
-    "27.17s reload (late 0.71s)",
-    "123.87s type item.name (late 0.35s)",
-    "191.47s hide page pointer (late 1.05s)",
-    "212.23s randomUUID (late 0.80s)"
+    "27.90s hide page pointer (late 0.64s)",
+    "124.63s type item.name (late 0.33s)",
+    "192.23s hide page pointer (late 1.04s)",
+    "213.00s randomUUID (late 0.39s)"
    ]
   },
   "D": {
-   "a": 28794,
-   "b": 33593,
-   "dur": 4799,
+   "a": 28873,
+   "b": 33573,
+   "dur": 4700,
    "clips": {
     "editor": "E03I-D-editor.mp4",
     "app": "E03I-D-app.mp4",
     "devtools": "E03I-D-devtools.mp4"
    },
    "late": [
-    "28.13s wait on Apples (late 1.80s)"
+    "25.37s type corner shop (late 0.28s)",
+    "28.13s wait on Apples (late 1.57s)"
    ]
   }
  },
@@ -187,17 +188,17 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 98.07763401109057,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     },
     {
      "x": 5.6044362292051755,
-     "y": 168.13308687615526,
+     "y": 130.30314232902032,
      "w": 746.7911275415896,
-     "h": 106.48428835489834,
-     "text": "client:364 Each child in a list should have a unique \"key\" prop. Check the render method o"
+     "h": 85.46765249537893,
+     "text": "Each child in a list should have a unique \"key\" prop. Check the render method of `Shopping"
     }
    ],
    "consoleArea": {
@@ -304,17 +305,17 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 98.07763401109057,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     },
     {
      "x": 5.6044362292051755,
-     "y": 168.13308687615526,
+     "y": 130.30314232902032,
      "w": 746.7911275415896,
-     "h": 106.48428835489834,
-     "text": "client:364 Each child in a list should have a unique \"key\" prop. Check the render method o"
+     "h": 85.46765249537893,
+     "text": "Each child in a list should have a unique \"key\" prop. Check the render method of `Shopping"
     }
    ],
    "consoleArea": {
@@ -421,10 +422,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -551,10 +552,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -681,10 +682,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -791,10 +792,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -921,17 +922,17 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 98.07763401109057,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     },
     {
      "x": 5.6044362292051755,
-     "y": 168.13308687615526,
+     "y": 130.30314232902032,
      "w": 746.7911275415896,
      "h": 106.48428835489834,
-     "text": "client:364 Encountered two children with the same key, `Rice`. Keys should be unique so th"
+     "text": "Encountered two children with the same key, `Rice`. Keys should be unique so that componen"
     }
    ],
    "consoleArea": {
@@ -1038,10 +1039,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -1148,10 +1149,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -1258,10 +1259,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -1368,10 +1369,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -1478,10 +1479,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -1588,10 +1589,10 @@
    "console": [
     {
      "x": 5.6044362292051755,
-     "y": 117.69316081330868,
+     "y": 81.26432532347505,
      "w": 746.7911275415896,
-     "h": 64.45101663585952,
-     "text": "react-dom_client.js?v=f9a31a7b:15794 Download the React DevTools for a better development "
+     "h": 43.43438077634011,
+     "text": "Download the React DevTools for a better development experience: https://react.dev/link/re"
     }
    ],
    "consoleArea": {
@@ -1615,9 +1616,9 @@
   "ED_SPLIT": {
    "w": 1110,
    "h": 966,
-   "vw": 740,
-   "vh": 644,
-   "dsf": 1.5
+   "vw": 800,
+   "vh": 696,
+   "dsf": 1.3875
   },
   "APP": {
    "w": 758,
@@ -1634,6 +1635,6 @@
    "dsf": 1.4011090573012939
   }
  },
- "toSplit": 6311,
+ "toSplit": 6361,
  "provisional": false
 }

@@ -257,11 +257,21 @@ const Cards: React.FC = () => {
     ...['kr', 'ka', 'kb'].map((n) => show('A2', n, tags)),
     `#d-A2 .edgePaths path{opacity:${ramp(f, W('A2', 1, 'siblings', 1), 12)}}`,
     `#d-A2 .edgePaths path[id*="_k"]{opacity:${tags}}`,
-  ].join('\n');
+  ];
+  // A2B: the picture follows the voice. "which old row is this?" visits each row; without a name tag the tags fade and
+  // the rows are matched by place ("Rice can be first now..."); with a name tag the tags come back, green.
+  const dim = 1 - 0.75 * win(f, W('A2B', 1, 'Without'), W('A2B', 1, 'With'), 10);
+  a2css.push(...['kr', 'ka', 'kb'].map((n) => show('A2', n, tags * dim)), `#d-A2 .edgePaths path[id*="_k"]{opacity:${tags * dim}}`);
+  const w0 = W('A2B', 0, 'which');
+  ['R', 'A', 'B'].forEach((n, i) => a2css.push(hot('A2', n, win(f, w0 + i * 16, w0 + i * 16 + 34, 6), '#4F8CFF')));
+  a2css.push(hot('A2', 'R', win(f, W('A2B', 1, 'Rice'), W('A2B', 1, 'So'), 8), AMBER));
+  const good = win(f, W('A2B', 1, 'With'), end('A2B'), 10);
+  ['kr', 'ka', 'kb'].forEach((n) => a2css.push(hot('A2', n, good, GREEN)));
+  const a2style = a2css.join('\n');
   return (
     <>
       <Panel from={at('A2', 1)} to={end('A2B')} top={520}>
-        <Mermaid name="A2" css={a2css} w={990} h={260} />
+        <Mermaid name="A2" css={a2style} w={990} h={260} />
         <div style={{fontSize: 28, color: T, marginTop: 10, opacity: fade(f, W('A2', 1, 'siblings', 1), 10)}}>side by side, inside the same parent = <b>siblings</b></div>
         <div style={{fontSize: 28, color: RED, marginTop: 8, opacity: fade(f, W('A2B', 1, 'Without'), 10)}}>no key → React matches the rows by their place</div>
         <div style={{fontSize: 28, color: GREEN, marginTop: 6, opacity: fade(f, W('A2B', 1, 'With'), 10)}}>a key → React matches each row to the right item</div>
@@ -460,8 +470,9 @@ const Opening: React.FC = () => {
     <TitleCard
       episode="React interview questions"
       title="Why React needs keys"
-      points={['What a key does', 'Why not use the index as a key', 'What makes a good key', 'How a key resets a component', 'Interview questions and answers']}
-      at={[at('S1', 0), W('S1', 0, 'Why'), W('S1', 1, 'Why'), W('S1', 2, 'good'), W('S1', 2, 'reset'), W('S1', 2, 'explain')]}
+      // only what S1 says (it does not mention the interview questions; the Q part opens with its own "Interview questions" card)
+      points={['What a key does', 'Why not use the index as a key', 'What makes a good key', 'How a key resets a component']}
+      at={[at('S1', 0), W('S1', 0, 'Why'), W('S1', 1, 'Why'), W('S1', 2, 'good'), W('S1', 2, 'reset')]}
       out={end('S1') - 12}
     />
   );

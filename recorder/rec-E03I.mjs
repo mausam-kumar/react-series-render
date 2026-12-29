@@ -40,7 +40,8 @@ const colOf = (text, line, needle, after = false) => {
 
 // ---------------------------------------------------------------- sizes (pixels in the 1920x1080 frame)
 const ED_FULL = {w: 1860, h: 966, vw: 1240, vh: 644, dsf: 1.5};
-const ED_SPLIT = {w: 1110, h: 966, vw: 740, vh: 644, dsf: 1.5};
+// 800 CSS px wide (zoom 1.3875): the longest JSX lines (34, 45) fit on one line in the split view
+const ED_SPLIT = {w: 1110, h: 966, vw: 800, vh: 696, dsf: 1110 / 800};
 const APP = {w: 758, h: 512, vw: 532, vh: 359, dsf: 758 / 532};
 const DT = {w: 758, h: 340, vw: 541, vh: 243, dsf: 758 / 541};
 
@@ -129,6 +130,20 @@ async function openBrowser() {
   await sleep(3000);
   // headless maps "monospace" to Courier; Chrome on a Mac uses Menlo in the console
   await dp.addStyleTag({content: ':root{--monospace-font-family:Menlo,monospace !important;--source-code-font-family:Menlo,monospace !important;--source-code-font-size:12.5px !important}'});
+  // Only what the voice talks about: no source links (in a narrow pane they wrap onto a line of their own), no Issues
+  // counters (they count the form fields without an id or name, which the video never explains), no "N hidden".
+  await dp.addStyleTag({content: '.console-message-anchor{display:none !important}'});
+  await dp.evaluate(() => {
+    const hide = () => {
+      const walk = (root) => {
+        for (const e of root.querySelectorAll('devtools-issue-counter, .console-main-toolbar > .toolbar-text.dimmed')) e.style.setProperty('display', 'none', 'important');
+        for (const e of root.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot);
+      };
+      walk(document);
+    };
+    hide();
+    setInterval(hide, 100);
+  });
   await ap.reload();
   await sleep(1500);
 }
@@ -328,6 +343,7 @@ if (RUN.includes('A')) {
   const S1 = step('a1-index');
   const mapL = lineOf(S0, 'items.map');
   const keyL = lineOf(S1, 'key={index}');
+  const shopL = lineOf(S0, 'function ShoppingList');
   await record('A', async () => {
     await setFile('start');
     await reload();
@@ -340,7 +356,20 @@ if (RUN.includes('A')) {
     [W('A1', 1, 'reload') - 30, A(() => V.hideCursor(ap)), 'hide page pointer'],
     [W('A1', 1, 'reload') + 4, () => reload(), 'reload'],
     [W('A1', 1, 'reload') + 60, () => measure('A1'), 'measure A1'],
+    // A1:3 is long: the pointer shows what the warning talks about (every row; then the ShoppingList component)
+    [W('A1', 3, 'row'), A(() => appHover(nameBtn('Rice'))), 'hover Rice (every row)'],
+    [W('A1', 3, 'row') + 24, A(() => appHover(nameBtn('Apples'))), 'hover Apples'],
+    [W('A1', 3, 'row') + 48, A(() => appHover(nameBtn('Bread'))), 'hover Bread'],
+    [W('A1', 3, 'ShoppingList'), E(async () => { await V.scrollTo(ed, shopL - 3); await V.selectLines(ed, shopL, shopL); }), 'select function ShoppingList'],
+    [W('A1', 4, 'three'), A(() => appHover(nameBtn('Apples'), 0, 0, 0)), 'hover the rows'],
     [at('A2', 0) + 8, E(async () => { await V.scrollTo(ed, mapL - 3); await V.selectLines(ed, mapL, mapL + 5); }), 'focus map'],
+    // A2B: the pointer follows the voice (what you typed; rows by their place; Rice first, then second)
+    [W('A2B', 1, 'typed'), A(() => appHover(AMOUNT, 1)), 'hover Apples amount'],
+    [W('A2B', 1, 'place'), A(() => appHover(nameBtn('Rice'))), 'hover first place'],
+    [W('A2B', 1, 'place') + 22, A(() => appHover(nameBtn('Apples'))), 'hover second place'],
+    [W('A2B', 1, 'first'), A(() => appHover(nameBtn('Rice'))), 'hover Rice (first)'],
+    [W('A2B', 1, 'second'), A(() => appHover(nameBtn('Apples'), 0, 0, 0)), 'hover second row'],
+    [W('A2B', 1, 'right') + 20, A(() => V.hideCursor(ap)), 'hide page pointer'],
     [W('A3', 1, 'map', 1), E(() => V.clickChar(ed, mapL, colOf(S0, mapL, '(item', true))), 'caret after item'],
     [W('A3', 1, 'parameter'), E(() => V.type(ed, ', index')), 'type index param'],
     [W('A3', 1, 'Item'), E(() => V.clickChar(ed, keyL, colOf(S0, keyL, 'item={item}'))), 'caret on Item props'],
