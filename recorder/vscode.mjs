@@ -138,3 +138,63 @@ export async function save(p) {
   await sleep(300);
 }
 export async function hideCursor(p) { await p.evaluate(() => window.__recCursor?.(false)).catch(() => {}); }
+
+// Live typing of a whole file (or a block), so the result equals `content` byte for byte. The editor settings stop every
+// automatic insert (session.mjs): no closing brackets, quotes or tags, no suggestions. Enter keeps the indent of the line
+// before (autoIndent 'keep'), so only the difference is typed: extra spaces, or Backspace to go back one level.
+// opts: cps (characters per second), indentCps (the spaces, typed faster), linePause [min, max] ms after each line,
+//   pauses {lineNumber: ms} (a longer stop after that line, for the voice), onLine(lineNumber) (await a cue before a line),
+//   fast (no delays: tests), file (absolute path: after Cmd+S the file on disk is compared with `content`).
+// Returns {ms, chars, lines}.
+export async function typeFile(p, content, {cps = 15, indentCps = 60, linePause = [220, 420], pauses = {}, onLine = null, fast = false, file = null, save = true} = {}) {
+  const t0 = Date.now();
+  const lines = content.split('\n');
+  const ind = (l) => l.match(/^ */)[0].length;
+  let inherited = 0; // the indent VS Code puts on a new line: the indent of the line where Enter was pressed
+  const wait = (ms) => (fast ? null : sleep(ms));
+  for (let i = 0; i < lines.length; i++) {
+    const n = i + 1;
+    const line = lines[i];
+    if (onLine) await onLine(n);
+    const want = line.trim() ? ind(line) : 0;
+    if (line.trim()) {
+      if (want > inherited) {
+        for (let k = inherited; k < want; k++) { await p.keyboard.type(' '); await wait(1000 / indentCps); }
+      } else if (want < inherited) {
+        if ((inherited - want) % 2) throw new Error(`typeFile: line ${n} dedents by an odd number of spaces`);
+        for (let k = want; k < inherited; k += 2) { await p.keyboard.press('Backspace'); await wait(1000 / indentCps); }
+      }
+      const text = line.slice(want);
+      if (fast) await p.keyboard.type(text);
+      else for (const ch of text) { await p.keyboard.type(ch); await sleep((1000 / cps) * (0.6 + Math.random() * 0.8) + (ch === ' ' ? 20 : 0)); }
+      inherited = want;
+    } else if (line.length) {
+      throw new Error(`typeFile: line ${n} has only spaces`);
+    }
+    // a blank line keeps `inherited` (VS Code fills it with the indent, then trims it when we move on)
+    if (i < lines.length - 1) {
+      await wait((pauses[n] ?? 0) + linePause[0] + Math.random() * (linePause[1] - linePause[0]));
+      await p.keyboard.press('Enter');
+      await wait(60);
+    }
+  }
+  if (save) await p.keyboard.press('Meta+S');
+  await sleep(fast ? 400 : 300);
+  if (file) {
+    const fs = await import('node:fs');
+    const got = fs.readFileSync(file, 'utf8');
+    if (got !== content) {
+      const a = got.split('\n'), b = content.split('\n');
+      const k = b.findIndex((l, j) => a[j] !== l);
+      throw new Error(`typeFile: ${file} differs at line ${k + 1}: got ${JSON.stringify(a[k])}, want ${JSON.stringify(b[k])}`);
+    }
+  }
+  return {ms: Date.now() - t0, chars: content.length, lines: lines.length};
+}
+
+// Empty the open editor (select all, delete), ready for typeFile.
+export async function clearEditor(p) {
+  await p.keyboard.press('Meta+A');
+  await p.keyboard.press('Backspace');
+  await sleep(150);
+}

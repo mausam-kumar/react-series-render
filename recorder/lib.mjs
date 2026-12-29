@@ -10,7 +10,9 @@ import path from 'node:path';
 export const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function launch({debugPort = 9333} = {}) {
+export async function launch({debugPort = 9333, dsf = null} = {}) {
+  // dsf: Chrome's real device scale factor. Without it the CDP screencast sends frames at CSS-pixel size (it ignores the
+  // emulated deviceScaleFactor), and the clip has to be scaled up: soft text. With it, frames come at device pixels.
   const browser = await chromium.launch({
     executablePath: CHROME,
     headless: true,
@@ -23,6 +25,7 @@ export async function launch({debugPort = 9333} = {}) {
       '--disable-features=Translate,MediaRouter',
       '--force-color-profile=srgb',
       '--font-render-hinting=none',
+      ...(dsf ? [`--force-device-scale-factor=${dsf}`, '--window-size=3000,2400'] : []),
     ],
   });
   return {browser, debugPort};
@@ -54,8 +57,8 @@ export const CURSOR_SCRIPT = `
 })();`;
 
 export class Screencast {
-  constructor(page, name, outDir, {w, h, quality = 100} = {}) {
-    Object.assign(this, {page, name, outDir, w, h, quality});
+  constructor(page, name, outDir, {w, h, quality = 100, format = 'jpeg'} = {}) {
+    Object.assign(this, {page, name, outDir, w, h, quality, format});
     this.frames = [];
     this.dir = path.join(outDir, `${name}-frames`);
     fs.rmSync(this.dir, {recursive: true, force: true});
@@ -65,12 +68,12 @@ export class Screencast {
     this.cdp = await this.page.context().newCDPSession(this.page);
     this.cdp.on('Page.screencastFrame', async (ev) => {
       const i = this.frames.length;
-      const file = path.join(this.dir, `${String(i).padStart(6, '0')}.jpg`);
+      const file = path.join(this.dir, `${String(i).padStart(6, '0')}.${this.format === 'png' ? 'png' : 'jpg'}`);
       fs.writeFileSync(file, Buffer.from(ev.data, 'base64'));
       this.frames.push({file, t: ev.metadata.timestamp});
       try { await this.cdp.send('Page.screencastFrameAck', {sessionId: ev.sessionId}); } catch {}
     });
-    await this.cdp.send('Page.startScreencast', {format: 'jpeg', quality: this.quality, maxWidth: this.w, maxHeight: this.h, everyNthFrame: 1});
+    await this.cdp.send('Page.startScreencast', {format: this.format, ...(this.format === 'jpeg' ? {quality: this.quality} : {}), maxWidth: this.w, maxHeight: this.h, everyNthFrame: 1});
     this.t0 = Date.now() / 1000;
   }
   // Force a fresh frame now (a static page sends none).

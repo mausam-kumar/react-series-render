@@ -30,7 +30,30 @@ export const SETTINGS = {
   'editor.autoClosingQuotes': 'never',
   'editor.autoClosingTags': false,
   'editor.autoSurround': 'never',
-  'editor.autoIndent': 'keep',
+  'editor.autoIndent': 'keep', // Enter keeps the line's indent and nothing more: typeFile types the rest, so the file is exact
+  'editor.tabSize': 2,
+  'editor.insertSpaces': true,
+  'editor.detectIndentation': false,
+  'editor.useTabStops': true, // Backspace in the indent removes one level (2 spaces)
+  'editor.trimAutoWhitespace': true,
+  'editor.acceptSuggestionOnEnter': 'off',
+  'editor.acceptSuggestionOnCommitCharacter': false,
+  'editor.wordBasedSuggestions': 'off',
+  'editor.inlineSuggest.enabled': false,
+  'editor.linkedEditing': false,
+  'editor.formatOnPaste': false,
+  'editor.snippetSuggestions': 'none',
+  'editor.tabCompletion': 'off',
+  'emmet.showExpandedAbbreviation': 'never',
+  'typescript.autoClosingTags': false, // the TypeScript extension closes JSX tags on its own, apart from editor.autoClosingTags
+  'javascript.autoClosingTags': false,
+  'html.autoClosingTags': false,
+  'typescript.suggestionActions.enabled': false, // no hint dots under code
+  'javascript.suggestionActions.enabled': false,
+  'typescript.validate.enable': false, // no red squiggles while a line is half typed
+  'javascript.validate.enable': false,
+  'typescript.suggest.enabled': false,
+  'javascript.suggest.enabled': false,
   'editor.formatOnSave': false,
   'editor.formatOnType': false,
   'editor.lightbulb.enabled': 'off',
