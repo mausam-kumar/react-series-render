@@ -1,13 +1,24 @@
-%%{init: {"flowchart": {"rankSpacing": 220, "nodeSpacing": 46}}}%%
+%%{init: {"flowchart": {"rankSpacing": 130, "nodeSpacing": 26}}}%%
 flowchart LR
-  subgraph CARDS["Strict Mode: each card is called twice"]
-    asha["<b>Asha</b> card<br/>shows <span class='n'>2</span>"]
-    ravi["<b>Ravi</b> card<br/>shows <span class='n'>4</span>"]
-    meera["<b>Meera</b> card<br/>shows <span class='n'>6</span>"]
-  end
-  box["<b>badgeCount</b><br/>outside all cards<br/><span class='v'>0 → 1 → 2 → 3 → 4 → 5 → 6</span>"]
-  asha -->|"call 1 · call 2"| box
-  ravi -->|"call 1 · call 2"| box
-  meera -->|"call 1 · call 2"| box
-  classDef shared stroke:#F87171,stroke-width:4px
-  class box shared
+  asha["<b>Asha</b> card<br/>shows <span class='sa'>2</span>"]
+  ravi["<b>Ravi</b> card<br/>shows <span class='sr'>4</span>"]
+  meera["<b>Meera</b> card<br/>shows <span class='sm'>6</span>"]
+  a1["call 1"]
+  a2["call 2"]
+  r1["call 1"]
+  r2["call 2"]
+  m1["call 1"]
+  m2["call 2"]
+  box["<b>badgeCount</b><br/>outside all cards<br/><span class='v'>0</span>"]
+  asha --> a1
+  asha --> a2
+  ravi --> r1
+  ravi --> r2
+  meera --> m1
+  meera --> m2
+  a1 -->|"+1"| box
+  a2 -->|"+1"| box
+  r1 -->|"+1"| box
+  r2 -->|"+1"| box
+  m1 -->|"+1"| box
+  m2 -->|"+1"| box

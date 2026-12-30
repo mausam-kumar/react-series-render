@@ -1,0 +1,10 @@
+%%{init: {"flowchart": {"rankSpacing": 110, "nodeSpacing": 50}}}%%
+flowchart LR
+  subgraph PROD["Production"]
+    direction LR
+    p1["Setup"]
+  end
+  subgraph DEV["Development · Strict Mode"]
+    direction LR
+    d1["Setup"] --> d2["Cleanup"] --> d3["Setup"]
+  end
