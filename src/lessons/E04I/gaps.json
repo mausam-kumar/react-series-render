@@ -4,13 +4,13 @@
  "voiceTotal": 40522,
  "gaps": [
   {
-   "at": 2364,
-   "dur": 12,
-   "why": "type Guest → guests state"
+   "at": 2657,
+   "dur": 29,
+   "why": "guests state → GuestCard"
   },
   {
    "at": 2882,
-   "dur": 35,
+   "dur": 45,
    "why": "GuestCard → the ul + map"
   },
   {
@@ -35,23 +35,13 @@
   },
   {
    "at": 20466,
-   "dur": 43,
+   "dur": 40,
    "why": "delete badgeCount → badge prop"
   },
   {
-   "at": 20655,
-   "dur": 21,
+   "at": 20594,
+   "dur": 54,
    "why": "badge prop → {badge} in the row"
-  },
-  {
-   "at": 21050,
-   "dur": 47,
-   "why": "badge + 1 in the map → badge={badge}"
-  },
-  {
-   "at": 21299,
-   "dur": 30,
-   "why": "badge={badge} → save"
   },
   {
    "at": 28266,
@@ -62,6 +52,11 @@
    "at": 33940,
    "dur": 62,
    "why": "Q1: time to answer"
+  },
+  {
+   "at": 34621,
+   "dur": -53,
+   "why": "Q1 → Q2: trim a 3.3 s silence"
   },
   {
    "at": 34790,

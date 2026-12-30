@@ -4,13 +4,13 @@
  "voiceTotal": 42875,
  "gaps": [
   {
-   "at": 2240,
-   "dur": 15,
-   "why": "type Food → items state"
+   "at": 2199,
+   "dur": 12,
+   "why": "type Food → import useState"
   },
   {
    "at": 2369,
-   "dur": 5,
+   "dur": 41,
    "why": "items state → the ul + map"
   },
   {
@@ -20,7 +20,7 @@
   },
   {
    "at": 2638,
-   "dur": 24,
+   "dur": 26,
    "why": "the ul + map → save"
   },
   {
@@ -40,12 +40,12 @@
   },
   {
    "at": 4495,
-   "dur": 45,
+   "dur": 46,
    "why": "Amount input → focus amount state"
   },
   {
    "at": 5126,
-   "dur": 41,
+   "dur": 45,
    "why": "Add box + button → text state"
   },
   {
@@ -54,23 +54,13 @@
    "why": "pause beat A5"
   },
   {
-   "at": 12059,
-   "dur": 33,
-   "why": "index + key={index} → focus <Item key>"
-  },
-  {
-   "at": 12472,
-   "dur": 7,
-   "why": "FORCED save → reload"
-  },
-  {
-   "at": 19827,
-   "dur": 37,
-   "why": "FORCED key={Math.random()} → save (silent)"
+   "at": 19773,
+   "dur": 22,
+   "why": "key={Math.random()} → save (silent)"
   },
   {
    "at": 19879,
-   "dur": 22,
+   "dur": 18,
    "why": "reload → click Apples amount"
   },
   {
@@ -80,22 +70,17 @@
   },
   {
    "at": 22553,
-   "dur": 16,
+   "dur": 18,
    "why": "key={item.name} → save"
   },
   {
-   "at": 27343,
-   "dur": 23,
-   "why": "selectedId state → selected = find"
-  },
-  {
    "at": 27875,
-   "dur": 15,
+   "dur": 13,
    "why": "onSelect in the map → name button"
   },
   {
    "at": 27948,
-   "dur": 12,
+   "dur": 11,
    "why": "name button → onSelect prop + param"
   },
   {

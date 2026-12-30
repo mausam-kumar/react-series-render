@@ -108,7 +108,7 @@ const Clip: React.FC<{seg: string; kind: string; w: number; h: number}> = ({seg,
 
 /** Chrome-like tab strip and address bar (headless Chrome has none); the address follows the recording (5173 / 4173). */
 const urlAt = (f: number) => (REC.urls ?? []).filter((u) => u.from <= f).pop()?.text ?? 'localhost:5173';
-const STRICT_OFF = {from: W('B5', 1, 'save', 0, true) + 4, to: W('B7', 4, 'component', 0, true) + 6};
+const STRICT_OFF = {from: W('B5', 1, 'save', 0, true) + 4, to: W('B7', 4, 'save', 0, true) + 6};
 const BrowserChrome: React.FC<{press: number; f: number}> = ({press, f}) => {
   const url = urlAt(f);
   const off = win(f, STRICT_OFF.from, STRICT_OFF.to, 10);
@@ -145,11 +145,15 @@ const rowsOL = (mark: string, froms: number[], to: number, color?: string, first
 const OUTLINES: OL[] = [
   // A3: the two logs from one page load
   ...[0, 1].map((i): OL => ({from: at('A3', 1) + i * 6, to: end('A3') - 4, mark: 'A3', pick: (m) => logRows(m, GL)[i], where: 'console', pad: 2})),
+  // A4: the same two logs while the voice explains them
+  ...[0, 1].map((i): OL => ({from: W('A4', 1, "That's", 0) + i * 6, to: W('A4', 1, 'uses'), mark: 'A3', pick: (m) => logRows(m, GL)[i], where: 'console', pad: 2})),
   // A5: two more logs after one letter
   ...[2, 3].map((i): OL => ({from: at('A5', 2) + (i - 2) * 6, to: end('A5') - 4, mark: 'A5b', pick: (m) => logRows(m, GL)[i], where: 'console', pad: 2, color: AMBER})),
   // A6: the production build: one log, one more after N
   {from: W('A6', 2, 'GuestList'), to: W('A6', 2, 'type'), mark: 'A6a', pick: (m) => logRows(m, GL)[0], where: 'console', pad: 2, color: GREEN},
   {from: W('A6', 2, 'more'), to: at('A6', 2) + Math.round((beatEnd('A6', 2) - at('A6', 2)) * 0.55), mark: 'A6b', pick: (m) => logRows(m, GL)[1], where: 'console', pad: 2, color: GREEN},
+  // B1: the three guests who should get badges 1, 2, 3
+  ...rowsOL('A6c', [W('B1', 1, 'Asha'), W('B1', 1, 'Ravi'), W('B1', 1, 'Meera')], at('B1', 2), BLUE),
   // B3: 2, 4, 6 — then each card again while the voice goes step by step
   ...rowsOL('B3', [W('B3', 1, 'Asha'), W('B3', 1, 'Ravi'), W('B3', 1, 'Meera')], at('B3', 2), AMBER),
   ...rowsOL('B3', [W('B3', 2, "Asha's")], W('B3', 2, 'Ravi'), AMBER),
@@ -157,7 +161,10 @@ const OUTLINES: OL[] = [
   ...rowsOL('B3', [W('B3', 2, 'Meera')], end('B3') - 4, AMBER, 2),
   // B5: 1, 2, 3 without Strict Mode; B7: 4, 5, 6 after one letter
   ...rowsOL('B5', [W('B5', 2, 'badges'), W('B5', 2, 'badges') + 5, W('B5', 2, 'badges') + 10], end('B5') - 4),
-  ...rowsOL('B7', [W('B7', 1, 'Asha'), W('B7', 1, 'Ravi'), W('B7', 1, 'Meera')], at('B7', 3), RED),
+  ...rowsOL('B7', [W('B7', 1, 'Asha'), W('B7', 1, 'Ravi'), W('B7', 1, 'Meera')], at('B7', 2), RED),
+  ...rowsOL('B7', [W('B7', 2, 'four')], W('B7', 2, 'five'), RED, 0),
+  ...rowsOL('B7', [W('B7', 2, 'five')], W('B7', 2, 'six'), RED, 1),
+  ...rowsOL('B7', [W('B7', 2, 'six')], at('B7', 3), RED, 2),
   // C2: 1, 2, 3 with Strict Mode on, and after N
   ...rowsOL('C2a', [W('C2', 0, 'Asha'), W('C2', 0, 'Ravi'), W('C2', 0, 'Meera')], at('C2', 1), GREEN),
   ...rowsOL('C2b', [W('C2', 1, 'stay'), W('C2', 1, 'stay') + 5, W('C2', 1, 'stay') + 10], at('C2', 2), GREEN),
@@ -242,6 +249,29 @@ const Extra: React.FC<{o?: number}> = ({o = 1}) => (
   <span style={{display: 'inline-block', fontSize: 20, fontWeight: 700, letterSpacing: 2, color: '#FFE1A6', padding: '3px 12px', borderRadius: 8, border: '2px solid rgba(245,158,11,0.6)', opacity: o}}>EXTRA DETAIL</span>
 );
 
+/** B1 save → B3 reload: Vite's hot update shows the new badges at once, which would give away the B2 predict. The rows are
+ * covered (honestly labelled) from the save until the reload, so the reload is the reveal. */
+const HIDE_FROM = W('B1', 4, 'save', 0, true) - 2;
+const HIDE_TO = RELOADS[2] + 4; // the B3 reload (0: A3, 1: A5, 2: B3)
+const RowMask: React.FC<{f: number}> = ({f}) => {
+  if (f < HIDE_FROM || f >= HIDE_TO) return null;
+  const rows = REC.marks.B3?.rows ?? [];
+  if (rows.length < 3) return null;
+  const y0 = Math.min(...rows.map((r) => r.y)) - 6;
+  const y1 = Math.max(...rows.map((r) => r.y + r.h)) + 6;
+  const x0 = Math.min(...rows.map((r) => r.x)) - 6;
+  const x1 = Math.max(...rows.map((r) => r.x + r.w)) + 6;
+  const o = Math.min(fade(f, HIDE_FROM, 4), 1 - fade(f, HIDE_TO - 4, 4));
+  return (
+    <div style={{position: 'absolute', left: x0, top: CH + y0, width: x1 - x0, height: y1 - y0, borderRadius: 10, opacity: o, overflow: 'hidden',
+      background: 'rgba(240,242,246,0.97)', backdropFilter: 'blur(10px)', border: '2px dashed #9AA4B8', boxSizing: 'border-box',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, fontFamily: FONT}}>
+      <span style={{fontSize: 44, fontWeight: 700, color: '#4F8CFF'}}>?</span>
+      <span style={{fontSize: 22, fontWeight: 700, color: '#3A4252'}}>result after reload</span>
+    </div>
+  );
+};
+
 /** A4: what Strict Mode does (under the two logs), then the React DevTools extra detail. */
 const StrictPanel: React.FC<{f: number; dtTop: number}> = ({f}) => {
   const a = at('A4', 1);
@@ -251,7 +281,8 @@ const StrictPanel: React.FC<{f: number; dtTop: number}> = ({f}) => {
   const two = ramp(f, W('A4', 1, 'times'));
   const one = ramp(f, W('A4', 1, 'uses'));
   const x = ramp(f, at('A4', 2), 12);
-  const top = CH + APP_H + 112;
+  const lr = REC.marks.A3 ? logRows(REC.marks.A3, GL)[1] : null;
+  const top = Math.max(CH + APP_H + 112, lr ? CH + APP_H + lr.y + lr.h + 14 : 0);
   return (
     <SidePanel o={o} top={top} h={BR.h - top}>
       <div style={{opacity: 1 - x}}>
@@ -360,6 +391,22 @@ const PushPanel: React.FC<{f: number}> = ({f}) => {
   );
 };
 
+/** D1: what a side effect is, item by item as the voice lists it (over the DevTools area). */
+const SidePanelD1: React.FC<{f: number}> = ({f}) => {
+  const o = win(f, W('D1', 1, 'side', 1), at('D2', 0), 12);
+  if (o <= 0) return null;
+  const top = CH + APP_H;
+  return (
+    <SidePanel o={o} top={top} h={DT_H}>
+      <div style={{fontSize: 30, fontWeight: 700}}>side effect = more than calculating the JSX</div>
+      <Step o={ramp(f, W('D1', 1, 'changes', 1))} size={30} mt={22}><span style={{color: AMBER}}>•</span><span>change a variable outside the component</span></Step>
+      <Step o={ramp(f, W('D1', 1, 'saves', 1))} size={30} mt={14}><span style={{color: AMBER}}>•</span><span>save data</span></Step>
+      <Step o={ramp(f, W('D1', 1, 'sends'))} size={30} mt={14}><span style={{color: AMBER}}>•</span><span>send a request to a server</span></Step>
+      <div style={{fontSize: 27, marginTop: 26, color: '#B9D3FF', opacity: ramp(f, at('D1', 2))}}>so where should they go?</div>
+    </SidePanel>
+  );
+};
+
 /** D7: extra detail — useEffect. */
 const EffectPanel: React.FC<{f: number}> = ({f}) => {
   const o = win(f, at('D7', 0) + 4, end('D7'), 12);
@@ -367,12 +414,12 @@ const EffectPanel: React.FC<{f: number}> = ({f}) => {
   return (
     <SidePanel o={o}>
       <Extra />
-      <div style={{fontSize: 34, fontWeight: 700, marginTop: 20}}>Where side effects go</div>
-      <Step o={1} size={31} mt={24}><b style={{color: GREEN}}>1</b><span><b>event handlers</b>: the first choice<br /><span style={{color: GREY, fontSize: 26}}>the user did something</span></span></Step>
-      <Step o={ramp(f, W('D7', 0, 'use', 0))} size={31} mt={24}><b style={{color: '#7FB2FF'}}>2</b><span><b style={{fontFamily: MONO}}>useEffect</b>: no event fits<br /><span style={{color: GREY, fontSize: 26}}>sync with something outside React</span></span></Step>
-      <div style={{marginTop: 30, opacity: ramp(f, W('D7', 0, 'later'))}}>
+      <div style={{fontSize: 34, fontWeight: 700, marginTop: 20}}>A side effect with no event</div>
+      <Step o={ramp(f, W('D7', 0, 'use', 0))} size={31} mt={24}><b style={{color: '#7FB2FF'}}>→</b><span><b style={{fontFamily: MONO}}>useEffect</b>: keep my component in sync with something outside React<br /><span style={{color: GREY, fontSize: 26}}>like a chat connection</span></span></Step>
+      <div style={{marginTop: 26, opacity: ramp(f, W('D7', 0, 'later'))}}>
         <Chip o={1} size={27}>runs after React updates the page, not during render</Chip>
       </div>
+      <Step o={ramp(f, W('D7', 0, 'user'))} size={31} mt={34}><b style={{color: GREEN}}>✓</b><span>the user did something?<br /><b>an event handler</b> is the first choice</span></Step>
     </SidePanel>
   );
 };
@@ -410,12 +457,14 @@ const Screens: React.FC = () => {
           </div>
         ) : null}
         <BrowserChrome press={rp.press} f={f} />
+        <RowMask f={f} />
         <Outlines f={f} dtTop={dtTop} />
         <StrictPanel f={f} dtTop={dtTop} />
         <PurePanel f={f} />
         <WhyPanel f={f} />
         <PushPanel f={f} />
         <EffectPanel f={f} />
+        <SidePanelD1 f={f} />
       </Frame>
       {rp.el}
     </>
@@ -497,36 +546,6 @@ const Z1: Part = (f, o) => {
   return <DiagramCard o={o} title="Strict Mode and pure components in one picture" name="Z1" css={css}
     caption={<>something runs twice? ask: <b style={{color: '#FFFFFF'}}>is my component pure?</b>  ·  Good luck with your interview!</>} capO={ramp(f, at('Z1', 5), 12)} />;
 };
-const Q7: Part = (f, o) => {
-  const a = at('Q7', 1);
-  const css = [
-    cluster('Q7', 'DEV', ramp(f, W('Q7', 1, 'appears', 0), 14)),
-    show('Q7', 'd1', ramp(f, W('Q7', 1, 'runs', 0), 12)), hot('Q7', 'd1', win(f, W('Q7', 1, 'runs', 0), W('Q7', 1, 'cleanup', 2), 8), BLUE),
-    show('Q7', 'd2', ramp(f, W('Q7', 1, 'cleanup', 2), 12)), edge('Q7', 'L_d1_d2_0', ramp(f, W('Q7', 1, 'cleanup', 2), 14)), hot('Q7', 'd2', win(f, W('Q7', 1, 'cleanup', 2), W('Q7', 1, 'again', 1), 8), AMBER),
-    show('Q7', 'd3', ramp(f, W('Q7', 1, 'again', 1), 12)), edge('Q7', 'L_d2_d3_0', ramp(f, W('Q7', 1, 'again', 1), 14)), hot('Q7', 'd3', win(f, W('Q7', 1, 'again', 1), W('Q7', 1, 'production'), 8), BLUE),
-    cluster('Q7', 'PROD', ramp(f, W('Q7', 1, 'production'), 14)), show('Q7', 'p1', ramp(f, W('Q7', 1, 'once'), 12)), hot('Q7', 'p1', ramp(f, W('Q7', 1, 'once'), 12), GREEN),
-  ].join('\n');
-  return (
-    <AbsoluteFill style={{opacity: o}}>
-      <div style={{position: 'absolute', left: 30, top: 24, width: 1860, height: 966, borderRadius: 14, background: 'radial-gradient(1200px 700px at 50% 40%, #12203A 0%, #0A1222 70%)', boxShadow: shadow}} />
-      <div style={{position: 'absolute', left: 120, top: 70, fontFamily: FONT, fontSize: 32, fontWeight: 700, color: K.dim}}>Interview question 7 of 7</div>
-      <div style={{position: 'absolute', left: 120, top: 120, fontFamily: FONT, fontSize: 54, fontWeight: 700, color: T, opacity: ramp(f, at('Q7', 0), 12)}}>“Why does my useEffect run two times?”</div>
-      <div style={{position: 'absolute', left: 120, top: 228, opacity: ramp(f, a, 12)}}>
-        <Chip o={1} size={36}>Strict Mode, in development only: it checks your cleanup</Chip>
-      </div>
-      <div style={{position: 'absolute', left: 120, top: 360, width: 560, opacity: ramp(f, W('Q7', 1, 'cleanup', 0), 12)}}>
-        <div style={{borderRadius: 16, background: '#0D111B', border: '2px solid rgba(255,255,255,0.12)', padding: '18px 24px', fontFamily: MONO, fontSize: 25, lineHeight: 1.6, color: '#D4D4D4', whiteSpace: 'pre'}}>
-          {'useEffect(() => {\n  '}<span style={{color: BLUE}}>connect()</span>{'  // setup\n  return () => '}<span style={{color: AMBER}}>disconnect()</span>{'\n}, [roomId])'}
-        </div>
-        <div style={{fontFamily: FONT, fontSize: 26, color: AMBER, marginTop: 12, opacity: ramp(f, W('Q7', 1, 'cleanup', 1), 12)}}>the cleanup stops what the setup started</div>
-      </div>
-      <div style={{position: 'absolute', left: 740, top: 330, width: 1080, height: 500}}><Mermaid name="Q7" css={css} w={1080} h={500} /></div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 870, textAlign: 'center', fontFamily: FONT, fontSize: 36, color: '#B9D3FF', opacity: ramp(f, W('Q7', 1, 'dependencies'), 12)}}>
-        runs again when its <b style={{color: '#FFFFFF'}}>dependencies change</b>
-      </div>
-    </AbsoluteFill>
-  );
-};
 
 const ans = (id: string, b: number, words: [string, number?][], txt: string[]): [number, string][] => words.map(([w, n], i) => [W(id, b, w, n ?? 0), txt[i]]);
 /** Q1–Q6: the question card, plus a small code snippet or mini-diagram on the right that builds with the voice. */
@@ -572,18 +591,18 @@ const QCard: React.FC<{f: number; o: number; n: number; question: string; answer
         padding: '54px 70px', boxSizing: 'border-box', fontFamily: FONT, fontVariantLigatures: 'none', fontFeatureSettings: '"calt" 0, "liga" 0'}}>
         <div style={{fontSize: 32, fontWeight: 700, color: K.dim, letterSpacing: 1}}>Interview question {n} of 7</div>
         <div style={{fontSize: 50, fontWeight: 700, color: T, marginTop: 18, lineHeight: 1.2, opacity: fade(f, qA, 12)}}>“{question}”</div>
-        <div style={{display: 'flex', gap: 60, marginTop: 44}}>
+        <div style={{display: 'flex', gap: 50, marginTop: 40}}>
           <div style={{flex: 1}}>
             <div style={{opacity: ao, transform: `translateY(${(1 - ao) * 10}px)`}}>
               <span style={{display: 'inline-block', padding: '10px 26px', borderRadius: 14, background: 'rgba(79,140,255,0.18)', border: `3px solid ${BLUE}`, fontSize: 40, fontWeight: 700, color: '#FFFFFF', lineHeight: 1.3}}>{answer}</span>
             </div>
             {notes.map(([a, l], i) => (
-              <div key={i} style={{display: 'flex', gap: 20, fontSize: 34, lineHeight: 1.35, color: T, marginTop: 24, opacity: fade(f, a, 12)}}>
+              <div key={i} style={{display: 'flex', gap: 18, fontSize: 32, lineHeight: 1.35, color: T, marginTop: 22, opacity: fade(f, a, 12)}}>
                 <span style={{color: BLUE, fontWeight: 700}}>•</span><span>{l}</span>
               </div>
             ))}
           </div>
-          <div style={{width: 700, flexShrink: 0, opacity: ao}}>{visual}</div>
+          <div style={{width: 700, flexShrink: 0, opacity: ao, zoom: 1.4}}>{visual}</div>
         </div>
       </div>
     </AbsoluteFill>
@@ -643,6 +662,22 @@ const QV: Record<number, (f: number) => React.ReactNode> = {
       <CodeBox o={r(f, W('Q5', 1, 'Create'))} title={<span style={{color: GREEN}}>✅ a new array</span>} size={25} lines={[{t: 'setGuests((g) => [...g, newGuest])', hl: r(f, W('Q5', 1, 'Create')), hc: GREEN}]} />
     </>
   ),
+  7: (f) => {
+    const css = [
+      cluster('Q7', 'DEV', ramp(f, W('Q7', 1, 'appears', 0), 14)),
+      show('Q7', 'd1', ramp(f, W('Q7', 1, 'runs', 0), 12)), hot('Q7', 'd1', win(f, W('Q7', 1, 'runs', 0), W('Q7', 1, 'cleanup', 2), 8), BLUE),
+      show('Q7', 'd2', ramp(f, W('Q7', 1, 'cleanup', 2), 12)), edge('Q7', 'L_d1_d2_0', ramp(f, W('Q7', 1, 'cleanup', 2), 14)), hot('Q7', 'd2', win(f, W('Q7', 1, 'cleanup', 2), W('Q7', 1, 'again', 1), 8), AMBER),
+      show('Q7', 'd3', ramp(f, W('Q7', 1, 'again', 1), 12)), edge('Q7', 'L_d2_d3_0', ramp(f, W('Q7', 1, 'again', 1), 14)), hot('Q7', 'd3', win(f, W('Q7', 1, 'again', 1), W('Q7', 1, 'production'), 8), BLUE),
+      cluster('Q7', 'PROD', ramp(f, W('Q7', 1, 'production'), 14)), show('Q7', 'p1', ramp(f, W('Q7', 1, 'once'), 12)), hot('Q7', 'p1', ramp(f, W('Q7', 1, 'once'), 12), GREEN),
+    ].join('\n');
+    return (
+      <>
+        <CodeBox o={r(f, W('Q7', 1, 'cleanup', 0))} size={22} lines={[{t: 'useEffect(() => {'}, {t: <>{'  '}<span style={{color: BLUE}}>connect()</span>{'  // setup'}</>},
+          {t: <>{'  return () => '}<span style={{color: AMBER}}>disconnect()</span></>, hl: r(f, W('Q7', 1, 'cleanup', 1)), hc: AMBER}, {t: '}, [roomId])'}]} />
+        <Mermaid name="Q7" css={css} w={700} h={230} />
+      </>
+    );
+  },
   6: (f) => (
     <>
       <CodeBox o={r(f, W('Q6', 1, 'memo'))} lines={[{t: <>const Card = <span style={{color: '#DCDCAA'}}>memo</span>(GuestCard)</>}]} />
@@ -699,7 +734,8 @@ const PARTS: Record<string, Part> = {
     [[W('Q5', 1, 'Create'), 'Create a new array: [...g, newGuest]']]),
   Q6: Q(6, 'Why does React want pure components?', 'They are safe to call again.',
     [[W('Q6', 1, 'same', 0), 'Same inputs → same result, so React can call it again or skip it (memo).']]),
-  Q7,
+  Q7: Q(7, 'Why does my useEffect run two times?', 'Strict Mode, in development only: it checks your cleanup.',
+    [[W('Q7', 1, 'cleanup', 1), 'The cleanup stops what the effect started.'], [W('Q7', 1, 'dependencies'), 'Later, it runs again when its dependencies change.']]),
   Z1,
 };
 // a part that starts inside its scene (C3: the first beat stays on the editor)

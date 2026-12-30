@@ -25,8 +25,8 @@
  "segs": {
   "SA": {
    "a": 1606,
-   "b": 9912,
-   "dur": 8306,
+   "b": 9939,
+   "dur": 8333,
    "voiceA": 1606,
    "voiceB": 9793,
    "clips": {
@@ -37,42 +37,42 @@
    "late": [],
    "typed": {
     "type Guest": {
-     "plan": 4.633333333333334,
-     "real": 4.575
-    },
-    "guests state": {
-     "plan": 7.7,
-     "real": 7.542
+     "plan": 4.4,
+     "real": 4.011
     },
     "import useState": {
-     "plan": 3.1666666666666665,
-     "real": 3.148
+     "plan": 2.1666666666666665,
+     "real": 2.123
+    },
+    "guests state": {
+     "plan": 7.766666666666667,
+     "real": 7.423
     },
     "GuestCard": {
-     "plan": 6.7,
-     "real": 6.695
+     "plan": 7.033333333333333,
+     "real": 6.629
     },
     "the ul + map": {
-     "plan": 8.166666666666666,
-     "real": 8.094
+     "plan": 8.433333333333334,
+     "real": 7.991
     },
     "console.log": {
-     "plan": 3.6,
-     "real": 3.503
+     "plan": 3.7,
+     "real": 3.46
     },
     "text state": {
-     "plan": 4.8,
-     "real": 4.654
+     "plan": 4.833333333333333,
+     "real": 4.599
     },
     "the Add box": {
-     "plan": 9.033333333333333,
-     "real": 8.881
+     "plan": 9.266666666666667,
+     "real": 8.828
     }
    }
   },
   "SB1": {
-   "a": 10608,
-   "b": 13557,
+   "a": 10635,
+   "b": 13584,
    "dur": 2949,
    "voiceA": 10489,
    "voiceB": 13378,
@@ -81,31 +81,29 @@
     "app": "E04I-SB1-app.mp4",
     "devtools": "E04I-SB1-devtools.mp4"
    },
-   "late": [
-    "28.63s badgeCount + 1 (late 0.63s)"
-   ],
+   "late": [],
    "typed": {
     "delete the log": {
      "plan": 1.5,
-     "real": 1.881
+     "real": 2.406
     },
     "let badgeCount": {
-     "plan": 2.7,
-     "real": 3.523
+     "plan": 2.6333333333333333,
+     "real": 2.676
     },
     "badgeCount + 1": {
      "plan": 3.7,
-     "real": 3.624
+     "real": 3.613
     },
     "the badge row": {
-     "plan": 6.033333333333333,
-     "real": 5.725
+     "plan": 5.966666666666667,
+     "real": 5.634
     }
    }
   },
   "SB5": {
-   "a": 14131,
-   "b": 19210,
+   "a": 14158,
+   "b": 19237,
    "dur": 5079,
    "voiceA": 13952,
    "voiceB": 18971,
@@ -117,19 +115,19 @@
    "late": [],
    "typed": {
     "remove StrictMode": {
-     "plan": 2.8333333333333335,
-     "real": 2.675
+     "plan": 2.7666666666666666,
+     "real": 2.607
     },
     "StrictMode back": {
-     "plan": 4.333333333333333,
-     "real": 4.134
+     "plan": 2.4,
+     "real": 2.195
     }
    }
   },
   "SC": {
-   "a": 20143,
-   "b": 22685,
-   "dur": 2542,
+   "a": 20170,
+   "b": 22665,
+   "dur": 2495,
    "voiceA": 19904,
    "voiceB": 22305,
    "clips": {
@@ -137,39 +135,41 @@
     "app": "E04I-SC-app.mp4",
     "devtools": "E04I-SC-devtools.mp4"
    },
-   "late": [
-    "27.47s {badge} in the row (late 0.70s)"
-   ],
+   "late": [],
    "typed": {
     "delete badgeCount": {
-     "plan": 3.8333333333333335,
-     "real": 3.469
+     "plan": 3.7333333333333334,
+     "real": 3.137
     },
     "badge prop": {
-     "plan": 6.766666666666667,
-     "real": 7.861
+     "plan": 6.5,
+     "real": 6.098
     },
     "{badge} in the row": {
-     "plan": 2.7333333333333334,
-     "real": 2.617
+     "plan": 2.6666666666666665,
+     "real": 2.57
     },
     "let badge = 0": {
-     "plan": 3.433333333333333,
-     "real": 3.237
+     "plan": 3.3333333333333335,
+     "real": 3.224
     },
     "badge + 1 in the map": {
-     "plan": 4.5,
-     "real": 4.271
+     "plan": 2.7,
+     "real": 2.636
     },
     "badge={badge}": {
-     "plan": 9.566666666666666,
-     "real": 9.158
+     "plan": 3.2333333333333334,
+     "real": 3.104
+    },
+    "braces + return": {
+     "plan": 2.7333333333333334,
+     "real": 2.642
     }
    }
   },
   "SC4": {
-   "a": 23782,
-   "b": 24516,
+   "a": 23762,
+   "b": 24496,
    "dur": 734,
    "voiceA": 23402,
    "voiceB": 24136,
@@ -182,8 +182,8 @@
    "typed": {}
   },
   "SD": {
-   "a": 25232,
-   "b": 33094,
+   "a": 25212,
+   "b": 33074,
    "dur": 7862,
    "voiceA": 24852,
    "voiceB": 32654,
@@ -195,40 +195,44 @@
    "late": [],
    "typed": {
     "Add guest button": {
-     "plan": 5.766666666666667,
-     "real": 5.489
+     "plan": 5.633333333333334,
+     "real": 5.452
     },
     "handleAdd + log": {
-     "plan": 6.533333333333333,
-     "real": 6.335
+     "plan": 6.466666666666667,
+     "real": 6.293
     },
-    "newGuest": {
-     "plan": 7.733333333333333,
-     "real": 7.533
+    "newGuest + name": {
+     "plan": 4.7,
+     "real": 4.599
+    },
+    "id": {
+     "plan": 3.466666666666667,
+     "real": 3.373
     },
     "setGuests((g) => {": {
      "plan": 3.066666666666667,
-     "real": 2.957
+     "real": 2.862
     },
     "push + return copy": {
-     "plan": 4.733333333333333,
-     "real": 4.543
+     "plan": 4.633333333333334,
+     "real": 4.499
     },
     "setText": {
-     "plan": 2.2666666666666666,
-     "real": 2.211
+     "plan": 2.3,
+     "real": 2.133
     },
     ", setGuests": {
-     "plan": 2.1333333333333333,
-     "real": 2.041
+     "plan": 2.066666666666667,
+     "real": 2.016
     },
     "[...g, newGuest]": {
-     "plan": 3.9,
-     "real": 3.668
+     "plan": 3.7666666666666666,
+     "real": 3.644
     },
     "delete the log": {
      "plan": 1.5,
-     "real": 1.412
+     "real": 1.419
     }
    }
   }
@@ -832,7 +836,7 @@
      "y": 115.29687595367432,
      "w": 746.9062225341796,
      "h": 199.5624973297119,
-     "text": "Encountered two children with the same key, `db67cdb9-b5c3-4374-914e-dad5837c0f44`. Keys should be unique so that components maintain their identity across upda",
+     "text": "Encountered two children with the same key, `a1c70e9a-f198-4cc0-b2d1-bff5bfa65014`. Keys should be unique so that components maintain their identity across upda",
      "error": true,
      "repeat": 1
     }
@@ -903,103 +907,103 @@
  "problems": [],
  "labels": [
   {
-   "from": 2644,
-   "to": 2763,
+   "from": 2438,
+   "to": 2527,
    "text": "import useState"
   }
  ],
  "reloads": [
-  5001,
-  7608,
-  12676,
-  14879,
-  21749,
-  27972,
-  31645
+  5028,
+  7635,
+  12703,
+  14906,
+  21729,
+  27952,
+  31625
  ],
- "devtoolsOpen": 4131,
- "gapsTotal": 841,
+ "devtoolsOpen": 4158,
+ "gapsTotal": 768,
  "urls": [
   {
-   "from": 8893,
+   "from": 8920,
    "text": "localhost:4173"
   },
   {
-   "from": 9849,
+   "from": 9876,
    "text": "localhost:5173"
   }
  ],
  "clicks": [
   {
-   "at": 4229,
+   "at": 4256,
    "label": "clear console"
   },
   {
-   "at": 7695,
+   "at": 7722,
    "label": "click the Add box"
   },
   {
-   "at": 7725,
+   "at": 7752,
    "label": "type N"
   },
   {
-   "at": 9040,
+   "at": 9067,
    "label": "click the Add box"
   },
   {
-   "at": 9049,
+   "at": 9076,
    "label": "type N"
   },
   {
-   "at": 15198,
+   "at": 15225,
    "label": "wait on the Add box"
   },
   {
-   "at": 15798,
+   "at": 15825,
    "label": "click the Add box"
   },
   {
-   "at": 15810,
+   "at": 15837,
    "label": "type N"
   },
   {
-   "at": 21946,
+   "at": 21926,
    "label": "click the Add box"
   },
   {
-   "at": 21954,
+   "at": 21934,
    "label": "type N"
   },
   {
-   "at": 28072,
+   "at": 28052,
    "label": "clear console"
   },
   {
-   "at": 28190,
+   "at": 28170,
    "label": "click the Add box"
   },
   {
-   "at": 28199,
+   "at": 28179,
    "label": "type Neha"
   },
   {
-   "at": 28321,
+   "at": 28301,
    "label": "wait on Add guest"
   },
   {
-   "at": 28738,
+   "at": 28718,
    "label": "click Add guest"
   },
   {
-   "at": 31685,
+   "at": 31665,
    "label": "click the Add box"
   },
   {
-   "at": 31736,
+   "at": 31716,
    "label": "type Neha"
   },
   {
-   "at": 31759,
+   "at": 31739,
    "label": "click Add guest"
   }
  ]

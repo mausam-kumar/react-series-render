@@ -87,7 +87,16 @@ function opInsertTop(block) {
   ls.splice(0, 0, ...block);
   setLines(ls);
   return {what: `insert ${block.length} lines at the top`, line: 1, size: typedSize(block),
-    run: async (p, cps, rng) => { await settleClick(p, 1, 0); await typeLines(p, [...block, ''], 0, cps, rng); }};
+    run: async (p, cps, rng) => {
+      await settleClick(p, 1, 0);
+      for (let i = 0; i < block.length; i++) await p.keyboard.press('Enter');
+      for (let i = 0; i < block.length; i++) await p.keyboard.press('ArrowUp');
+      await sleep(120);
+      for (let i = 0; i < block.length; i++) {
+        if (block[i]) await typeLines(p, [block[i]], 0, cps, rng);
+        if (i < block.length - 1) { await p.keyboard.press('ArrowDown'); await p.keyboard.press('Home'); }
+      }
+    }};
 }
 // replace `oldSub` in one line with `newText` (may hold \n: the first part goes at the caret, the next lines get their indent)
 function opReplace(needle, oldSub, newText, nth = 0) {
@@ -166,6 +175,56 @@ function opInsertAt(needle, afterSub, text, nth = 0) {
   return {what: `line ${n}: insert ${JSON.stringify(text)}`, line: n, size: typedSize([text]),
     run: async (p, cps, rng) => { await settleClick(p, n, c); await sleep(150); await typeLines(p, [text], ind(l), cps, rng); }};
 }
+// Keyboard edits: the model changes like the plain ops, but the editor is driven with a few keys (no slow re-selection).
+const keys = async (p, list, gap = 28) => { for (const k of list) { await p.keyboard.press(k); await sleep(gap); } };
+// StrictMode back around <App />: type the open tag before it, indent App, close the tag after it
+function opWrapStrict() {
+  const n = findLine('<App />,');
+  const c = lineText(n).indexOf('<App');
+  const m = opReplaceRange('<App />,', '<App />,', 1, '<StrictMode>\n    <App />\n  </StrictMode>,');
+  return {...m, run: async (p, cps, rng) => {
+    await settleClick(p, n, c);
+    await typeLines(p, ['<StrictMode>'], c, cps, rng);
+    await keys(p, ['Enter']); await p.keyboard.type('  ');
+    await keys(p, ['End', 'Backspace', 'Enter', 'Backspace']);
+    await typeLines(p, ['</StrictMode>,'], c, cps, rng);
+  }};
+}
+// one GuestCard line → one prop per line, then badge={badge} typed as the new prop
+function opSplitCard() {
+  const n = findLine('<GuestCard key=');
+  const l = lineText(n);
+  const c = ind(l);
+  if (l.trim() !== '<GuestCard key={guest.id} name={guest.name} />') throw new Error('opSplitCard: unexpected line ' + l);
+  const m = opReplaceLines('<GuestCard key=', 1, [' '.repeat(c + 2) + '<GuestCard', ' '.repeat(c + 4) + 'key={guest.id}', ' '.repeat(c + 4) + 'name={guest.name}', ' '.repeat(c + 4) + 'badge={badge}', ' '.repeat(c + 2) + '/>']);
+  return {...m, size: typedSize(['badge={badge}', '', '', '', '']), run: async (p, cps, rng) => {
+    await settleClick(p, n, c);
+    await p.keyboard.type('  ');
+    const R = (k) => Array(k).fill('ArrowRight');
+    await keys(p, [...R(10), 'Delete', 'Enter']); await p.keyboard.type('  ');
+    await keys(p, [...R(14), 'Delete', 'Enter', ...R(17), 'Delete', 'Enter']);
+    await typeLines(p, ['badge={badge}'], c + 4, cps, rng);
+    await keys(p, ['Enter', 'Backspace']);
+  }};
+}
+// the map callback gets curly braces and a return: ( → {, "return (" after the badge line, ))} → ) and })}
+function opMapBraces() {
+  const n = findLine('{guests.map');
+  const col = lineText(n).length;
+  if (!lineText(n).endsWith('=> (')) throw new Error('opMapBraces: map line');
+  const close = findLine('))}');
+  const down = close - (n + 1); // from the badge line (n + 1) to the ))} line, after "return (" is added
+  const m = opBoth(opBoth(opReplace('{guests.map', '=> (', '=> {'), opInsertAfter('badge = badge + 1', ['          return ('])), opReplaceLines('))}', 1, ['          )', '        })}']));
+  return {...m, run: async (p, cps, rng) => {
+    await settleClick(p, n, col);
+    await keys(p, ['Backspace']); await typeLines(p, ['{'], 0, cps, rng);
+    await sleep(200);
+    await keys(p, ['ArrowDown', 'End', 'Enter']); await typeLines(p, ['return ('], 0, cps, rng);
+    await sleep(200);
+    await keys(p, [...Array(down).fill('ArrowDown'), 'End', 'Shift+Home']);
+    await typeLines(p, ['  )', '        })}'], 10, cps, rng);
+  }};
+}
 function opBoth(a, b, gap = 250) {
   return {what: `${a.what}; ${b.what}`, line: a.line, size: {chars: a.size.chars + b.size.chars, lines: a.size.lines + b.size.lines + 1, spaces: a.size.spaces + b.size.spaces},
     run: async (p, cps, rng) => { await a.run(p, cps, rng); await sleep(gap); await b.run(p, cps, rng); }};
@@ -182,6 +241,7 @@ async function settleClick(p, n, col) {
     await sleep(FAST ? 40 : 100);
   }
   await V.clickChar(p, n, col);
+  setTimeout(() => V.hideCursor(p), 450); // the click is seen, then the pointer leaves the code (it comes back on the next move)
   await sleep(150);
 }
 async function selectRange(p, l1, c1, l2, c2) {
@@ -240,14 +300,14 @@ const problems = [];
 const notes = [];
 let SEG = null;
 const add = (s) => { STEPS.push({seg: SEG, lead: 0, ...s}); return s; };
-const SPEED = {talk: [11, 17], fast: [16, 24], quick: [18, 32], silent: [22, 30]}; // quick: long data blocks the voice only names
+const SPEED = {talk: [11, 17], fast: [16, 24], quick: [18, 32], snap: [40, 60], silent: [22, 30]}; // quick: long data blocks the voice only names
 function type(cue, label, op, {mode = 'talk', until = null, show = null} = {}) {
   return add({cue, label, kind: 'type', op, mode, until, show, est: 0, file: active});
 }
 const ed = {p: null};
 const app = {p: null, dp: null};
 const hideAll = async (except) => { for (const p of [ed.p, app.p, app.dp]) if (p && p !== except) await V.hideCursor(p); };
-const E = (fn) => async () => { await hideAll(ed.p); await fn(); };
+const E = (fn) => async () => { await hideAll(ed.p); await fn(); await V.hideCursor(ed.p); }; // the pointer never rests on the code being discussed
 const A = (fn) => async () => { await hideAll(app.p); await fn(); };
 const D = (fn) => async () => { await hideAll(app.dp); await fn(); };
 const focus = (cue, label, needle, extra = 0, nth = 0, tol = 12) => {
@@ -306,8 +366,8 @@ seg('SA', at('L1', 0) - 15, end('A6') + 45, () => {
   unfocus(W('L1', 0, 'build'));
   // L2: the Guest type, then the state (and its import)
   type(W('L2', 0, 'define'), 'type Guest', opInsertTop(['type Guest = { id: string; name: string }', '']), {until: at('L2', 1)});
-  type(at('L2', 1), 'guests state', opInsertAfter('function GuestList() {', ['  const [guests] = useState<Guest[]>([', ...DATA, '  ])', '']), {mode: 'quick', until: W('L2', 1, 'Asha')});
-  type(at('L3', 0) - 44, 'import useState', opInsertTop([`import { useState } from 'react'`, '']), {mode: 'silent', show: 'import useState', until: W('L3', 0, 'GuestCard')});
+  type(W('L2', 1, 'so'), 'import useState', opInsertTop([`import { useState } from 'react'`, '']), {mode: 'quick', show: 'import useState', until: W('L2', 1, 'keep')});
+  type(W('L2', 1, 'starts'), 'guests state', opInsertAfter('function GuestList() {', ['  const [guests] = useState<Guest[]>([', ...DATA, '  ])', '']), {mode: 'quick', until: W('L2', 1, 'Asha')});
   // L3: GuestCard, the map, save
   type(W('L3', 0, 'GuestCard'), 'GuestCard', opInsertAfter('LAST', ['', 'function GuestCard({ name }: { name: string }) {', '  return <li>{name}</li>', '}']), {until: at('L3', 1)});
   type(W('L3', 1, 'map'), 'the ul + map', opInsertAfter('<h1>Guest list</h1>', ['      <ul>', '        {guests.map((guest) => (', '          <GuestCard key={guest.id} name={guest.name} />', '        ))}', '      </ul>']), {mode: 'fast', until: W('L3', 2, 'save')});
@@ -325,7 +385,7 @@ seg('SA', at('L1', 0) - 15, end('A6') + 45, () => {
   measureAt(W('A3', 0, 'reload', 0, true) + 45, 'A3', (m) => logsAre(m, 'GuestList rendered', 2));
   unfocus(at('A3', 1) + 10);
   // A4: main.tsx, StrictMode
-  openFileStep(W('A4', 0, 'main') - 8, 'main.tsx');
+  openFileStep(W('A4', 0, 'another'), 'main.tsx');
   focus(W('A4', 0, 'StrictMode'), 'focus StrictMode', '<StrictMode>', 2);
   if (SHOTS) add({cue: W('A4', 0, 'StrictMode') + 2, label: 'shot main', kind: 'measure', est: 3, run: () => shots('A4-main')});
   unfocus(at('A4', 2));
@@ -340,7 +400,9 @@ seg('SA', at('L1', 0) - 15, end('A6') + 45, () => {
   clickAt(W('A5', 1, 'type'), 'click the Add box', ADD);
   typeApp(W('A5', 1, 'N'), 'type N', 'N');
   measureAt(W('A5', 1, 'N') + 20, 'A5b', (m) => logsAre(m, 'GuestList rendered', 4));
-  // A6: production build in the terminal
+  // A6: production build in the terminal (first the log that counts the calls)
+  focus(W('A6', 0, 'extra'), 'focus the log', "console.log('GuestList rendered')");
+  unfocus(W('A6', 1, 'First'));
   termStep(W('A6', 1, 'stop') - 14, 'open the terminal', () => termToggle(), 24);
   termStep(W('A6', 1, 'stop', 0, true), 'Ctrl+C', () => ed.p.keyboard.press('Control+C'), 10);
   termType(W('A6', 1, 'run', 0), 'npm run build', 'npm run build', 150); // + the build itself (about 3 s)
@@ -359,9 +421,11 @@ seg('SA', at('L1', 0) - 15, end('A6') + 45, () => {
 
 seg('SB1', at('B1', 0) - 45, end('B3') + 15, () => {
   termStep(at('B1', 0) - 42, 'hide the terminal (under the card)', () => termToggle(), 20);
-  // B1: delete the log, the outside counter, the badge row
+  // B1: the component we will change (GuestCard), then delete the log, the outside counter, the badge row
+  focus(W('B1', 1, 'write'), 'focus GuestCard', 'function GuestCard', 2);
+  unfocus(at('B1', 2) - 16);
   type(W('B1', 2, 'delete'), 'delete the log', opDeleteLines("console.log('GuestList rendered')", 2), {until: W('B1', 2, 'variable')});
-  type(W('B1', 2, 'variable'), 'let badgeCount', opInsertAfter('function GuestCard', ['let badgeCount = 0', ''], 0, -1), {until: W('B1', 2, 'Inside')});
+  type(W('B1', 2, 'outside'), 'let badgeCount', opInsertAfter('function GuestCard', ['let badgeCount = 0', ''], 0, -1), {mode: 'quick', until: W('B1', 2, 'Inside')});
   type(W('B1', 2, 'Inside'), 'badgeCount + 1', opInsertAfter('function GuestCard', ['  badgeCount = badgeCount + 1']), {until: W('B1', 2, 'shows')});
   type(W('B1', 2, 'shows'), 'the badge row', opReplace('  return <li>{name}</li>', '<li>{name}</li>', '(\n    <li>\n      Badge {badgeCount} · {name}\n    </li>\n  )'), {until: at('B1', 3)});
   saveStep(W('B1', 4, 'save', 0, true), 'L05-badge');
@@ -388,9 +452,10 @@ seg('SB5', at('B5', 0) - 15, end('B8') + 15, () => {
   clickAt(W('B7', 0, 'type'), 'click the Add box', ADD);
   typeApp(W('B7', 0, 'N'), 'type N', 'N');
   measureAt(W('B7', 0, 'N') + 20, 'B7', (m) => badgesAre(m, [4, 5, 6]));
-  type(at('B7', 4) + 3, 'StrictMode back', opReplaceRange('<App />,', '<App />,', 1, '<StrictMode>\n    <App />\n  </StrictMode>,'), {mode: 'fast', until: W('B7', 4, 'We', 0)});
-  saveStep(W('B7', 4, 'component', 0, true) + 4, 'L07-strict', 'save (end of B7)');
-  diag(W('B7', 4, 'component', 0, true) + 44, 'hide TS marks', false);
+  focus(W('B7', 3, 'Without'), 'focus App without StrictMode', '<App />,');
+  type(at('B7', 4), 'StrictMode back', opWrapStrict(), {mode: 'fast', until: W('B7', 4, 'save')});
+  saveStep(W('B7', 4, 'save', 0, true) + 2, 'L07-strict', 'save (on "save")');
+  diag(W('B7', 4, 'file', 0, true) + 40, 'hide TS marks', false);
   // B8: the rules (side panel); the ❌ line in GuestCard
   openFileStep(at('B8', 0) + 4, 'App.tsx');
   focus(W('B8', 1, 'broke'), 'focus badgeCount + 1', 'badgeCount = badgeCount + 1');
@@ -400,14 +465,17 @@ seg('SB5', at('B5', 0) - 15, end('B8') + 15, () => {
 
 seg('SC', at('C1', 0) - 15, at('C3', 1) + 15, () => {
   // C1: the card only shows its prop; the parent counts with a local variable
+  focus(W('C1', 1, 'count', 0), 'focus badgeCount + 1', 'badgeCount = badgeCount + 1');
+  focus(W('C1', 1, 'pass'), 'focus the GuestCard line', '<GuestCard key=');
+  unfocus(at('C1', 2) - 20);
   type(at('C1', 2), 'delete badgeCount', opBoth(opDeleteLines('let badgeCount = 0', 2), opDeleteLines('badgeCount = badgeCount + 1', 1), 150), {until: W('C1', 2, 'In')});
   type(W('C1', 2, 'In'), 'badge prop', opBoth(opInsertAfter('function GuestCard', ['type CardProps = { name: string; badge: number }', ''], 0, -1),
-    opReplace('function GuestCard', '{ name }: { name: string }', '{ name, badge }: CardProps')), {mode: 'quick', until: W('C1', 2, 'Now')});
-  type(W('C1', 2, 'Now'), '{badge} in the row', opReplace('Badge {badgeCount}', '{badgeCount}', '{badge}'), {until: at('C1', 3)});
+    opReplace('function GuestCard', '{ name }: { name: string }', '{ name, badge }: CardProps')), {mode: 'quick', until: W('C1', 2, 'The', 1)});
+  type(W('C1', 2, 'it', 1), '{badge} in the row', opReplace('Badge {badgeCount}', '{badgeCount}', '{badge}'), {until: at('C1', 3)});
   type(W('C1', 3, 'local'), 'let badge = 0', opInsertAfter('const [text, setText]', ['', '  let badge = 0']), {until: W('C1', 3, 'Inside')});
-  type(W('C1', 3, 'Inside'), 'badge + 1 in the map', opReplace('{guests.map', '=> (', '=> {\n          badge = badge + 1\n          return ('), {until: W('C1', 3, 'Then', 1)});
-  type(W('C1', 3, 'Then', 1), 'badge={badge}', opReplaceLines('<GuestCard key=', 2, ['            <GuestCard', '              key={guest.id}', '              name={guest.name}', '              badge={badge}', '            />', '          )', '        })}']),
-    {mode: 'fast', until: end('C1')});
+  type(W('C1', 3, 'Inside'), 'badge + 1 in the map', opInsertAfter('{guests.map', ['          badge = badge + 1']), {until: W('C1', 3, 'pass')});
+  type(W('C1', 3, 'pass'), 'badge={badge}', opSplitCard(), {mode: 'fast', until: W('C1', 3, 'so')});
+  type(W('C1', 3, 'so'), 'braces + return', opMapBraces(), {mode: 'fast', until: end('C1')});
   // C2: save, reload → 1, 2, 3; type N → still 1, 2, 3
   saveStep(W('C2', 0, 'save', 0, true), 'L08-local');
   reload(W('C2', 0, 'reload', 0, true));
@@ -431,7 +499,8 @@ seg('SD', at('D1', 0) - 15, end('D7') + 15, () => {
   // D2: the button, handleAdd with the push updater, setGuests
   type(W('D2', 0, 'button'), 'Add guest button', opInsertAfter('        />', ['        <button onClick={handleAdd}>Add guest</button>']), {until: at('D2', 1)});
   type(W('D2', 1, 'top'), 'handleAdd + log', opInsertAfter('const [text, setText]', ['', '  function handleAdd() {', "    console.log('handleAdd ran')"]), {until: W('D2', 1, 'creates')});
-  type(W('D2', 1, 'creates'), 'newGuest', opInsertAfter("console.log('handleAdd ran')", ['    const newGuest = {', '      id: crypto.randomUUID(),', '      name: text,', '    }']), {until: W('D2', 1, 'generates')});
+  type(W('D2', 1, 'creates'), 'newGuest + name', opInsertAfter("console.log('handleAdd ran')", ['    const newGuest = {', '      name: text,', '    }']), {until: W('D2', 1, 'I', 1)});
+  type(W('D2', 1, 'I', 1), 'id', opInsertAfter('const newGuest = {', ['      id: crypto.randomUUID(),']), {until: W('D2', 1, 'generates')});
   focus(W('D2', 1, 'generates'), 'focus randomUUID', 'crypto.randomUUID()');
   type(W('D2', 2, 'call'), 'setGuests((g) => {', opInsertAfter('      name: text,', ['    setGuests((g) => {'], 0, 1), {until: W('D2', 2, 'pushes')});
   type(W('D2', 2, 'pushes'), 'push + return copy', opInsertAfter('setGuests((g) => {', ['      g.push(newGuest)', '      return [...g]', '    })']), {until: W('D2', 2, 'copy', 1)});
@@ -548,6 +617,18 @@ const FIXED = [
   // thinking time after each question: about 2.5 s of silence in all
   ...[1, 2, 3, 4, 5, 6, 7].map((n) => { const p0 = at(`Q${n}`, 1) - 6; const s = T.provisional ? null : silAt(p0 - 12, p0 + 4); const p = s ? Math.round(((s[0] + s[1]) / 2) * FPS) : p0;
     return {at: p, dur: Math.max(45, MAX_SIL - natural(p)), why: `Q${n}: time to answer`}; }),
+  // a long natural silence between one answer and the next question: cut it down to about 1.5 s (a negative gap = a cut
+  // from the middle of that silence; no word is ever inside it)
+  ...[2, 3, 4, 5, 6, 7].flatMap((n) => {
+    if (T.provisional) return [];
+    const a = at(`Q${n}`, 0);
+    const s = silAt(a - 20, a - 3);
+    if (!s) return [];
+    const len = Math.round((s[1] - s[0]) * FPS);
+    if (len <= 60) return [];
+    const cut = len - 45;
+    return [{at: Math.round(s[0] * FPS + (len - cut) / 2), dur: -cut, why: `Q${n - 1} → Q${n}: trim a ${(len / FPS).toFixed(1)} s silence`}];
+  }),
 ];
 const plan = planGaps(STEPS.filter((s) => !['label', 'measure', 'setting'].includes(s.kind)), {fixed: FIXED, quiet: [...sentencePts, ...beatPts], wordEnds, maxGap: MAX_SIL, margin: 12,
   cap: (p) => Math.max(0, MAX_SIL - natural(p))});

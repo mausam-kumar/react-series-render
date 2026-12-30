@@ -78,14 +78,24 @@ function opInsertAfter(needle, block, nth = 0) {
   ls.splice(n, 0, ...block);
   setLines(ls);
   return {what: `insert ${block.length} lines after line ${n}`, line: n, size: typedSize(block),
-    run: async (p, cps, rng) => { await V.clickChar(p, n, col); await sleep(150); await typeLines(p, ['', ...block], inh, cps, rng); }};
+    run: async (p, cps, rng) => { await V.clickChar(p, n, col); setTimeout(() => V.hideCursor(p), 450); await sleep(150); await typeLines(p, ['', ...block], inh, cps, rng); }};
 }
 function opInsertTop(block) {
   const ls = lines();
   ls.splice(0, 0, ...block);
   setLines(ls);
   return {what: `insert ${block.length} lines at the top`, line: 1, size: typedSize(block),
-    run: async (p, cps, rng) => { await V.clickChar(p, 1, 0); await sleep(150); await typeLines(p, [...block, ''], 0, cps, rng); }};
+    run: async (p, cps, rng) => {
+      // make the empty lines first, then type in them: the old first line never sits next to the typing
+      await V.clickChar(p, 1, 0); setTimeout(() => V.hideCursor(p), 450); await sleep(150);
+      for (let i = 0; i < block.length; i++) await p.keyboard.press('Enter');
+      for (let i = 0; i < block.length; i++) await p.keyboard.press('ArrowUp');
+      await sleep(120);
+      for (let i = 0; i < block.length; i++) {
+        if (block[i]) await typeLines(p, [block[i]], 0, cps, rng);
+        if (i < block.length - 1) { await p.keyboard.press('ArrowDown'); await p.keyboard.press('Home'); }
+      }
+    }};
 }
 function opReplace(needle, oldSub, newText, nth = 0) {
   const n = findLine(needle, nth);
@@ -117,7 +127,7 @@ function opInsertAt(needle, afterSub, text, nth = 0) {
   ls[n - 1] = l.slice(0, c) + text + l.slice(c);
   setLines(ls);
   return {what: `line ${n}: insert ${JSON.stringify(text)}`, line: n, size: typedSize([text]),
-    run: async (p, cps, rng) => { await V.clickChar(p, n, c); await sleep(200); await typeLines(p, [text], ind(l), cps, rng); }};
+    run: async (p, cps, rng) => { await V.clickChar(p, n, c); setTimeout(() => V.hideCursor(p), 450); await sleep(200); await typeLines(p, [text], ind(l), cps, rng); }};
 }
 
 function opBoth(a, b) {
@@ -168,13 +178,13 @@ const problems = [];
 const notes = [];
 let SEG = null;
 const add = (s) => { STEPS.push({seg: SEG, lead: 0, ...s}); return s; };
-const SPEED = {talk: [11, 17], fast: [16, 24], silent: [22, 30]};
+const SPEED = {talk: [11, 17], fast: [16, 24], silent: [22, 30], quick: [18, 32]};
 function type(cue, label, op, {mode = 'talk', until = null, show = null} = {}) {
   return add({cue, label, kind: 'type', op, mode, until, show, est: 0});
 }
 const ed = {p: null};
 const app = {p: null, dp: null};
-const E = (fn) => async () => { if (app.p) await V.hideCursor(app.p); await fn(); };
+const E = (fn) => async () => { if (app.p) await V.hideCursor(app.p); await fn(); if (ed.p) await V.hideCursor(ed.p); }; // the pointer never rests on the code
 const A = (fn) => async () => { if (ed.p) await V.hideCursor(ed.p); await fn(); };
 const focus = (cue, label, needle, extra = 0, nth = 0, tol = 12) => {
   const a = findLine(needle, nth);
@@ -205,10 +215,12 @@ seg('SA', at('L1', 0) - 15, end('A6B') + 15, () => {
   focus(W('L1', 0, 'heading'), 'the heading', '<h1>');
   unfocus(W('L1', 0, 'build'));
   // L2: data
-  type(at('L2', 0) + 8, 'import useState', opInsertTop([`import { useState } from 'react'`, '']), {mode: 'silent', until: W('L2', 0, 'Food', 1)});
-  type(W('L2', 0, 'Food', 1), 'type Food', opInsertAfter(`import { useState }`, ['', 'type Food = { id: string; name: string }']), {until: at('L2', 1)});
-  type(at('L2', 1) + 4, 'items state', opInsertAfter('function ShoppingList() {', [
-    '  const [items] = useState<Food[]>([', ...LIST(0, 3), '  ])']), {mode: 'fast', until: end('L2')});
+  // L2 (sync audit 2026-12-30): nothing is typed while the voice explains the data; a small note shows it instead
+  add({cue: W('L2', 0, 'Each'), label: 'label: Food = id + name', kind: 'label', est: 0, show: 'Food: id + name', showUntil: W('L2', 0, 'define'), run: async () => {}});
+  type(W('L2', 0, 'define'), 'type Food', opInsertTop(['type Food = { id: string; name: string }', '']), {until: at('L2', 1)});
+  type(at('L2', 1) - 10, 'import useState', opInsertTop([`import { useState } from 'react'`, '']), {mode: 'quick', show: 'import useState', until: W('L2', 1, 'keep')});
+  type(W('L2', 1, 'state'), 'items state', opInsertAfter('function ShoppingList() {', [
+    '  const [items] = useState<Food[]>([', ...LIST(0, 3), '  ])']), {mode: 'quick', until: end('L2')});
   // L3: the list
   type(at('L3', 0) + 4, 'the ul + map', opInsertAfter('<h1>Shopping list</h1>', [
     '      <ul>', '        {items.map((item) => (', '          <li>{item.name}</li>', '        ))}', '      </ul>']), {until: W('L3', 1, 'save')});
@@ -257,7 +269,7 @@ seg('SB1', at('B1', 0) - 15, end('B1') + 15, () => {
   type(at('B1', 2) + 6, 'index + key={index}', opBoth(opInsertAt('items.map', '(item', ', index'),
     opReplace('<Item item={item} />', ' item={item} />', '\n            key={index}\n            item={item}\n          />')), {mode: 'fast', until: W('B1', 2, 'Notice')});
   focus(W('B1', 2, 'Notice'), 'focus <Item key>', '          <Item', 3, 0, 50);
-  saveStep(W('B1', 3, 'save', 0, true), 'L05-index');
+  saveStep(W('B1', 3, 'save') - 6, 'L05-index');
   reload(W('B1', 3, 'reload', 0, true));
   measureAt(W('B1', 3, 'reload', 0, true) + 45, 'B1a');
   clickAt(W('B1', 3, 'type'), 'click Apples amount', AMOUNT, 1);
@@ -286,8 +298,8 @@ seg('SB5', at('B5', 0) - 15, end('B5') + 15, () => {
 });
 
 seg('SC', at('C1', 0) - 15, end('C5') + 15, () => {
-  type(W('C1', 2, 'change'), 'key={Math.random()}', opReplace('key={item.id}', 'item.id', 'Math.random()'), {until: W('C1', 2, 'reload')});
-  saveStep(W('C1', 2, 'random', 0, true) + 1, 'L07-random', 'save (silent)'); // after "…math dot random,"
+  type(at('C1', 2) - 4, 'key={Math.random()}', opReplace('key={item.id}', 'item.id', 'Math.random()'), {until: W('C1', 2, 'and')});
+  saveStep(W('C1', 2, 'reload') - 16, 'L07-random', 'save (silent)'); // right after "…math dot random,"
   reload(W('C1', 2, 'reload', 0, true), 'reload', 18);
   clickAt(W('C1', 2, 'type'), 'click Apples amount', AMOUNT, 1);
   typeApp(W('C1', 2, 'two') + 6, 'type 2 kg', '2 kg');

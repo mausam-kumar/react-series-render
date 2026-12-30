@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "total": 44153,
+ "total": 44110,
  "scenes": [
   {
    "id": "S1",
@@ -39,30 +39,30 @@
   {
    "id": "L2",
    "from": 1838,
-   "dur": 677,
+   "dur": 710,
    "cues": {},
    "sents": [
     0,
-    423
+    420
    ],
    "problems": [],
    "voiceFrom": 1838
   },
   {
    "id": "L3",
-   "from": 2515,
-   "dur": 647,
+   "from": 2548,
+   "dur": 649,
    "cues": {},
    "sents": [
     0,
-    203
+    205
    ],
    "problems": [],
    "voiceFrom": 2464
   },
   {
    "id": "A1",
-   "from": 3162,
+   "from": 3197,
    "dur": 789,
    "cues": {},
    "sents": [
@@ -75,8 +75,8 @@
   },
   {
    "id": "A3",
-   "from": 3951,
-   "dur": 1085,
+   "from": 3986,
+   "dur": 1086,
    "cues": {},
    "sents": [
     0,
@@ -88,20 +88,20 @@
   },
   {
    "id": "A4",
-   "from": 5036,
-   "dur": 1358,
+   "from": 5072,
+   "dur": 1362,
    "cues": {},
    "sents": [
     0,
-    501,
-    964
+    505,
+    968
    ],
    "problems": [],
    "voiceFrom": 4777
   },
   {
    "id": "A5",
-   "from": 6394,
+   "from": 6434,
    "dur": 745,
    "cues": {},
    "sents": [
@@ -113,7 +113,7 @@
   },
   {
    "id": "A6",
-   "from": 7139,
+   "from": 7179,
    "dur": 1203,
    "cues": {},
    "sents": [
@@ -126,7 +126,7 @@
   },
   {
    "id": "A6B",
-   "from": 8342,
+   "from": 8382,
    "dur": 2734,
    "cues": {},
    "sents": [
@@ -141,7 +141,7 @@
   },
   {
    "id": "A7",
-   "from": 11076,
+   "from": 11116,
    "dur": 767,
    "cues": {},
    "sents": [
@@ -153,15 +153,15 @@
   },
   {
    "id": "B1",
-   "from": 11843,
-   "dur": 1558,
+   "from": 11883,
+   "dur": 1518,
    "cues": {},
    "sents": [
     0,
     165,
     543,
-    990,
-    1388
+    957,
+    1348
    ],
    "problems": [],
    "voiceFrom": 11483
@@ -235,7 +235,7 @@
   {
    "id": "C1",
    "from": 19605,
-   "dur": 886,
+   "dur": 867,
    "cues": {},
    "sents": [
     0,
@@ -247,7 +247,7 @@
   },
   {
    "id": "C2",
-   "from": 20491,
+   "from": 20472,
    "dur": 450,
    "cues": {},
    "sents": [
@@ -259,7 +259,7 @@
   },
   {
    "id": "C3",
-   "from": 20941,
+   "from": 20922,
    "dur": 1857,
    "cues": {},
    "sents": [
@@ -275,21 +275,21 @@
   },
   {
    "id": "C4",
-   "from": 22798,
-   "dur": 1616,
+   "from": 22779,
+   "dur": 1618,
    "cues": {},
    "sents": [
     0,
-    339,
-    747,
-    1045
+    341,
+    749,
+    1047
    ],
    "problems": [],
    "voiceFrom": 22279
   },
   {
    "id": "C5",
-   "from": 24414,
+   "from": 24397,
    "dur": 1722,
    "cues": {},
    "sents": [
@@ -304,7 +304,7 @@
   },
   {
    "id": "C6",
-   "from": 26136,
+   "from": 26119,
    "dur": 793,
    "cues": {},
    "sents": [
@@ -316,22 +316,22 @@
   },
   {
    "id": "D1",
-   "from": 26929,
-   "dur": 1766,
+   "from": 26912,
+   "dur": 1740,
    "cues": {},
    "sents": [
     0,
     210,
     360,
     593,
-    1260
+    1237
    ],
    "problems": [],
    "voiceFrom": 26394
   },
   {
    "id": "D2",
-   "from": 28695,
+   "from": 28652,
    "dur": 1176,
    "cues": {},
    "sents": [
@@ -344,7 +344,7 @@
   },
   {
    "id": "D3",
-   "from": 29871,
+   "from": 29828,
    "dur": 563,
    "cues": {},
    "sents": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "D4",
-   "from": 30434,
+   "from": 30391,
    "dur": 1445,
    "cues": {},
    "sents": [
@@ -370,7 +370,7 @@
   },
   {
    "id": "D5",
-   "from": 31879,
+   "from": 31836,
    "dur": 1903,
    "cues": {},
    "sents": [
@@ -385,7 +385,7 @@
   },
   {
    "id": "D6",
-   "from": 33782,
+   "from": 33739,
    "dur": 584,
    "cues": {},
    "sents": [
@@ -397,7 +397,7 @@
   },
   {
    "id": "D7",
-   "from": 34366,
+   "from": 34323,
    "dur": 881,
    "cues": {},
    "sents": [
@@ -409,7 +409,7 @@
   },
   {
    "id": "D8",
-   "from": 35247,
+   "from": 35204,
    "dur": 706,
    "cues": {},
    "sents": [
@@ -421,7 +421,7 @@
   },
   {
    "id": "Q0",
-   "from": 35953,
+   "from": 35910,
    "dur": 353,
    "cues": {},
    "sents": [
@@ -432,7 +432,7 @@
   },
   {
    "id": "Q1",
-   "from": 36306,
+   "from": 36263,
    "dur": 669,
    "cues": {},
    "sents": [
@@ -444,7 +444,7 @@
   },
   {
    "id": "Q2",
-   "from": 36975,
+   "from": 36932,
    "dur": 972,
    "cues": {},
    "sents": [
@@ -456,7 +456,7 @@
   },
   {
    "id": "Q3",
-   "from": 37947,
+   "from": 37904,
    "dur": 572,
    "cues": {},
    "sents": [
@@ -468,7 +468,7 @@
   },
   {
    "id": "Q4",
-   "from": 38519,
+   "from": 38476,
    "dur": 652,
    "cues": {},
    "sents": [
@@ -480,7 +480,7 @@
   },
   {
    "id": "Q5",
-   "from": 39171,
+   "from": 39128,
    "dur": 1110,
    "cues": {},
    "sents": [
@@ -492,7 +492,7 @@
   },
   {
    "id": "Q6",
-   "from": 40281,
+   "from": 40238,
    "dur": 785,
    "cues": {},
    "sents": [
@@ -504,7 +504,7 @@
   },
   {
    "id": "Q7",
-   "from": 41066,
+   "from": 41023,
    "dur": 1187,
    "cues": {},
    "sents": [
@@ -516,7 +516,7 @@
   },
   {
    "id": "Z1",
-   "from": 42253,
+   "from": 42210,
    "dur": 1900,
    "cues": {},
    "sents": [
@@ -532,13 +532,13 @@
  ],
  "gaps": [
   {
-   "at": 2240,
-   "dur": 15,
-   "why": "type Food \u2192 items state"
+   "at": 2199,
+   "dur": 12,
+   "why": "type Food \u2192 import useState"
   },
   {
    "at": 2369,
-   "dur": 5,
+   "dur": 41,
    "why": "items state \u2192 the ul + map"
   },
   {
@@ -548,7 +548,7 @@
   },
   {
    "at": 2638,
-   "dur": 24,
+   "dur": 26,
    "why": "the ul + map \u2192 save"
   },
   {
@@ -568,12 +568,12 @@
   },
   {
    "at": 4495,
-   "dur": 45,
+   "dur": 46,
    "why": "Amount input \u2192 focus amount state"
   },
   {
    "at": 5126,
-   "dur": 41,
+   "dur": 45,
    "why": "Add box + button \u2192 text state"
   },
   {
@@ -582,23 +582,13 @@
    "why": "pause beat A5"
   },
   {
-   "at": 12059,
-   "dur": 33,
-   "why": "index + key={index} \u2192 focus <Item key>"
-  },
-  {
-   "at": 12472,
-   "dur": 7,
-   "why": "FORCED save \u2192 reload"
-  },
-  {
-   "at": 19827,
-   "dur": 37,
-   "why": "FORCED key={Math.random()} \u2192 save (silent)"
+   "at": 19773,
+   "dur": 22,
+   "why": "key={Math.random()} \u2192 save (silent)"
   },
   {
    "at": 19879,
-   "dur": 22,
+   "dur": 18,
    "why": "reload \u2192 click Apples amount"
   },
   {
@@ -608,22 +598,17 @@
   },
   {
    "at": 22553,
-   "dur": 16,
+   "dur": 18,
    "why": "key={item.name} \u2192 save"
   },
   {
-   "at": 27343,
-   "dur": 23,
-   "why": "selectedId state \u2192 selected = find"
-  },
-  {
    "at": 27875,
-   "dur": 15,
+   "dur": 13,
    "why": "onSelect in the map \u2192 name button"
   },
   {
    "at": 27948,
-   "dur": 12,
+   "dur": 11,
    "why": "name button \u2192 onSelect prop + param"
   },
   {

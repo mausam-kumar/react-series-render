@@ -25,8 +25,8 @@
  "segs": {
   "SA": {
    "a": 1416,
-   "b": 11091,
-   "dur": 9675,
+   "b": 11131,
+   "dur": 9715,
    "voiceA": 1416,
    "voiceB": 10731,
    "clips": {
@@ -36,60 +36,60 @@
    },
    "late": [],
    "typed": {
-    "import useState": {
-     "plan": 3.3,
-     "real": 3.193
-    },
     "type Food": {
-     "plan": 4.233333333333333,
-     "real": 3.975
+     "plan": 4.166666666666667,
+     "real": 3.881
+    },
+    "import useState": {
+     "plan": 2.1,
+     "real": 1.974
     },
     "items state": {
-     "plan": 8.666666666666666,
-     "real": 8.301
+     "plan": 7.266666666666667,
+     "real": 6.894
     },
     "the ul + map": {
-     "plan": 5.966666666666667,
-     "real": 5.704
+     "plan": 6.033333333333333,
+     "real": 5.677
     },
     "Item component": {
      "plan": 9.966666666666667,
-     "real": 9.483
+     "real": 9.465
     },
     "amount state": {
      "plan": 3.8666666666666667,
-     "real": 3.652
+     "real": 3.629
     },
     "Amount input": {
-     "plan": 5.7,
+     "plan": 5.733333333333333,
      "real": 5.431
     },
     "map returns Item": {
      "plan": 3.933333333333333,
-     "real": 3.65
+     "real": 3.64
     },
     "Add box + button": {
-     "plan": 9.866666666666667,
-     "real": 9.415
+     "plan": 10,
+     "real": 9.436
     },
     "text state": {
-     "plan": 3.433333333333333,
-     "real": 3.192
+     "plan": 3.3666666666666667,
+     "real": 3.191
     },
     "handleAdd": {
-     "plan": 6.8,
-     "real": 6.47
+     "plan": 6.833333333333333,
+     "real": 6.557
     },
     "setItems": {
      "plan": 1.7666666666666666,
-     "real": 1.605
+     "real": 1.659
     }
    }
   },
   "SB1": {
-   "a": 11846,
+   "a": 11886,
    "b": 13416,
-   "dur": 1570,
+   "dur": 1530,
    "voiceA": 11486,
    "voiceB": 13016,
    "clips": {
@@ -97,11 +97,13 @@
     "app": "E03I-SB1-app.mp4",
     "devtools": "E03I-SB1-devtools.mp4"
    },
-   "late": [],
+   "late": [
+    "22.53s focus <Item key> (late 0.79s)"
+   ],
    "typed": {
     "index + key={index}": {
-     "plan": 6.7,
-     "real": 5.069
+     "plan": 5.433333333333334,
+     "real": 5.12
     }
    }
   },
@@ -119,8 +121,8 @@
    "late": [],
    "typed": {
     "key={item.id} + remove index": {
-     "plan": 4.466666666666667,
-     "real": 4.143
+     "plan": 4.533333333333333,
+     "real": 4.264
     }
    }
   },
@@ -140,8 +142,8 @@
   },
   "SC": {
    "a": 19608,
-   "b": 26151,
-   "dur": 6543,
+   "b": 26134,
+   "dur": 6526,
    "voiceA": 19208,
    "voiceB": 25616,
    "clips": {
@@ -152,23 +154,23 @@
    "late": [],
    "typed": {
     "key={Math.random()}": {
-     "plan": 2.7,
-     "real": 2.447
+     "plan": 3.1333333333333333,
+     "real": 2.899
     },
     "key={item.name}": {
-     "plan": 2.6,
-     "real": 2.495
+     "plan": 2.6666666666666665,
+     "real": 2.376
     },
     "key={item.id}": {
-     "plan": 2.466666666666667,
-     "real": 2.398
+     "plan": 2.5,
+     "real": 2.323
     }
    }
   },
   "SD": {
-   "a": 26932,
-   "b": 34381,
-   "dur": 7449,
+   "a": 26915,
+   "b": 34338,
+   "dur": 7423,
    "voiceA": 26397,
    "voiceB": 33522,
    "clips": {
@@ -179,44 +181,44 @@
    "late": [],
    "typed": {
     "selectedId state": {
-     "plan": 7,
-     "real": 5.987
+     "plan": 6.133333333333334,
+     "real": 5.981
     },
     "selected = find": {
      "plan": 8,
      "real": 7.749
     },
     "onSelect in the map": {
-     "plan": 4.8,
-     "real": 4.547
+     "plan": 4.733333333333333,
+     "real": 4.486
     },
     "name button": {
-     "plan": 5.033333333333333,
-     "real": 4.778
+     "plan": 5,
+     "real": 4.651
     },
     "onSelect prop + param": {
-     "plan": 3.1333333333333333,
-     "real": 2.985
+     "plan": 3.1,
+     "real": 2.963
     },
     "ShopPanel": {
      "plan": 8.166666666666666,
-     "real": 7.75
+     "real": 7.657
     },
     "ShopPanel input": {
      "plan": 5.966666666666667,
-     "real": 5.741
+     "real": 5.677
     },
     "where state": {
      "plan": 4.366666666666666,
-     "real": 4.226
+     "real": 4.173
     },
     "<ShopPanel /> under the list": {
      "plan": 4.666666666666667,
-     "real": 4.576
+     "real": 4.507
     },
     "key={selected.id}": {
      "plan": 2.7333333333333334,
-     "real": 2.608
+     "real": 2.593
     }
    }
   }
@@ -256,7 +258,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
@@ -301,7 +303,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
@@ -402,7 +404,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
@@ -523,7 +525,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
@@ -624,7 +626,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -738,7 +740,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -852,7 +854,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -946,7 +948,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1040,7 +1042,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1134,7 +1136,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1248,7 +1250,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
@@ -1349,7 +1351,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1454,7 +1456,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1559,7 +1561,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1664,7 +1666,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1769,7 +1771,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1874,7 +1876,7 @@
      "y": 0,
      "w": 0,
      "h": 0,
-     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
+     "text": "react-dom_client.js?v=a099d753:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   }
@@ -1882,48 +1884,58 @@
  "problems": [],
  "labels": [
   {
-   "from": 4614,
-   "to": 4809,
+   "from": 1920,
+   "to": 2111,
+   "text": "Food: id + name"
+  },
+  {
+   "from": 2248,
+   "to": 2335,
+   "text": "import useState"
+  },
+  {
+   "from": 4649,
+   "to": 4845,
    "text": "an Amount box"
   },
   {
-   "from": 4785,
-   "to": 4903,
+   "from": 4821,
+   "to": 4939,
    "text": "each row's own state"
   },
   {
-   "from": 5134,
-   "to": 5454,
+   "from": 5170,
+   "to": 5494,
    "text": "Add box + \"Add to top\" button"
   },
   {
-   "from": 5442,
-   "to": 5569,
+   "from": 5482,
+   "to": 5607,
    "text": "Add box text = state"
   },
   {
-   "from": 5575,
-   "to": 5803,
+   "from": 5615,
+   "to": 5844,
    "text": "new item first"
   },
   {
-   "from": 5888,
-   "to": 5965,
+   "from": 5928,
+   "to": 6005,
    "text": "to change the list"
   },
   {
-   "from": 28616,
-   "to": 28734,
+   "from": 28573,
+   "to": 28690,
    "text": "onSelect in the props"
   }
  ],
  "reloads": [
-  6050,
-  12864,
+  6090,
+  12871,
   15866,
-  20287,
-  25347
+  20272,
+  25330
  ],
- "devtoolsOpen": 3223,
- "gapsTotal": 1278
+ "devtoolsOpen": 3258,
+ "gapsTotal": 1235
 }
