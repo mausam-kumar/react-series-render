@@ -1,16 +1,16 @@
 flowchart LR
   subgraph BEFORE["Before the click"]
-    b0["<b>key 0</b>  Rice"]
-    b1["<b>key 1</b>  Apples · 2 kg"]
-    b2["<b>key 2</b>  Bread"]
+    br["<b>rice</b>  Rice"]
+    ba["<b>apples</b>  Apples · 2 kg"]
+    bb["<b>bread</b>  Bread"]
   end
   subgraph AFTER["After Add to top"]
-    a0["<b>key 0</b>  Milk"]
-    a1["<b>key 1</b>  Rice"]
-    a2["<b>key 2</b>  Apples"]
-    a3["<b>key 3</b>  Bread · new key"]
+    an["<b>a3f9…</b>  Milk · new random id"]
+    ar["<b>rice</b>  Rice"]
+    aa["<b>apples</b>  Apples · 2 kg"]
+    ab["<b>bread</b>  Bread"]
   end
-  b0 --- a0
-  b1 -->|"2 kg"| a1
-  b2 --- a2
-  b2 ~~~ a3
+  br ~~~ an
+  br --- ar
+  ba -->|"2 kg"| aa
+  bb --- ab

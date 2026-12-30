@@ -1,0 +1,701 @@
+{
+ "fps": 30,
+ "total": 44385,
+ "scenes": [
+  {
+   "id": "S1",
+   "from": 0,
+   "dur": 1138,
+   "cues": {},
+   "sents": [
+    0,
+    809
+   ],
+   "problems": [],
+   "voiceFrom": 0
+  },
+  {
+   "id": "T1",
+   "from": 1138,
+   "dur": 275,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 1138
+  },
+  {
+   "id": "L1",
+   "from": 1413,
+   "dur": 425,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 1413
+  },
+  {
+   "id": "L2",
+   "from": 1838,
+   "dur": 759,
+   "cues": {},
+   "sents": [
+    0,
+    408
+   ],
+   "problems": [],
+   "voiceFrom": 1838
+  },
+  {
+   "id": "L3",
+   "from": 2597,
+   "dur": 657,
+   "cues": {},
+   "sents": [
+    0,
+    213
+   ],
+   "problems": [],
+   "voiceFrom": 2464
+  },
+  {
+   "id": "A1",
+   "from": 3254,
+   "dur": 789,
+   "cues": {},
+   "sents": [
+    0,
+    145,
+    388
+   ],
+   "problems": [],
+   "voiceFrom": 3087
+  },
+  {
+   "id": "A3",
+   "from": 4043,
+   "dur": 1116,
+   "cues": {},
+   "sents": [
+    0,
+    142,
+    504
+   ],
+   "problems": [],
+   "voiceFrom": 3876
+  },
+  {
+   "id": "A4",
+   "from": 5159,
+   "dur": 1441,
+   "cues": {},
+   "sents": [
+    0,
+    558,
+    1047
+   ],
+   "problems": [],
+   "voiceFrom": 4777
+  },
+  {
+   "id": "A5",
+   "from": 6600,
+   "dur": 745,
+   "cues": {},
+   "sents": [
+    0,
+    413
+   ],
+   "problems": [],
+   "voiceFrom": 6094
+  },
+  {
+   "id": "A6",
+   "from": 7345,
+   "dur": 1203,
+   "cues": {},
+   "sents": [
+    0,
+    134,
+    481
+   ],
+   "problems": [],
+   "voiceFrom": 6839
+  },
+  {
+   "id": "A6B",
+   "from": 8548,
+   "dur": 2734,
+   "cues": {},
+   "sents": [
+    0,
+    359,
+    880,
+    1756,
+    2398
+   ],
+   "problems": [],
+   "voiceFrom": 7982
+  },
+  {
+   "id": "A7",
+   "from": 11282,
+   "dur": 767,
+   "cues": {},
+   "sents": [
+    0,
+    231
+   ],
+   "problems": [],
+   "voiceFrom": 10716
+  },
+  {
+   "id": "B1",
+   "from": 12049,
+   "dur": 1572,
+   "cues": {},
+   "sents": [
+    0,
+    165,
+    543,
+    1004,
+    1402
+   ],
+   "problems": [],
+   "voiceFrom": 11483
+  },
+  {
+   "id": "B2",
+   "from": 13621,
+   "dur": 1714,
+   "cues": {},
+   "sents": [
+    0,
+    391,
+    628,
+    1045
+   ],
+   "problems": [],
+   "voiceFrom": 13001
+  },
+  {
+   "id": "B3",
+   "from": 15335,
+   "dur": 1286,
+   "cues": {},
+   "sents": [
+    0,
+    388,
+    568,
+    1005
+   ],
+   "problems": [],
+   "voiceFrom": 14715
+  },
+  {
+   "id": "B4",
+   "from": 16621,
+   "dur": 1158,
+   "cues": {},
+   "sents": [
+    0,
+    277,
+    883
+   ],
+   "problems": [],
+   "voiceFrom": 16001
+  },
+  {
+   "id": "B5",
+   "from": 17779,
+   "dur": 1006,
+   "cues": {},
+   "sents": [
+    0,
+    147,
+    541
+   ],
+   "problems": [],
+   "voiceFrom": 17159
+  },
+  {
+   "id": "B6",
+   "from": 18785,
+   "dur": 1040,
+   "cues": {},
+   "sents": [
+    0,
+    229
+   ],
+   "problems": [],
+   "voiceFrom": 18165
+  },
+  {
+   "id": "C1",
+   "from": 19825,
+   "dur": 889,
+   "cues": {},
+   "sents": [
+    0,
+    126,
+    538
+   ],
+   "problems": [],
+   "voiceFrom": 19205
+  },
+  {
+   "id": "C2",
+   "from": 20714,
+   "dur": 450,
+   "cues": {},
+   "sents": [
+    0,
+    233
+   ],
+   "problems": [],
+   "voiceFrom": 20032
+  },
+  {
+   "id": "C3",
+   "from": 21164,
+   "dur": 1857,
+   "cues": {},
+   "sents": [
+    0,
+    146,
+    385,
+    844,
+    1328,
+    1464
+   ],
+   "problems": [],
+   "voiceFrom": 20482
+  },
+  {
+   "id": "C4",
+   "from": 23021,
+   "dur": 1622,
+   "cues": {},
+   "sents": [
+    0,
+    345,
+    753,
+    1051
+   ],
+   "problems": [],
+   "voiceFrom": 22279
+  },
+  {
+   "id": "C5",
+   "from": 24643,
+   "dur": 1722,
+   "cues": {},
+   "sents": [
+    0,
+    110,
+    353,
+    586,
+    1063
+   ],
+   "problems": [],
+   "voiceFrom": 23879
+  },
+  {
+   "id": "C6",
+   "from": 26365,
+   "dur": 793,
+   "cues": {},
+   "sents": [
+    0,
+    148
+   ],
+   "problems": [],
+   "voiceFrom": 25601
+  },
+  {
+   "id": "D1",
+   "from": 27158,
+   "dur": 1818,
+   "cues": {},
+   "sents": [
+    0,
+    210,
+    360,
+    593,
+    1237
+   ],
+   "problems": [],
+   "voiceFrom": 26394
+  },
+  {
+   "id": "D2",
+   "from": 28976,
+   "dur": 1210,
+   "cues": {},
+   "sents": [
+    0,
+    437,
+    882
+   ],
+   "problems": [],
+   "voiceFrom": 28110
+  },
+  {
+   "id": "D3",
+   "from": 30186,
+   "dur": 563,
+   "cues": {},
+   "sents": [
+    0,
+    143
+   ],
+   "problems": [],
+   "voiceFrom": 29132
+  },
+  {
+   "id": "D4",
+   "from": 30749,
+   "dur": 1445,
+   "cues": {},
+   "sents": [
+    0,
+    131,
+    448,
+    1137
+   ],
+   "problems": [],
+   "voiceFrom": 29695
+  },
+  {
+   "id": "D5",
+   "from": 32194,
+   "dur": 1903,
+   "cues": {},
+   "sents": [
+    0,
+    222,
+    605,
+    1173,
+    1501
+   ],
+   "problems": [],
+   "voiceFrom": 31080
+  },
+  {
+   "id": "D6",
+   "from": 34097,
+   "dur": 584,
+   "cues": {},
+   "sents": [
+    0,
+    227
+   ],
+   "problems": [],
+   "voiceFrom": 32983
+  },
+  {
+   "id": "D7",
+   "from": 34681,
+   "dur": 881,
+   "cues": {},
+   "sents": [
+    0,
+    500
+   ],
+   "problems": [],
+   "voiceFrom": 33507
+  },
+  {
+   "id": "D8",
+   "from": 35562,
+   "dur": 706,
+   "cues": {},
+   "sents": [
+    0,
+    158
+   ],
+   "problems": [],
+   "voiceFrom": 34388
+  },
+  {
+   "id": "Q0",
+   "from": 36268,
+   "dur": 353,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 35094
+  },
+  {
+   "id": "Q1",
+   "from": 36621,
+   "dur": 642,
+   "cues": {},
+   "sents": [
+    0,
+    193
+   ],
+   "problems": [],
+   "voiceFrom": 35447
+  },
+  {
+   "id": "Q2",
+   "from": 37263,
+   "dur": 957,
+   "cues": {},
+   "sents": [
+    0,
+    323
+   ],
+   "problems": [],
+   "voiceFrom": 36041
+  },
+  {
+   "id": "Q3",
+   "from": 38220,
+   "dur": 568,
+   "cues": {},
+   "sents": [
+    0,
+    197
+   ],
+   "problems": [],
+   "voiceFrom": 36950
+  },
+  {
+   "id": "Q4",
+   "from": 38788,
+   "dur": 648,
+   "cues": {},
+   "sents": [
+    0,
+    180
+   ],
+   "problems": [],
+   "voiceFrom": 37470
+  },
+  {
+   "id": "Q5",
+   "from": 39436,
+   "dur": 1108,
+   "cues": {},
+   "sents": [
+    0,
+    323
+   ],
+   "problems": [],
+   "voiceFrom": 38070
+  },
+  {
+   "id": "Q6",
+   "from": 40544,
+   "dur": 781,
+   "cues": {},
+   "sents": [
+    0,
+    243
+   ],
+   "problems": [],
+   "voiceFrom": 39130
+  },
+  {
+   "id": "Q7",
+   "from": 41325,
+   "dur": 1160,
+   "cues": {},
+   "sents": [
+    0,
+    158
+   ],
+   "problems": [],
+   "voiceFrom": 39863
+  },
+  {
+   "id": "Z1",
+   "from": 42485,
+   "dur": 1900,
+   "cues": {},
+   "sents": [
+    0,
+    126,
+    473,
+    1209,
+    1559
+   ],
+   "problems": [],
+   "voiceFrom": 40975
+  }
+ ],
+ "gaps": [
+  {
+   "at": 2369,
+   "dur": 43,
+   "why": "items state \u2192 the ul + map"
+  },
+  {
+   "at": 2463,
+   "dur": 90,
+   "why": "items state \u2192 the ul + map"
+  },
+  {
+   "at": 2638,
+   "dur": 34,
+   "why": "the ul + map \u2192 save"
+  },
+  {
+   "at": 4300,
+   "dur": 74,
+   "why": "Item component \u2192 amount state"
+  },
+  {
+   "at": 4389,
+   "dur": 35,
+   "why": "amount state \u2192 Amount input"
+  },
+  {
+   "at": 4432,
+   "dur": 16,
+   "why": "Amount input \u2192 focus amount state"
+  },
+  {
+   "at": 4495,
+   "dur": 90,
+   "why": "Amount input \u2192 focus amount state"
+  },
+  {
+   "at": 5052,
+   "dur": 8,
+   "why": "Add box + button \u2192 text state"
+  },
+  {
+   "at": 5126,
+   "dur": 90,
+   "why": "Add box + button \u2192 text state"
+  },
+  {
+   "at": 5474,
+   "dur": 26,
+   "why": "handleAdd \u2192 focus randomUUID"
+  },
+  {
+   "at": 6856,
+   "dur": 60,
+   "why": "pause beat A5"
+  },
+  {
+   "at": 12161,
+   "dur": 47,
+   "why": "FORCED index + key={index} \u2192 focus <Item key>"
+  },
+  {
+   "at": 12472,
+   "dur": 7,
+   "why": "FORCED save \u2192 reload"
+  },
+  {
+   "at": 19773,
+   "dur": 47,
+   "why": "key={Math.random()} \u2192 save (silent)"
+  },
+  {
+   "at": 19879,
+   "dur": 15,
+   "why": "reload \u2192 click Apples amount"
+  },
+  {
+   "at": 20499,
+   "dur": 60,
+   "why": "pause beat C2"
+  },
+  {
+   "at": 22553,
+   "dur": 22,
+   "why": "key={item.name} \u2192 save"
+  },
+  {
+   "at": 27836,
+   "dur": 64,
+   "why": "onSelect in the map \u2192 onSelect prop + param"
+  },
+  {
+   "at": 27875,
+   "dur": 38,
+   "why": "onSelect prop + param \u2192 name button"
+  },
+  {
+   "at": 28248,
+   "dur": 31,
+   "why": "ShopPanel \u2192 ShopPanel input"
+  },
+  {
+   "at": 28344,
+   "dur": 90,
+   "why": "ShopPanel \u2192 ShopPanel input"
+  },
+  {
+   "at": 28497,
+   "dur": 44,
+   "why": "ShopPanel input \u2192 where state"
+  },
+  {
+   "at": 28651,
+   "dur": 8,
+   "why": "where state \u2192 <ShopPanel /> under the list"
+  },
+  {
+   "at": 28798,
+   "dur": 15,
+   "why": "<ShopPanel /> under the list \u2192 save"
+  },
+  {
+   "at": 29712,
+   "dur": 60,
+   "why": "pause beat D3"
+  },
+  {
+   "at": 33000,
+   "dur": 60,
+   "why": "pause beat D5"
+  },
+  {
+   "at": 35586,
+   "dur": 48,
+   "why": "Q1: time to answer"
+  },
+  {
+   "at": 36310,
+   "dur": 48,
+   "why": "Q2: time to answer"
+  },
+  {
+   "at": 37093,
+   "dur": 48,
+   "why": "Q3: time to answer"
+  },
+  {
+   "at": 37596,
+   "dur": 48,
+   "why": "Q4: time to answer"
+  },
+  {
+   "at": 38339,
+   "dur": 48,
+   "why": "Q5: time to answer"
+  },
+  {
+   "at": 39319,
+   "dur": 48,
+   "why": "Q6: time to answer"
+  },
+  {
+   "at": 39967,
+   "dur": 48,
+   "why": "Q7: time to answer"
+  }
+ ],
+ "note": "voice timing + the recorder's silent gaps (lessons/E03I/apply_gaps.py)"
+}

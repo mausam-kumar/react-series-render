@@ -1,0 +1,172 @@
+{
+ "note": "silent gaps put into the voice (voice frames); written by video/recorder/rec-E03I.mjs",
+ "provisional": false,
+ "voiceTotal": 42875,
+ "gaps": [
+  {
+   "at": 2369,
+   "dur": 43,
+   "why": "items state → the ul + map"
+  },
+  {
+   "at": 2463,
+   "dur": 90,
+   "why": "items state → the ul + map"
+  },
+  {
+   "at": 2638,
+   "dur": 34,
+   "why": "the ul + map → save"
+  },
+  {
+   "at": 4300,
+   "dur": 74,
+   "why": "Item component → amount state"
+  },
+  {
+   "at": 4389,
+   "dur": 35,
+   "why": "amount state → Amount input"
+  },
+  {
+   "at": 4432,
+   "dur": 16,
+   "why": "Amount input → focus amount state"
+  },
+  {
+   "at": 4495,
+   "dur": 90,
+   "why": "Amount input → focus amount state"
+  },
+  {
+   "at": 5052,
+   "dur": 8,
+   "why": "Add box + button → text state"
+  },
+  {
+   "at": 5126,
+   "dur": 90,
+   "why": "Add box + button → text state"
+  },
+  {
+   "at": 5474,
+   "dur": 26,
+   "why": "handleAdd → focus randomUUID"
+  },
+  {
+   "at": 6856,
+   "dur": 60,
+   "why": "pause beat A5"
+  },
+  {
+   "at": 12161,
+   "dur": 47,
+   "why": "FORCED index + key={index} → focus <Item key>"
+  },
+  {
+   "at": 12472,
+   "dur": 7,
+   "why": "FORCED save → reload"
+  },
+  {
+   "at": 19773,
+   "dur": 47,
+   "why": "key={Math.random()} → save (silent)"
+  },
+  {
+   "at": 19879,
+   "dur": 15,
+   "why": "reload → click Apples amount"
+  },
+  {
+   "at": 20499,
+   "dur": 60,
+   "why": "pause beat C2"
+  },
+  {
+   "at": 22553,
+   "dur": 22,
+   "why": "key={item.name} → save"
+  },
+  {
+   "at": 27836,
+   "dur": 64,
+   "why": "onSelect in the map → onSelect prop + param"
+  },
+  {
+   "at": 27875,
+   "dur": 38,
+   "why": "onSelect prop + param → name button"
+  },
+  {
+   "at": 28248,
+   "dur": 31,
+   "why": "ShopPanel → ShopPanel input"
+  },
+  {
+   "at": 28344,
+   "dur": 90,
+   "why": "ShopPanel → ShopPanel input"
+  },
+  {
+   "at": 28497,
+   "dur": 44,
+   "why": "ShopPanel input → where state"
+  },
+  {
+   "at": 28651,
+   "dur": 8,
+   "why": "where state → <ShopPanel /> under the list"
+  },
+  {
+   "at": 28798,
+   "dur": 15,
+   "why": "<ShopPanel /> under the list → save"
+  },
+  {
+   "at": 29712,
+   "dur": 60,
+   "why": "pause beat D3"
+  },
+  {
+   "at": 33000,
+   "dur": 60,
+   "why": "pause beat D5"
+  },
+  {
+   "at": 35586,
+   "dur": 48,
+   "why": "Q1: time to answer"
+  },
+  {
+   "at": 36310,
+   "dur": 48,
+   "why": "Q2: time to answer"
+  },
+  {
+   "at": 37093,
+   "dur": 48,
+   "why": "Q3: time to answer"
+  },
+  {
+   "at": 37596,
+   "dur": 48,
+   "why": "Q4: time to answer"
+  },
+  {
+   "at": 38339,
+   "dur": 48,
+   "why": "Q5: time to answer"
+  },
+  {
+   "at": 39319,
+   "dur": 48,
+   "why": "Q6: time to answer"
+  },
+  {
+   "at": 39967,
+   "dur": 48,
+   "why": "Q7: time to answer"
+  }
+ ]
+}

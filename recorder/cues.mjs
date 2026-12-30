@@ -8,10 +8,10 @@ export const fnv = (word) => {
   for (const b of Buffer.from(word.toLowerCase(), 'utf8')) h = Math.imul(h ^ b, 0x01000193) >>> 0;
   return h.toString(16).padStart(8, '0');
 };
-export function loadCues(root, id, {wordsFile, pauses = []} = {}) {
-  const dir = `${root}/video/src/lessons/${id}`;
+export function loadCues(root, id, {wordsFile, pauses = [], dir: tdir = null} = {}) {
+  const dir = tdir ?? `${root}/video/src/lessons/${id}`;
   const words = JSON.parse(fs.readFileSync(wordsFile ?? `${dir}/words.json`, 'utf8'));
-  const wt = JSON.parse(fs.readFileSync(`${dir}/wordtimes.json`, 'utf8'));
+  const wt = fs.existsSync(`${dir}/wordtimes.json`) ? JSON.parse(fs.readFileSync(`${dir}/wordtimes.json`, 'utf8')) : {};
   const timing = JSON.parse(fs.readFileSync(`${dir}/timing.json`, 'utf8'));
   const PAUSE = new Set(pauses);
   const scene = (sid) => {
@@ -41,5 +41,5 @@ export function loadCues(root, id, {wordsFile, pauses = []} = {}) {
     if (endOf) x += LEN(ws[idx]);
     return Math.round(a + ((z - a) * x) / len);
   };
-  return {cue, scene, at, beatEnd, end, fps: timing.fps, total: timing.total, provisional: !!timing.provisional, timing};
+  return {cue, scene, at, beatEnd, end, fps: timing.fps, total: timing.total, provisional: !!timing.provisional, timing, words, wt};
 }

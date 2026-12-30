@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph RR["re-render"]
+    r1["<b>Item</b>  key = apples<br/>runs again"]
+    r2["<b>Item</b>  key = apples<br/>state kept ✅"]
+  end
+  subgraph RM["remount"]
+    m1["<b>Item</b>  key = 0.42<br/>removed"]
+    m2["<b>Item</b>  key = 0.87<br/>new, state empty ❌"]
+  end
+  r1 -->|"same key"| r2
+  m1 -->|"new key"| m2

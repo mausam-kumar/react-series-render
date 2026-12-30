@@ -1,29 +1,28 @@
 /**
- * E03I · "Why React needs keys" (interview video), REAL-RECORDING version (owner decision 2026-12-28).
- * - Code: real VS Code (code-server), recorded headless by video/recorder/rec-E03I.mjs.
- * - Browser: the real page in Chrome, with the real Chrome DevTools console under it (both recorded headless).
+ * E03I · "Why React needs keys" (interview video), LIVE-CODING version (owner 2026-12-29).
+ * - Code: typed live in real VS Code (code-server) and run in real Chrome + Chrome DevTools, recorded headless by
+ *   video/recorder/rec-E03I.mjs in step with the voice (sharp: one real device scale for every surface).
+ * - Sync: the final audio is the voice + short silent gaps where the screen needs more time (rec-E03I.mjs plans them,
+ *   lessons/E03I/apply_gaps.py applies them). This file reads the FINAL timing: ./timing-final.json, ./wordtimes-final.json.
  * - Diagrams: Mermaid (video/recorder/diagrams/E03I-*.mmd → ./diagrams.gen.ts), revealed part by part on voice words.
- * - Cards (answers, interview questions, title) are drawn here.
- * Every action and every reveal sits on a WORD of the voice: W(scene, beat, word, nth, endOf). ./words.json holds each beat's
- * words as hashes; ./wordtimes.json their real times after the voice import (else W() estimates, exactly like
- * video/recorder/cues.mjs, so the recorder and this file always agree). ./rec.json: the recorded segments, clip sizes and the
- * boxes the recorder measured in the page and the console (for the outlines).
+ * Every reveal sits on a WORD of the voice: W(scene, beat, word, nth, endOf). ./words.json holds each beat's words as hashes.
+ * ./rec.json: the recorded segments (video frames), clips, the boxes measured in the page and console, the reloads and labels.
  */
 import React from 'react';
 import {AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {Desk, FONT, K, Label, MONO, Span, TitleCard, active, fade, makeClock} from '../../codealong';
-import timingJson from './timing.json';
+import {Desk, FONT, K, Label, MONO, fade, makeClock} from '../../codealong';
+import timingJson from './timing-final.json';
 import wordsJson from './words.json';
-import wordTimesJson from './wordtimes.json';
+import wordTimesJson from './wordtimes-final.json';
 import recJson from './rec.json';
 import {SVG} from './diagrams.gen';
 import {AnswerCard, QuestionCard, TitleOnlyCard} from './Diagrams';
 
 type Timing = {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 type Box = {x: number; y: number; w: number; h: number};
-type Marks = {names: (Box & {text: string})[]; amounts: Box[]; rows: Box[]; add: Box; addBtn: Box; panel: Box; where: Box; console: (Box & {text: string})[]; consoleArea: Box | null};
+type Marks = {names: (Box & {text: string})[]; amounts: Box[]; rows: Box[]; add: Box; addBtn: Box; panel: Box; where: Box; console: (Box & {text: string})[]};
 type Seg = {a: number; b: number; dur: number; clips: Record<string, string>};
-type Rec = {segs: Record<string, Seg>; marks: Record<string, Marks>; toSplit?: number};
+type Rec = {segs: Record<string, Seg>; marks: Record<string, Marks>; labels: {from: number; to: number; text: string}[]; reloads: number[]; devtoolsOpen: number};
 const timing = timingJson as unknown as Timing;
 const REC = recJson as unknown as Rec;
 const TOTAL = timing.total;
@@ -37,7 +36,7 @@ const fnv = (word: string) => {
   return h.toString(16).padStart(8, '0');
 };
 const LEN = (w: string) => Number(w.split(':')[1]);
-const PAUSE_AT: [string, number, string][] = [['B2', 1, 'B3'], ['C2', 1, 'C3'], ['D2', 0, 'D3'], ['D4', 4, 'D4B']];
+const PAUSE_AT: [string, number, string][] = [['A5', 1, 'A6'], ['C2', 1, 'C3'], ['D3', 1, 'D4'], ['D5', 4, 'D6']];
 const PAUSE_BEATS = new Set(PAUSE_AT.map(([id, b]) => `${id}:${b}`));
 
 /** The frame where `word` (its nth time in that beat) is spoken; `endOf`: where it ends. Same as video/recorder/cues.mjs. */
@@ -60,11 +59,18 @@ const W = (id: string, b: number, word: string, nth = 0, endOf = false) => {
 };
 const ramp = (f: number, a: number, d = 10) => fade(f, a, d);
 const win = (f: number, a: number, b: number, d = 8) => Math.min(fade(f, a, d), 1 - fade(f, b - d, d));
+const T = '#E6E9EF';
+const GREEN = '#34D399';
+const RED = '#F87171';
+const AMBER = '#F59E0B';
+const BLUE = K.focusBar;
+const PINK = '#FF6FA8';
+const shadow = '0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.09)';
+const grad = (s: string) => <span style={{background: 'linear-gradient(90deg,#4F8CFF,#5EC8FF)', WebkitBackgroundClip: 'text', color: 'transparent'}}>{s}</span>;
 
 // =====================================================================================================================
-// Windows: the real recordings
+// The real recordings: editor left, browser right (page + DevTools console)
 // =====================================================================================================================
-const FULL = {x: 30, y: 24, w: 1860, h: 966};
 const ED = {x: 20, y: 24, w: 1110, h: 966};
 const BR = {x: 1142, y: 24, w: 758, h: 966};
 const BAR = 50;
@@ -73,19 +79,18 @@ const CH = BAR + URL_H;
 const APP_H = 512;
 const DT_H = 340;
 const DIR = 'lessons/E03I-rec/';
-const toSplit = W('T2', 1, 'browser');
-const consoleOpen = W('A1', 1, 'console');
-const SPLIT_SEGS = ['A', 'B1', 'B5', 'B7', 'C', 'D'];
-const segAt = (f: number) => Object.entries(REC.segs).find(([n, s]) => n !== 'T1' && f >= s.a && f < s.b)?.[0];
+const SEG_NAMES = Object.keys(REC.segs);
+const segAt = (f: number) => SEG_NAMES.find((n) => f >= REC.segs[n].a && f < REC.segs[n].b);
+const SPLIT_FROM = at('L1', 0);
+const DT_OPEN = REC.devtoolsOpen;
 
-const shadow = '0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.09)';
-const Frame: React.FC<{r: typeof FULL; o?: number; dx?: number; children: React.ReactNode; bg?: string}> = ({r, o = 1, dx = 0, children, bg = '#1F1F1F'}) =>
+const Frame: React.FC<{r: typeof ED; o?: number; dx?: number; children: React.ReactNode; bg?: string}> = ({r, o = 1, dx = 0, children, bg = '#1F1F1F'}) =>
   o <= 0 ? null : (
     <div style={{position: 'absolute', left: r.x + dx, top: r.y, width: r.w, height: r.h, borderRadius: 12, overflow: 'hidden', boxShadow: shadow, background: bg, opacity: o}}>{children}</div>
   );
 const Clip: React.FC<{seg: string; kind: string; w: number; h: number}> = ({seg, kind, w, h}) => {
   const s = REC.segs[seg];
-  if (!s?.clips?.[kind]) return <div style={{width: w, height: h, background: kind === 'app' ? '#FFFFFF' : '#1E1E1E'}} />;
+  if (!s?.clips?.[kind]) return <div style={{width: w, height: h, background: kind === 'app' ? '#FFFFFF' : kind === 'editor' ? '#1F1F1F' : '#282828'}} />;
   return (
     <Sequence from={s.a} durationInFrames={s.dur} layout="none">
       <OffthreadVideo src={staticFile(DIR + s.clips[kind])} style={{width: w, height: h, display: 'block'}} muted />
@@ -112,34 +117,38 @@ const BrowserChrome: React.FC<{press: number}> = ({press}) => (
   </>
 );
 const RELOAD = {x: BR.x + 18 + 20 + 18 + 20 + 18 + 17, y: BR.y + BAR + URL_H / 2};
-const RELOADS = [W('A1', 1, 'reload'), W('A3', 2, 'reload'), W('B5', 1, 'reload'), W('C1', 2, 'Reload'), W('C5', 3, 'reload')];
+const RELOADS = REC.reloads;
 
-// ---------------------------------------------------------------- outlines on the page and in the console
-type OL = {from: number; to: number; mark: string; pick: (m: Marks) => Box | null | undefined; where: 'app' | 'console'; pad?: number};
+// ---------------------------------------------------------------- outlines on the page and in the console; the dimmed tip
+type OL = {from: number; to: number; mark: string; pick: (m: Marks) => Box | null | undefined; where: 'app' | 'console'; pad?: number; color?: string};
 const last = <T,>(a: T[] | undefined) => (a && a.length ? a[a.length - 1] : undefined);
+const warnRow = (m: Marks, re: RegExp) => m.console.find((c) => re.test(c.text));
 const OUTLINES: OL[] = [
-  {from: W('A1', 2, 'top'), to: at('A1', 3), mark: 'A1', pick: (m) => m.console[0], where: 'console', pad: 2},
-  {from: W('A1', 3, 'red'), to: end('A1') - 4, mark: 'A1', pick: (m) => m.console[1], where: 'console', pad: 2},
-  {from: W('A3', 2, 'old'), to: W('A3', 2, 'reload'), mark: 'A3', pick: (m) => last(m.console), where: 'console', pad: 2},
-  {from: at('A3', 3), to: at('A3', 4), mark: 'A3b', pick: (m) => m.consoleArea, where: 'console', pad: -4},
-  {from: W('B3', 1, 'Rice'), to: W('B3', 1, 'Apples'), mark: 'B3', pick: (m) => m.amounts[1], where: 'app'},
-  {from: W('B3', 1, 'Apples'), to: W('B3', 1, 'Add'), mark: 'B3', pick: (m) => m.amounts[2], where: 'app'},
-  {from: W('B3', 1, 'Add'), to: at('B3', 2), mark: 'B3', pick: (m) => m.add, where: 'app'},
-  {from: W('B3', 2, 'second'), to: at('B3', 3), mark: 'B3', pick: (m) => m.rows[1], where: 'app', pad: 2},
-  {from: W('B3', 3, 'console'), to: end('B3') - 4, mark: 'B3', pick: (m) => m.consoleArea, where: 'console', pad: -4},
-  {from: W('B5', 3, 'Two'), to: W('B5', 3, 'Milk'), mark: 'B5', pick: (m) => m.amounts[2], where: 'app'},
-  {from: W('B5', 3, 'Milk'), to: end('B5') - 4, mark: 'B5', pick: (m) => m.amounts[0], where: 'app'},
-  {from: W('C3', 1, 'Apples'), to: at('C3', 2), mark: 'C3', pick: (m) => m.amounts[1], where: 'app'},
-  {from: W('C4', 2, 'console'), to: end('C4') - 4, mark: 'C4', pick: (m) => last(m.console), where: 'console', pad: 2},
-  {from: W('C5', 3, 'console'), to: end('C5') - 4, mark: 'C5', pick: (m) => m.consoleArea, where: 'console', pad: -4},
-  {from: W('D1', 1, 'panel'), to: W('D1', 2, 'own'), mark: 'D1', pick: (m) => m.panel, where: 'app'},
-  {from: W('D3', 1, 'still'), to: at('D3', 2), mark: 'D3', pick: (m) => m.where, where: 'app'},
-  {from: W('D4', 0, 'empty'), to: at('D4', 1), mark: 'D4a', pick: (m) => m.where, where: 'app'},
-  {from: at('D4', 3), to: at('D4', 4), mark: 'D4b', pick: (m) => m.where, where: 'app'},
-  {from: W('D4B', 0, 'empty'), to: end('D4B') - 4, mark: 'D4c', pick: (m) => m.where, where: 'app'},
+  {from: W('A1', 0, 'red'), to: end('A1') - 4, mark: 'A1', pick: (m) => warnRow(m, /unique "?key"?|key" prop/i), where: 'console', pad: 2, color: RED},
+  {from: W('A6', 1, 'Rice'), to: W('A6', 1, 'Apples'), mark: 'A6', pick: (m) => m.amounts[1], where: 'app', color: AMBER},
+  {from: W('A6', 1, 'Apples'), to: at('A6', 2), mark: 'A6', pick: (m) => m.amounts[2], where: 'app'},
+  {from: W('B1', 4, 'Rice'), to: end('B1') - 4, mark: 'B1b', pick: (m) => m.amounts[1], where: 'app', color: AMBER},
+  {from: at('B3', 3), to: end('B3') - 4, mark: 'B3', pick: (m) => m.amounts[2], where: 'app', color: GREEN},
+  {from: W('C3', 0, 'M'), to: W('C3', 1, 'Apples'), mark: 'C3', pick: (m) => m.add, where: 'app'},
+  {from: W('C3', 1, 'Apples'), to: at('C3', 2), mark: 'C3', pick: (m) => m.amounts[1], where: 'app', color: AMBER},
+  {from: W('C4', 1, 'M'), to: W('C4', 1, 'delete'), mark: 'C4a', pick: (m) => m.add, where: 'app'},
+  {from: W('C4', 3, 'warning'), to: end('C4') - 4, mark: 'C4b', pick: (m) => warnRow(m, /two children with the same key/i) ?? last(m.console), where: 'console', pad: 2, color: RED},
+  {from: W('D4', 1, 'still'), to: end('D4') - 4, mark: 'D4', pick: (m) => m.where, where: 'app', color: AMBER},
+  {from: W('D5', 1, 'empty'), to: at('D5', 2), mark: 'D5a', pick: (m) => m.where, where: 'app', color: GREEN},
+  {from: W('D5', 3, 'empty'), to: end('D5') - 4, mark: 'D5b', pick: (m) => m.where, where: 'app', color: GREEN},
+  {from: W('D6', 0, 'empty'), to: end('D6') - 4, mark: 'D6', pick: (m) => m.where, where: 'app', color: GREEN},
 ];
+// the React DevTools tip line: dimmed while the console is about the key warning
+const DIMS: {from: number; to: number; mark: string}[] = [{from: DT_OPEN, to: end('A1'), mark: 'A1'}, {from: RELOADS[0] ?? 0, to: end('A6'), mark: 'A4'}, {from: RELOADS[1] ?? 0, to: end('B1'), mark: 'B1a'},
+  {from: RELOADS[RELOADS.length - 1] ?? 0, to: end('C5'), mark: 'C5'}];
 const Outlines: React.FC<{f: number; dtTop: number}> = ({f, dtTop}) => (
   <>
+    {DIMS.map((d, i) => {
+      if (f < d.from + 6 || f >= d.to) return null;
+      const r = REC.marks[d.mark]?.console.find((c) => /React DevTools/i.test(c.text));
+      if (!r) return null;
+      return <div key={`d${i}`} style={{position: 'absolute', left: r.x, top: dtTop + r.y, width: r.w, height: r.h, background: 'rgba(40,40,40,0.62)'}} />;
+    })}
     {OUTLINES.map((o, i) => {
       if (f < o.from - 2 || f >= o.to) return null;
       const m = REC.marks[o.mark];
@@ -148,9 +157,10 @@ const Outlines: React.FC<{f: number; dtTop: number}> = ({f, dtTop}) => (
       const op = win(f, o.from, o.to, 8);
       const pad = o.pad ?? 6;
       const top = o.where === 'app' ? CH : dtTop;
+      const c = o.color ?? BLUE;
       return (
-        <div key={i} style={{position: 'absolute', left: b.x - pad, top: top + b.y - pad, width: b.w + pad * 2, height: b.h + pad * 2, border: `4px solid ${K.focusBar}`, borderRadius: 10,
-          opacity: op, boxShadow: '0 0 0 4px rgba(79,140,255,0.18)', boxSizing: 'border-box'}} />
+        <div key={i} style={{position: 'absolute', left: b.x - pad, top: top + b.y - pad, width: b.w + pad * 2, height: b.h + pad * 2, border: `4px solid ${c}`, borderRadius: 10,
+          opacity: op, boxShadow: `0 0 0 4px ${c}33`, boxSizing: 'border-box'}} />
       );
     })}
   </>
@@ -174,64 +184,6 @@ const reloadPointer = (f: number) => {
   return {el: <Arrow x={x} y={y} o={win(f, t - 30, t + 36, 8)} ring={(f - t) / 14} />, press: win(f, t - 2, t + 10, 3)};
 };
 
-const Screens: React.FC = () => {
-  const f = useCurrentFrame();
-  const t1 = REC.segs.T1;
-  const split = ramp(f, toSplit, 18);
-  const fullO = t1 && f < t1.b ? 1 - split : 0;
-  const seg = segAt(f);
-  const dtOpen = ramp(f, consoleOpen - 4, 14);
-  const dtTop = CH + APP_H + DT_H * (1 - dtOpen);
-  const rp = reloadPointer(f);
-  const blank = RELOADS.some((r) => f >= r + 4 && f < r + 9);
-  return (
-    <>
-      {t1 && f < t1.b ? (
-        <Frame r={FULL} o={fullO}>
-          <Clip seg="T1" kind="editor" w={FULL.w} h={FULL.h} />
-        </Frame>
-      ) : null}
-      {f >= toSplit && seg ? (
-        <>
-          <Frame r={ED} o={split}>
-            {SPLIT_SEGS.map((n) => (n === seg ? <Clip key={n} seg={n} kind="editor" w={ED.w} h={ED.h} /> : null))}
-          </Frame>
-          <Frame r={BR} o={split} dx={(1 - split) * 120} bg="#FFFFFF">
-            <div style={{position: 'absolute', left: 0, top: CH, width: BR.w, height: APP_H, opacity: blank ? 0 : 1}}>
-              {SPLIT_SEGS.map((n) => (n === seg ? <Clip key={n} seg={n} kind="app" w={BR.w} h={APP_H} /> : null))}
-            </div>
-            {dtOpen > 0 ? (
-              <div style={{position: 'absolute', left: 0, top: dtTop, width: BR.w, height: DT_H, borderTop: '1px solid #3C3C3C', background: '#282828'}}>
-                {SPLIT_SEGS.map((n) => (n === seg ? <Clip key={n} seg={n} kind="devtools" w={BR.w} h={DT_H} /> : null))}
-              </div>
-            ) : null}
-            <BrowserChrome press={rp.press} />
-            <Outlines f={f} dtTop={dtTop} />
-          </Frame>
-        </>
-      ) : null}
-      {rp.el}
-    </>
-  );
-};
-
-// =====================================================================================================================
-// Small cards over the editor (A2 siblings + name tags, B7 index rule, C3B random keys, C5 the two rules)
-// =====================================================================================================================
-const T = '#E6E9EF';
-const GREEN = '#34D399';
-const RED = '#F87171';
-const AMBER = '#F59E0B';
-const Panel: React.FC<{from: number; to: number; children: React.ReactNode; top?: number}> = ({from, to, children, top = 780}) => {
-  const f = useCurrentFrame();
-  if (f < from - 2 || f >= to) return null;
-  const o = Math.min(fade(f, from, 10), 1 - fade(f, to - 10, 10));
-  return (
-    <div style={{position: 'absolute', left: 50, top, width: 1050, padding: '22px 30px', borderRadius: 20, background: '#141925', border: `2px solid ${K.focusBar}`,
-      boxShadow: '0 24px 60px rgba(0,0,0,0.5)', opacity: o, fontFamily: FONT, boxSizing: 'border-box'}}>{children}</div>
-  );
-};
-
 /** A Mermaid SVG with frame-driven CSS (reveals, highlights). */
 const Mermaid: React.FC<{name: string; css: string; w: number; h: number}> = ({name, css, w, h}) => (
   <div style={{width: w, height: h}}>
@@ -240,7 +192,7 @@ const Mermaid: React.FC<{name: string; css: string; w: number; h: number}> = ({n
   </div>
 );
 const show = (dg: string, node: string, o: number, extra = '') => `#d-${dg} [id^="d-${dg}-flowchart-${node}-"]{opacity:${o};${extra}}`;
-const hot = (dg: string, node: string, o: number, color = '#FF6FA8') =>
+const hot = (dg: string, node: string, o: number, color = PINK) =>
   o > 0 ? `#d-${dg} [id^="d-${dg}-flowchart-${node}-"] rect, #d-${dg} [id^="d-${dg}-flowchart-${node}-"] path{stroke:${color} !important;stroke-width:${2 + 3 * o}px !important;}` : '';
 const cluster = (dg: string, name: string, o: number) => `#d-${dg}-${name}{opacity:${o}}`;
 const edge = (dg: string, e: string, p: number, color?: string, width = 0) =>
@@ -248,50 +200,190 @@ const edge = (dg: string, e: string, p: number, color?: string, width = 0) =>
 const elabel = (dg: string, e: string, o: number) => `#d-${dg} .edgeLabels .label[data-id="${e}"]{opacity:${o}}`;
 const span = (dg: string, cls: string, o: number, color: string) => `#d-${dg} span.${cls}{opacity:${o};color:${color};font-weight:700}`;
 
-const Cards: React.FC = () => {
-  const f = useCurrentFrame();
-  const tags = ramp(f, W('A2', 2, 'name'), 12);
-  const a2css = [
-    show('A2', 'P', ramp(f, at('A2', 1), 12)),
-    ...['R', 'A', 'B'].map((n) => show('A2', n, ramp(f, W('A2', 1, 'siblings', 1), 12))),
-    ...['kr', 'ka', 'kb'].map((n) => show('A2', n, tags)),
-    `#d-A2 .edgePaths path{opacity:${ramp(f, W('A2', 1, 'siblings', 1), 12)}}`,
-    `#d-A2 .edgePaths path[id*="_k"]{opacity:${tags}}`,
-  ];
-  // A2B: the picture follows the voice. "which old row is this?" visits each row; without a name tag the tags fade and
-  // the rows are matched by place ("Rice can be first now..."); with a name tag the tags come back, green.
-  const dim = 1 - 0.75 * win(f, W('A2B', 1, 'Without'), W('A2B', 1, 'With'), 10);
-  a2css.push(...['kr', 'ka', 'kb'].map((n) => show('A2', n, tags * dim)), `#d-A2 .edgePaths path[id*="_k"]{opacity:${tags * dim}}`);
-  const w0 = W('A2B', 0, 'which');
-  ['R', 'A', 'B'].forEach((n, i) => a2css.push(hot('A2', n, win(f, w0 + i * 16, w0 + i * 16 + 34, 6), '#4F8CFF')));
-  a2css.push(hot('A2', 'R', win(f, W('A2B', 1, 'Rice'), W('A2B', 1, 'So'), 8), AMBER));
-  const good = win(f, W('A2B', 1, 'With'), end('A2B'), 10);
-  ['kr', 'ka', 'kb'].forEach((n) => a2css.push(hot('A2', n, good, GREEN)));
-  const a2style = a2css.join('\n');
+// ---------------------------------------------------------------- side panels over the browser column
+const SidePanel: React.FC<{o: number; children: React.ReactNode; top?: number; h?: number}> = ({o, children, top = 0, h = BR.h}) =>
+  o <= 0 ? null : (
+    <div style={{position: 'absolute', left: 0, top, width: BR.w, height: h, background: 'radial-gradient(900px 700px at 50% 30%, #13213B 0%, #0B1222 75%)', opacity: o, fontFamily: FONT,
+      boxSizing: 'border-box', padding: '34px 40px', color: T}}>{children}</div>
+  );
+const Chip: React.FC<{o: number; color?: string; children: React.ReactNode; size?: number}> = ({o, color = BLUE, children, size = 30}) => (
+  <div style={{display: 'inline-block', fontFamily: FONT, padding: '10px 22px', borderRadius: 14, border: `3px solid ${color}`, background: `${color}22`, fontSize: size, fontWeight: 700, color: '#FFFFFF',
+    opacity: o, transform: `translateY(${(1 - o) * 8}px)`}}>{children}</div>
+);
+
+/** L3: render → commit, under the page (the console is not open yet). */
+const RenderCommit: React.FC<{f: number}> = ({f}) => {
+  const a = W('L3', 1, 'render');
+  const c = W('L3', 1, 'commit');
+  const o = win(f, a - 6, end('L3'), 10);
+  if (o <= 0) return null;
+  const css = [show('RC', 'C', ramp(f, a - 6)), show('RC', 'J', ramp(f, a, 12)), edge('RC', 'L_C_J_0', ramp(f, a, 16)), elabel('RC', 'L_C_J_0', ramp(f, a, 10)),
+    show('RC', 'P', ramp(f, c, 12)), edge('RC', 'L_J_P_0', ramp(f, c, 16)), elabel('RC', 'L_J_P_0', ramp(f, c, 10)),
+    hot('RC', 'J', win(f, a, c, 8), BLUE), hot('RC', 'P', ramp(f, c, 10), GREEN)].join('\n');
+  return (
+    <SidePanel o={o} top={CH + APP_H} h={DT_H}>
+      <div style={{fontSize: 26, color: K.dim, fontWeight: 600}}>What React just did</div>
+      <div style={{marginTop: 10}}><Mermaid name="RC" css={css} w={678} h={250} /></div>
+    </SidePanel>
+  );
+};
+
+/** A6B: siblings + name tags; the classroom; how React uses the key; reconciliation + the channel video; the answer. */
+const STUDENTS = ['Asha', 'Ravi', 'Meena'];
+const Classroom: React.FC<{f: number}> = ({f}) => {
+  const seat = ramp(f, W('A6B', 1, 'seat'), 10);
+  const swap = fade(f, W('A6B', 1, 'change'), 24);
+  const wrong = ramp(f, W('A6B', 1, 'wrong'), 10);
+  const tags = ramp(f, W('A6B', 1, 'name', 1), 12);
+  const ok = ramp(f, W('A6B', 1, 'always'), 10);
+  const order = [1, 2, 0]; // after the swap: seat i holds student order[i]
+  return (
+    <div style={{position: 'relative', height: 420, marginTop: 20}}>
+      <div style={{fontSize: 30, fontWeight: 700}}>A teacher and her class</div>
+      {[0, 1, 2].map((s) => (
+        <div key={s} style={{position: 'absolute', left: 20 + s * 225, top: 250, width: 190, height: 70, borderRadius: 12, background: '#1B2130', border: `3px solid ${seat > 0.5 && tags < 0.5 ? AMBER : 'rgba(255,255,255,0.25)'}`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: MONO, fontSize: 28, color: seat > 0.5 ? '#FFFFFF' : K.dim}}>seat {s + 1}</div>
+      ))}
+      {STUDENTS.map((n, i) => {
+        const to = order.indexOf(i);
+        const x = 20 + (i + (to - i) * swap) * 225;
+        return (
+          <div key={n} style={{position: 'absolute', left: x + 45, top: 90, width: 100, textAlign: 'center'}}>
+            <div style={{width: 100, height: 100, borderRadius: 50, background: ['#4F8CFF', '#A78BFA', '#34D399'][i], display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44, fontWeight: 700, color: '#0B1222'}}>{n[0]}</div>
+            <div style={{marginTop: 8, display: 'inline-block', padding: '2px 10px', borderRadius: 8, background: '#FFFFFF', color: '#0B1222', fontSize: 22, fontWeight: 700, opacity: tags}}>{n}</div>
+          </div>
+        );
+      })}
+      <div style={{position: 'absolute', left: 0, top: 350, fontSize: 28, color: RED, opacity: wrong * (1 - tags)}}>❌  by seat number: marks go to the wrong students</div>
+      <div style={{position: 'absolute', left: 0, top: 350, fontSize: 28, color: GREEN, opacity: ok}}>✅  with name tags: always the right student</div>
+    </div>
+  );
+};
+const A6BPanel: React.FC<{f: number}> = ({f}) => {
+  const a = at('A6B', 0);
+  const o = win(f, a, end('A6B'), 12);
+  if (o <= 0) return null;
+  const s1 = 1 - ramp(f, W('A6B', 1, 'teacher') - 10, 12); // siblings
+  const s2 = win(f, W('A6B', 1, 'teacher'), at('A6B', 2), 12); // classroom
+  const s3 = win(f, at('A6B', 2), at('A6B', 3), 12); // type + key
+  const s4 = win(f, at('A6B', 3), at('A6B', 4), 12); // reconciliation + channel
+  const s5 = ramp(f, at('A6B', 4), 12); // the answer
+  const kids = ramp(f, W('A6B', 0, 'siblings'), 12);
+  const tags = ramp(f, W('A6B', 1, 'name'), 12);
+  const css = [show('A6B', 'P', ramp(f, a + 6, 12)), ...['R', 'A', 'B'].map((n) => show('A6B', n, kids)), ...['kr', 'ka', 'kb'].map((n) => show('A6B', n, tags)),
+    `#d-A6B .edgePaths path{opacity:${kids}}`, `#d-A6B .edgePaths path[id*="_k"]{opacity:${tags}}`].join('\n');
+  const rowT = ramp(f, W('A6B', 2, 'type'), 10);
+  const rowK = ramp(f, W('A6B', 2, 'key', 0), 10);
+  const decide = win(f, W('A6B', 2, 'decides'), at('A6B', 3), 8);
+  const kept = ramp(f, W('A6B', 2, 'preserves'), 10);
+  const rec = ramp(f, W('A6B', 3, 'reconciliation'), 12);
+  const vid = ramp(f, W('A6B', 3, 'full'), 12);
+  return (
+    <SidePanel o={o}>
+      {s1 > 0 ? (
+        <div style={{opacity: s1}}>
+          <div style={{fontSize: 30, fontWeight: 700}}>Same parent = <span style={{color: '#7FB2FF'}}>siblings</span></div>
+          <div style={{marginTop: 20}}><Mermaid name="A6B" css={css} w={678} h={420} /></div>
+          <div style={{marginTop: 26, fontSize: 30, opacity: tags}}>a <b style={{color: '#7FB2FF'}}>key</b> = a name tag for each sibling</div>
+        </div>
+      ) : null}
+      {s2 > 0 ? <div style={{position: 'absolute', left: 40, right: 40, top: 34, opacity: s2}}><Classroom f={f} /></div> : null}
+      {s3 > 0 ? (
+        <div style={{position: 'absolute', left: 40, right: 40, top: 34, opacity: s3}}>
+          <div style={{fontSize: 30, fontWeight: 700}}>After a re-render, for each new row React checks:</div>
+          <div style={{marginTop: 30, display: 'flex', flexDirection: 'column', gap: 22}}>
+            <Chip o={rowT} color={GREY}>1 · the component type: Item = Item ✓</Chip>
+            <Chip o={rowK} color={decide > 0 ? PINK : BLUE}>2 · the key: the same key?</Chip>
+          </div>
+          <div style={{marginTop: 34, fontSize: 30, color: GREEN, opacity: kept}}>same key, same parent → React keeps it<br />and <b>preserves its state</b></div>
+        </div>
+      ) : null}
+      {s4 > 0 ? (
+        <div style={{position: 'absolute', left: 40, right: 40, top: 34, opacity: s4}}>
+          <div style={{fontSize: 28, color: K.dim}}>comparing the old rows with the new rows:</div>
+          <div style={{marginTop: 16, fontSize: 64, fontWeight: 700, opacity: rec}}>{grad('reconciliation')}</div>
+          <div style={{marginTop: 70, opacity: vid, transform: `translateY(${(1 - vid) * 12}px)`, display: 'flex', gap: 22, alignItems: 'center', padding: '22px 26px', borderRadius: 18,
+            background: '#141925', border: '2px solid rgba(255,255,255,0.14)'}}>
+            <div style={{width: 150, height: 90, borderRadius: 12, background: 'linear-gradient(135deg,#1E3A8A,#4F8CFF)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+              <div style={{width: 0, height: 0, borderTop: '18px solid transparent', borderBottom: '18px solid transparent', borderLeft: '30px solid #FFFFFF', marginLeft: 8}} />
+            </div>
+            <div>
+              <div style={{fontSize: 30, fontWeight: 700}}>Full video: React reconciliation</div>
+              <div style={{fontSize: 24, color: K.dim, marginTop: 6}}>on this channel · link in the description</div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {s5 > 0 ? (
+        <div style={{position: 'absolute', left: 40, right: 40, top: 200, opacity: s5}}>
+          <div style={{fontSize: 30, color: K.dim}}>Answer 1</div>
+          <div style={{fontSize: 46, fontWeight: 700, marginTop: 14, lineHeight: 1.25}}>React needs keys to {grad('identify each item')}</div>
+          <div style={{fontSize: 30, marginTop: 26, lineHeight: 1.4, opacity: ramp(f, W('A6B', 4, 'even'), 10)}}>so even when the list changes, each item keeps its old row and its state</div>
+        </div>
+      ) : null}
+    </SidePanel>
+  );
+};
+const GREY = '#9AA4B8';
+
+/** B5 / C5 small cards over the page. */
+const SmallCards: React.FC<{f: number}> = ({f}) => {
+  const b5 = win(f, at('B5', 0) + 4, end('B5'), 12);
+  const c5 = win(f, at('C5', 0) + 4, at('C5', 3), 12);
   return (
     <>
-      <Panel from={at('A2', 1)} to={end('A2B')} top={520}>
-        <Mermaid name="A2" css={a2style} w={990} h={260} />
-        <div style={{fontSize: 28, color: T, marginTop: 10, opacity: fade(f, W('A2', 1, 'siblings', 1), 10)}}>side by side, inside the same parent = <b>siblings</b></div>
-        <div style={{fontSize: 28, color: RED, marginTop: 8, opacity: fade(f, W('A2B', 1, 'Without'), 10)}}>no key → React matches the rows by their place</div>
-        <div style={{fontSize: 28, color: GREEN, marginTop: 6, opacity: fade(f, W('A2B', 1, 'With'), 10)}}>a key → React matches each row to the right item</div>
-      </Panel>
-      <Panel from={at('B7', 1)} to={end('B7')}>
-        <div style={{fontSize: 32, color: T}}>index key: OK only if the list never changes order</div>
-        <div style={{fontSize: 30, color: RED, marginTop: 12}}>❌  add at the top or in the middle · delete · sort</div>
-        <div style={{fontSize: 30, color: GREEN, marginTop: 8, opacity: fade(f, at('B7', 2), 10)}}>✅  a fixed list of menu links in your code</div>
-      </Panel>
-      <Panel from={at('C3B', 0)} to={at('C3B', 2)}>
-        <div style={{fontFamily: MONO, fontSize: 28, color: K.dim}}>old keys: 0.12 · 0.87 · 0.45</div>
-        <div style={{fontFamily: MONO, fontSize: 28, color: T, marginTop: 8}}>new keys: 0.33 · 0.91 · 0.06</div>
-        <div style={{fontSize: 30, color: AMBER, marginTop: 12, opacity: fade(f, W('C3B', 0, "That's"), 10)}}>no match → every row is new → empty state</div>
-        <div style={{fontSize: 30, color: RED, marginTop: 8, opacity: fade(f, at('C3B', 1), 10)}}>and slow: every row is made again on every render</div>
-      </Panel>
-      <Panel from={at('C5', 0)} to={at('C5', 3)}>
-        <div style={{fontSize: 32, color: T}}>A good key:</div>
-        <div style={{fontSize: 30, color: T, marginTop: 12, opacity: fade(f, at('C5', 1), 10)}}>1 · unique among its siblings <span style={{color: RED}}>(❌ item.name)</span></div>
-        <div style={{fontSize: 30, color: T, marginTop: 8, opacity: fade(f, at('C5', 2), 10)}}>2 · the same key on every render <span style={{color: RED}}>(❌ Math.random())</span></div>
-      </Panel>
+      {b5 > 0 ? (
+        <SidePanel o={b5}>
+          <div style={{fontSize: 30, color: K.dim, fontWeight: 600}}>Index as a key</div>
+          <div style={{fontSize: 40, fontWeight: 700, marginTop: 14, lineHeight: 1.25}}>OK only if items are never added, deleted or moved</div>
+          <div style={{marginTop: 40, fontSize: 32, color: RED, opacity: ramp(f, at('B5', 1), 10)}}>❌  add at the top · delete from the middle · sort</div>
+          <div style={{marginTop: 22, fontSize: 32, color: GREEN, opacity: ramp(f, at('B5', 2), 10)}}>✅  a fixed menu in your code · add only at the end</div>
+          <div style={{marginTop: 40, opacity: ramp(f, W('B5', 2, 'sure'), 10)}}><Chip o={1}>not sure? use a stable id</Chip></div>
+        </SidePanel>
+      ) : null}
+      {c5 > 0 ? (
+        <SidePanel o={c5}>
+          <div style={{fontSize: 30, color: K.dim, fontWeight: 600}}>A good key</div>
+          <div style={{marginTop: 30, fontSize: 38, fontWeight: 700, opacity: ramp(f, at('C5', 1), 10)}}>1 · unique among its siblings</div>
+          <div style={{marginTop: 10, fontSize: 30, color: RED, opacity: ramp(f, W('C5', 1, 'name'), 10)}}>❌  item.name: two Rice rows</div>
+          <div style={{marginTop: 40, fontSize: 38, fontWeight: 700, opacity: ramp(f, at('C5', 2), 10)}}>2 · the same key on every render</div>
+          <div style={{marginTop: 10, fontSize: 30, color: RED, opacity: ramp(f, W('C5', 2, 'random'), 10)}}>❌  Math.random(): new keys every render</div>
+        </SidePanel>
+      ) : null}
+    </>
+  );
+};
+
+const Screens: React.FC = () => {
+  const f = useCurrentFrame();
+  const seg = segAt(f);
+  if (f < SPLIT_FROM - 20 || !seg) return null;
+  const o = ramp(f, SPLIT_FROM - 18, 18);
+  const dtOpen = ramp(f, DT_OPEN - 4, 14);
+  const dtTop = CH + APP_H + DT_H * (1 - dtOpen);
+  const rp = reloadPointer(f);
+  const blank = RELOADS.some((r) => f >= r + 2 && f < r + 7);
+  return (
+    <>
+      <Frame r={ED} o={o}>
+        {SEG_NAMES.map((n) => (n === seg ? <Clip key={n} seg={n} kind="editor" w={ED.w} h={ED.h} /> : null))}
+      </Frame>
+      <Frame r={BR} o={o} dx={(1 - o) * 120} bg="#FFFFFF">
+        <div style={{position: 'absolute', left: 0, top: CH, width: BR.w, height: APP_H, opacity: blank ? 0 : 1}}>
+          {SEG_NAMES.map((n) => (n === seg ? <Clip key={n} seg={n} kind="app" w={BR.w} h={APP_H} /> : null))}
+        </div>
+        {dtOpen > 0 ? (
+          <div style={{position: 'absolute', left: 0, top: dtTop, width: BR.w, height: DT_H, borderTop: '1px solid #3C3C3C', background: '#282828'}}>
+            {SEG_NAMES.map((n) => (n === seg ? <Clip key={n} seg={n} kind="devtools" w={BR.w} h={DT_H} /> : null))}
+          </div>
+        ) : null}
+        <BrowserChrome press={rp.press} />
+        <Outlines f={f} dtTop={dtTop} />
+        <RenderCommit f={f} />
+        <A6BPanel f={f} />
+        <SmallCards f={f} />
+      </Frame>
+      {rp.el}
     </>
   );
 };
@@ -300,138 +392,158 @@ const Cards: React.FC = () => {
 // Full-screen parts: Mermaid diagrams and cards (one per scene); a run of them shares one solid background
 // =====================================================================================================================
 type Part = (f: number, o: number) => React.ReactNode;
-const DiagramCard: React.FC<{o: number; title: React.ReactNode; name: string; css: string; caption?: React.ReactNode; capO?: number}> = ({o, title, name, css, caption, capO = 0}) => (
+const DiagramCard: React.FC<{o: number; title: React.ReactNode; name: string; css: string; caption?: React.ReactNode; capO?: number; top?: number; h?: number}> = ({o, title, name, css, caption, capO = 0, top = 150, h = 700}) => (
   <AbsoluteFill style={{opacity: o}}>
     <div style={{position: 'absolute', left: 30, top: 24, width: 1860, height: 966, borderRadius: 14, background: 'radial-gradient(1200px 700px at 50% 40%, #12203A 0%, #0A1222 70%)', boxShadow: shadow}} />
     <div style={{position: 'absolute', left: 0, right: 0, top: 64, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 46, color: '#EAF2FF'}}>{title}</div>
-    <div style={{position: 'absolute', left: 180, top: 150, width: 1560, height: 700}}>
-      <Mermaid name={name} css={css} w={1560} h={700} />
+    <div style={{position: 'absolute', left: 180, top, width: 1560, height: h}}>
+      <Mermaid name={name} css={css} w={1560} h={h} />
     </div>
     {caption ? <div style={{position: 'absolute', left: 0, right: 0, top: 880, textAlign: 'center', opacity: capO, fontFamily: FONT, fontSize: 36, color: '#B9D3FF'}}>{caption}</div> : null}
   </AbsoluteFill>
 );
-const grad = (s: string) => <span style={{background: 'linear-gradient(90deg,#4F8CFF,#5EC8FF)', WebkitBackgroundClip: 'text', color: 'transparent'}}>{s}</span>;
-const PINK = '#FF6FA8';
 
+const B2: Part = (f, o) => {
+  const css = [
+    cluster('B2', 'BEFORE', ramp(f, at('B2', 0) + 10, 14)),
+    show('B2', 'b0', ramp(f, W('B2', 0, 'Rice'), 12)), show('B2', 'b2', ramp(f, W('B2', 0, 'Rice'), 12)), show('B2', 'b1', ramp(f, W('B2', 0, 'Apples'), 12)),
+    hot('B2', 'b1', ramp(f, W('B2', 0, 'two'), 12), AMBER),
+    cluster('B2', 'AFTER', ramp(f, at('B2', 1), 14)),
+    show('B2', 'a0', ramp(f, W('B2', 1, 'Milk'), 12)),
+    ...['a1', 'a2', 'a3'].map((n) => show('B2', n, ramp(f, W('B2', 1, 'Rice'), 12))),
+    hot('B2', 'a1', win(f, W('B2', 1, 'Rice'), at('B2', 2), 10), BLUE),
+    edge('B2', 'L_b0_a0_0', ramp(f, W('B2', 2, 'matches'), 18)), edge('B2', 'L_b2_a2_0', ramp(f, W('B2', 2, 'matches'), 18)),
+    edge('B2', 'L_b1_a1_0', ramp(f, W('B2', 2, 'matches'), 18), PINK, 3 * ramp(f, W('B2', 2, 'gets'), 12)),
+    elabel('B2', 'L_b1_a1_0', ramp(f, W('B2', 2, 'Apples'), 12)),
+    hot('B2', 'a1', ramp(f, W('B2', 2, "that's"), 12)),
+    `#d-B2 marker path{fill:${PINK} !important;stroke:${PINK} !important}`,
+    `#d-B2 .edgeLabels p{color:#FFE3EE !important}`,
+  ].join('\n');
+  return <DiagramCard o={o} title={<>Index as key: {grad('what React matches')}</>} name="B2" css={css}
+    caption={<>index keys follow the <b style={{color: PINK}}>position</b>, not the item</>} capO={ramp(f, at('B2', 3), 12)} />;
+};
 const B4: Part = (f, o) => {
   const css = [
     cluster('B4', 'BEFORE', ramp(f, at('B4', 0) + 10, 14)),
-    cluster('B4', 'AFTER', ramp(f, at('B4', 2), 14)),
-    show('B4', 'b0', ramp(f, at('B4', 1), 12)), show('B4', 'b1', ramp(f, W('B4', 1, 'Apples'), 12)), show('B4', 'b2', ramp(f, at('B4', 1), 12)),
-    hot('B4', 'b1', ramp(f, W('B4', 1, 'two'), 12)),
-    show('B4', 'a0', ramp(f, W('B4', 2, 'Milk'), 12)),
-    ...['a1', 'a2', 'a3'].map((n) => show('B4', n, ramp(f, W('B4', 2, 'Every'), 12))),
-    edge('B4', 'L_b0_a0_0', ramp(f, W('B4', 3, 'key'), 18)), edge('B4', 'L_b2_a2_0', ramp(f, W('B4', 3, 'key'), 18)),
-    edge('B4', 'L_b1_a1_0', ramp(f, W('B4', 3, 'key'), 18), PINK, 3 * ramp(f, W('B4', 3, 'key', 1), 12)),
-    elabel('B4', 'L_b1_a1_0', ramp(f, W('B4', 3, 'Apples'), 12)),
-    hot('B4', 'a1', ramp(f, W('B4', 3, 'Rice'), 12)),
-    `#d-B4 marker path{fill:${PINK} !important;stroke:${PINK} !important}`,
-    `#d-B4 .edgeLabels p{color:#FFE3EE !important}`,
+    ...['br', 'ba', 'bb'].map((n) => show('B4', n, ramp(f, W('B4', 0, 'key'), 12))),
+    hot('B4', 'ba', ramp(f, W('B4', 0, 'key'), 12), AMBER),
+    cluster('B4', 'AFTER', ramp(f, at('B4', 1), 14)),
+    show('B4', 'an', ramp(f, W('B4', 1, 'Milk'), 12)),
+    ...['ar', 'aa', 'ab'].map((n) => show('B4', n, ramp(f, W('B4', 1, 'Rice'), 12))),
+    edge('B4', 'L_br_ar_0', ramp(f, W('B4', 1, 'matches'), 18)),
+    edge('B4', 'L_ba_aa_0', ramp(f, W('B4', 1, 'Apples', 1), 18), GREEN, 2),
+    edge('B4', 'L_bb_ab_0', ramp(f, W('B4', 1, 'Bread', 1), 18)),
+    elabel('B4', 'L_ba_aa_0', ramp(f, W('B4', 1, 'Apples', 1), 12)),
+    hot('B4', 'aa', ramp(f, W('B4', 1, 'Apples', 1), 12), AMBER),
+    hot('B4', 'an', ramp(f, W('B4', 1, 'never'), 12), GREEN),
+    `#d-B4 marker path{fill:${GREEN} !important;stroke:${GREEN} !important}`,
   ].join('\n');
-  return <DiagramCard o={o} title={<>Index as key: {grad('what React matches')}</>} name="B4" css={css}
-    caption={<>index keys follow the <b style={{color: PINK}}>position</b>, not the item</>} capO={ramp(f, at('B4', 4), 12)} />;
+  return <DiagramCard o={o} title={<>id as key: {grad('the state follows the item')}</>} name="B4" css={css}
+    caption={<>id keys follow the <b style={{color: GREEN}}>item</b></>} capO={ramp(f, at('B4', 2), 12)} />;
 };
-const B6: Part = (f, o) => {
+const D7: Part = (f, o) => {
   const css = [
-    cluster('B6', 'BEFORE', ramp(f, at('B6', 0) + 10, 14)),
-    ...['br', 'ba', 'bb'].map((n) => show('B6', n, ramp(f, at('B6', 1), 12))),
-    hot('B6', 'ba', ramp(f, W('B6', 1, 'two'), 12), AMBER),
-    cluster('B6', 'AFTER', ramp(f, at('B6', 2), 14)),
-    show('B6', 'an', ramp(f, W('B6', 2, 'Milk'), 12)),
-    ...['ar', 'aa', 'ab'].map((n) => show('B6', n, ramp(f, W('B6', 2, 'other'), 12))),
-    edge('B6', 'L_ba_aa_0', ramp(f, W('B6', 2, 'Apples'), 18), GREEN, 2),
-    edge('B6', 'L_br_ar_0', ramp(f, W('B6', 2, 'Rice'), 18)),
-    edge('B6', 'L_bb_ab_0', ramp(f, W('B6', 2, 'Bread'), 18)),
-    elabel('B6', 'L_ba_aa_0', ramp(f, W('B6', 2, 'Apples', 1), 12)),
-    hot('B6', 'aa', ramp(f, W('B6', 2, 'Apples', 1), 12), AMBER),
-    hot('B6', 'an', ramp(f, W('B6', 2, 'Milk', 1), 12), GREEN),
-    `#d-B6 marker path{fill:${GREEN} !important;stroke:${GREEN} !important}`,
+    cluster('D7', 'NOKEY', ramp(f, W('D7', 0, 'left'), 14)),
+    show('D7', 'p1', ramp(f, W('D7', 0, 'left'), 12)),
+    span('D7', 'chg', ramp(f, W('D7', 0, 'prop'), 12), '#FFFFFF'),
+    span('D7', 'kept', ramp(f, W('D7', 0, 'stay'), 12), AMBER),
+    hot('D7', 'p1', ramp(f, W('D7', 0, 'stay'), 12), AMBER),
+    cluster('D7', 'WITHKEY', ramp(f, W('D7', 0, 'right'), 14)),
+    show('D7', 'old', ramp(f, W('D7', 0, 'right'), 12) * (1 - 0.55 * ramp(f, W('D7', 0, 'clears'), 14))),
+    span('D7', 'removed', ramp(f, W('D7', 0, 'clears'), 12), RED),
+    show('D7', 'new', ramp(f, W('D7', 0, 'creates'), 12)),
+    span('D7', 'fresh', ramp(f, W('D7', 0, 'creates'), 12), GREEN),
+    hot('D7', 'new', ramp(f, W('D7', 0, 'creates'), 12), GREEN),
+    edge('D7', 'L_old_new_0', ramp(f, W('D7', 0, 'changes'), 18)),
+    elabel('D7', 'L_old_new_0', ramp(f, W('D7', 0, 'changes'), 12)),
   ].join('\n');
-  return <DiagramCard o={o} title={<>id as key: {grad('the state follows the item')}</>} name="B6" css={css}
-    caption={<>id keys follow the <b style={{color: GREEN}}>item</b></>} capO={ramp(f, at('B6', 3), 12)} />;
-};
-const D5: Part = (f, o) => {
-  const css = [
-    cluster('D5', 'NOKEY', ramp(f, at('D5', 1), 14)),
-    show('D5', 'p1', ramp(f, at('D5', 1), 12)),
-    span('D5', 'chg', ramp(f, W('D5', 1, 'changes'), 12), '#FFFFFF'),
-    span('D5', 'kept', ramp(f, W('D5', 1, 'keeps'), 12), AMBER),
-    hot('D5', 'p1', ramp(f, W('D5', 1, 'keeps'), 12), AMBER),
-    cluster('D5', 'WITHKEY', ramp(f, at('D5', 2), 14)),
-    show('D5', 'old', ramp(f, at('D5', 2), 12) * (1 - 0.55 * ramp(f, W('D5', 2, 'deletes'), 14))),
-    span('D5', 'removed', ramp(f, W('D5', 2, 'deletes'), 12), RED),
-    show('D5', 'new', ramp(f, W('D5', 2, 'makes'), 12)),
-    span('D5', 'fresh', ramp(f, W('D5', 2, 'makes'), 12), GREEN),
-    hot('D5', 'new', ramp(f, W('D5', 2, 'empty'), 12), GREEN),
-    edge('D5', 'L_old_new_0', ramp(f, W('D5', 2, 'changes'), 18)),
-    elabel('D5', 'L_old_new_0', ramp(f, W('D5', 2, 'changes'), 12)),
-  ].join('\n');
-  return <DiagramCard o={o} title={<>A key on a component: {grad('reset its state')}</>} name="D5" css={css}
-    caption={<>a new key = a new component, with <b style={{color: GREEN}}>fresh state</b></>} capO={ramp(f, at('D5', 3), 12)} />;
+  return <DiagramCard o={o} title={<>Same position, {grad('different key')}</>} name="D7" css={css}
+    caption={<>a new key = a new component, with <b style={{color: GREEN}}>fresh state</b> · the key is its <b>identity</b></>} capO={ramp(f, at('D7', 1), 12)} />;
 };
 const Z1: Part = (f, o) => {
   const css = [
     show('Z1', 'K', ramp(f, at('Z1', 1), 12)),
     show('Z1', 'I', ramp(f, at('Z1', 2), 12)), edge('Z1', 'L_K_I_0', ramp(f, at('Z1', 2), 18)),
     show('Z1', 'R', ramp(f, W('Z1', 2, 'random'), 12)), edge('Z1', 'L_K_R_0', ramp(f, W('Z1', 2, 'random'), 18)),
-    show('Z1', 'D', ramp(f, W('Z1', 2, 'best'), 12)), edge('Z1', 'L_K_D_0', ramp(f, W('Z1', 2, 'best'), 18)),
+    show('Z1', 'D', ramp(f, W('Z1', 2, 'good'), 12)), edge('Z1', 'L_K_D_0', ramp(f, W('Z1', 2, 'good'), 18)),
     show('Z1', 'N', ramp(f, at('Z1', 3), 12)), edge('Z1', 'L_K_N_0', ramp(f, at('Z1', 3), 18)),
   ].join('\n');
-  return <DiagramCard o={o} title="Keys in one picture" name="Z1" css={css} />;
+  return <DiagramCard o={o} title="Keys in one picture" name="Z1" css={css}
+    caption={<>Good luck with your interview!</>} capO={ramp(f, at('Z1', 4), 12)} />;
+};
+const Q7: Part = (f, o) => {
+  const a = at('Q7', 1);
+  const css = [
+    cluster('Q7', 'RR', ramp(f, W('Q7', 1, 'reuse'), 14)), show('Q7', 'r1', ramp(f, W('Q7', 1, 'reuse'), 12)), show('Q7', 'r2', ramp(f, W('Q7', 1, 'reuse'), 12)),
+    edge('Q7', 'L_r1_r2_0', ramp(f, W('Q7', 1, 'reuse'), 18), GREEN, 2), elabel('Q7', 'L_r1_r2_0', ramp(f, W('Q7', 1, 'reuse'), 12)),
+    cluster('Q7', 'RM', ramp(f, W('Q7', 1, 'remounting'), 14)), show('Q7', 'm1', ramp(f, W('Q7', 1, 'remounting'), 12)), show('Q7', 'm2', ramp(f, W('Q7', 1, 'remount'), 12)),
+    edge('Q7', 'L_m1_m2_0', ramp(f, W('Q7', 1, 'remount'), 18), RED, 2), elabel('Q7', 'L_m1_m2_0', ramp(f, W('Q7', 1, 'remount'), 12)),
+  ].join('\n');
+  return (
+    <AbsoluteFill style={{opacity: o}}>
+      <div style={{position: 'absolute', left: 30, top: 24, width: 1860, height: 966, borderRadius: 14, background: 'radial-gradient(1200px 700px at 50% 40%, #12203A 0%, #0A1222 70%)', boxShadow: shadow}} />
+      <div style={{position: 'absolute', left: 120, top: 70, fontFamily: FONT, fontSize: 32, fontWeight: 700, color: K.dim}}>Interview question 7 of 7</div>
+      <div style={{position: 'absolute', left: 120, top: 120, fontFamily: FONT, fontSize: 54, fontWeight: 700, color: T, opacity: ramp(f, at('Q7', 0), 12)}}>“Does a key make the list faster?”</div>
+      <div style={{position: 'absolute', left: 120, top: 230, opacity: ramp(f, a, 12)}}>
+        <Chip o={1} size={36}>Compared to a random key, yes. But a key does not stop re-renders.</Chip>
+      </div>
+      <div style={{position: 'absolute', left: 260, top: 330, width: 1400, height: 470}}><Mermaid name="Q7" css={css} w={1400} h={470} /></div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 860, textAlign: 'center', fontFamily: FONT, fontSize: 38, color: '#B9D3FF', opacity: ramp(f, W('Q7', 1, 'remember'), 12)}}>
+        re-rendering ≠ <b style={{color: '#FFFFFF'}}>remounting</b>
+      </div>
+    </AbsoluteFill>
+  );
 };
 
 const ans = (id: string, b: number, words: [string, number?][], txt: string[]): [number, string][] => words.map(([w, n], i) => [W(id, b, w, n ?? 0), txt[i]]);
 const Q = (n: number, question: string, answer: string, notes: [number, string][]): Part => (f, o) => (
-  <QuestionCard f={f} opacity={o} n={n} of={8} question={question} qAt={at(`Q${n}`, 0)} answer={answer} aAt={at(`Q${n}`, 1)} notes={notes} />
+  <QuestionCard f={f} opacity={o} n={n} of={7} question={question} qAt={at(`Q${n}`, 0)} answer={answer} aAt={at(`Q${n}`, 1)} notes={notes} />
 );
 const PARTS: Record<string, Part> = {
-  A4: (f, o) => <AnswerCard f={f} opacity={o} question="Why does React need keys?" qAt={W('A4', 1, 'Why')}
-    lines={ans('A4', 2, [['When'], ['tells'], ['way'], ['Without']], [
-      'When a list changes, React renders it again and compares the new items with the old items.',
-      'The key tells React which old item each new item belongs to.',
-      'That way, React can keep the right state for each item.',
-      'Without a key: a warning, and React matches the items by their position.'])} />,
+  A7: (f, o) => <AnswerCard f={f} opacity={o} question="Why does React need keys?" qAt={W('A7', 0, 'why')}
+    lines={ans('A7', 1, [['keys'], ['when'], ['so'], ['without']], [
+      'Keys help React identify each item in a list.',
+      'When the list re-renders, React matches the new items with the old items by their key.',
+      'So each item keeps its own state, even when the list changes.',
+      'Without keys, React matches the items by their position, and state can move to the wrong item.'])} />,
+  B2,
   B4,
-  B6,
-  B8: (f, o) => <AnswerCard f={f} opacity={o} question="Why should we not use the index as a key?" qAt={at('B8', 1)}
-    lines={ans('B8', 2, [['belongs'], ['add'], ['So'], ['shows'], ["That's"], ['safe']], [
+  B6: (f, o) => <AnswerCard f={f} opacity={o} size={33} question="Why should we not use the index as a key?" qAt={W('B6', 0, 'why')}
+    lines={ans('B6', 1, [['index'], ['when'], ['matches'], ["that's"], ['safe']], [
       'The index belongs to a position, not to an item.',
-      'Add an item at the top: the items move, but the keys stay with the positions.',
-      'React matches the wrong items, and the state stays on the wrong row.',
-      'React shows no warning for this bug.',
-      'So I use a stable id from my data.',
-      'The index is only safe when you never add, delete or move items.'])} />,
-  C6: (f, o) => <AnswerCard f={f} opacity={o} question="What makes a good key?" qAt={at('C6', 0)}
-    lines={ans('C6', 1, [['good'], ['best'], ['If'], ["don't"]], [
-      'Unique among its siblings, and the same on every render.',
-      'The best key: an id from my data.',
-      'New item in the browser? Create its id once, when the item is made.',
-      'Not Math.random() in render: new keys every render → rows made again, state lost.'])} />,
-  D5,
-  D6: (f, o) => <AnswerCard f={f} opacity={o} question="How do you reset a component's state?" qAt={at('D6', 1)}
-    lines={ans('D6', 2, [['keeps'], ['If'], ['When'], ['useful']], [
-      'React keeps the state while the same component stays at the same position.',
-      'For fresh state, I give the component a key, like the id of the selected item.',
-      'Key changes → React starts a new component, and the old state is gone.',
-      'Useful when a text box should start empty for each item.'])} />,
-  Q0: (f, o) => <TitleOnlyCard f={f} opacity={o} title="Interview questions" sub="Answer each one in your mind first" subAt={at('Q0', 1)} />,
+      'When I add an item at the top, the other items move. But their keys stay with the positions.',
+      'React matches the wrong items, and state can appear on the wrong row. React shows no warning for this.',
+      "That's why I use a stable ID from my data.",
+      'The index is only safe when each item always stays at the same position, like in a fixed list. When items can move, I use a stable ID.'])} />,
+  C6: (f, o) => <AnswerCard f={f} opacity={o} question="What makes a good key?" qAt={W('C6', 0, 'what')}
+    lines={ans('C6', 1, [['good'], ['best'], ['if'], ['never'], ['creates']], [
+      'A good key is unique among its siblings, and it stays the same on every render.',
+      'The best key is an ID from my data.',
+      'If I create items in the browser, I generate the ID once, when I create the item.',
+      'I never use Math.random() in the render, because then the keys change on every render.',
+      'React creates all the rows again, and they lose their state.'])} />,
+  D7,
+  D8: (f, o) => <AnswerCard f={f} opacity={o} question="How do you reset a component's state?" qAt={W('D8', 0, 'how')}
+    lines={ans('D8', 1, [['preserves'], ['if'], ['example'], ['when'], ['useful']], [
+      "React preserves a component's state while the same component stays at the same position.",
+      'If I want fresh state, I give the component a key.',
+      'For example, I use the ID of the selected item.',
+      'When the key changes, React creates a new component, and the old state is gone.',
+      'This is useful when a form should start empty for each item.'])} />,
+  Q0: (f, o) => <TitleOnlyCard f={f} opacity={o} title="Interview questions" sub="Try to answer each one yourself first" subAt={W('Q0', 0, 'try')} />,
   Q1: Q(1, 'What happens if you forget the key?', 'A console warning, and React uses the index.',
-    [[W('Q1', 1, 'same'), 'Same bugs as an index key: the state can stay on the wrong item.']]),
-  Q2: Q(2, 'When is it okay to use the index as a key?', 'Only when you never add, delete or move items in the list.',
-    [[W('Q2', 1, 'fixed'), 'A fixed list in your code is a good example.'], [W('Q2', 1, 'every'), 'In every other case: a stable id.']]),
-  Q3: Q(3, 'Can I use Math.random() or crypto.randomUUID() as a key?', 'Not in render.',
-    [[W('Q3', 1, 'If'), 'A new key every render → rows made again, state lost.'], [W('Q3', 1, 'But'), 'Create the id once, when the item is created.']]),
-  Q4: Q(4, 'Must a key be unique in the whole app?', 'No: only among siblings (inside one list).',
-    [[W('Q4', 1, 'Two'), 'Two different lists can use the same keys.']]),
-  Q5: Q(5, 'Can a component read its own key?', 'No: key is not passed as a prop.',
-    [[W('Q5', 1, 'Then'), 'Pass the id as its own prop: id={item.id}']]),
-  Q6: Q(6, 'In a map, I return two elements in a short fragment. Where do I put the key?', '<Fragment key={item.id}>',
-    [[at('Q6', 1), 'A fragment groups elements and adds no element to the page.'], [W('Q6', 1, 'cannot'), 'The short form <> … </> cannot take a key.'],
-      [W('Q6', 1, 'import'), "import { Fragment } from 'react'"]]),
-  Q7: Q(7, 'Why did my text box keep the old text when the data changed?', 'Same position + same component = state kept.',
-    [[W('Q7', 1, 'If'), 'To start fresh: add key={item.id} to the component.']]),
-  Q8: Q(8, 'Does a key make the list faster?', 'Not by itself.',
-    [[W('Q8', 1, 'But'), 'Stable keys: React keeps and moves rows, and creates only new ones.'], [W('Q8', 1, 'random'), 'Random keys: React creates every row again (slow).']]),
+    [[W('Q1', 1, 'same'), 'The same bug as an index key: when items move, state can stay on the wrong item.']]),
+  Q2: Q(2, 'Can I use Math.random() or crypto.randomUUID() as a key?', 'Not inside the render.',
+    [[W('Q2', 1, 'if'), 'A new key every render → every row is created again and loses its state.'], [W('Q2', 1, 'but'), 'Call crypto.randomUUID() once, when you create the item.']]),
+  Q3: Q(3, 'Must a key be unique in the whole app?', 'No. Only among its siblings (inside one list).',
+    [[W('Q3', 1, 'two'), 'A fruit list and a drink list can both have the key 1.']]),
+  Q4: Q(4, 'Can a component read its own key?', 'No. React does not pass key as a prop.',
+    [[W('Q4', 1, 'if'), 'Need the id? Pass it as its own prop: id={item.id}']]),
+  Q5: Q(5, 'In a map, I return two elements inside an empty tag. Where does the key go?', 'On <Fragment key={item.id}>',
+    [[W('Q5', 1, 'short'), 'The short form <> … </> cannot take a key.'], [W('Q5', 1, 'import'), "import { Fragment } from 'react'"]]),
+  Q6: Q(6, 'Why did my input box keep the old text when the data changed?', 'Same position + same component = state kept.',
+    [[W('Q6', 1, 'if'), 'To start fresh: give the component a key, like key={item.id}']]),
+  Q7,
   Z1,
 };
 const ORDER = timing.scenes.map((s) => s.id);
@@ -451,7 +563,7 @@ const Parts: React.FC = () => {
   if (!isPart(id)) return null;
   const runFrom = clock.scene(ORDER[a]).from;
   const runEnd = end(ORDER[z]);
-  const lastRun = z === ORDER.length - 1; // the video ends on the summary: no fade back
+  const lastRun = z === ORDER.length - 1;
   const bg = Math.min(fade(f, runFrom, 12), lastRun ? 1 : 1 - fade(f, runEnd - 14, 14));
   const s = clock.scene(id);
   const o = Math.min(fade(f, s.from, 12), lastRun && id === ORDER[z] ? 1 : 1 - fade(f, s.from + s.dur - 10, 10));
@@ -463,51 +575,114 @@ const Parts: React.FC = () => {
   );
 };
 
+// =====================================================================================================================
+// The opening: hook lines, the question, the weak answer, the channel line (like + subscribe), then the code link
+// =====================================================================================================================
+const HOOK: [number, string, boolean][] = [[W('S1', 0, 'fix'), 'No key warning', true], [W('S1', 0, 'clean'), 'Clean console', true], [W('S1', 0, 'serious'), 'Serious bug', false]];
+const Q_AT = W('S1', 0, 'why', 0);
+const Q2_AT = W('S1', 0, 'why', 1);
+const WEAK_AT = W('S1', 0, 'because');
+const BUG_AT = W('S1', 0, 'bug', 1);
+const CH_AT = at('S1', 1);
+const LIKE_AT = W('S1', 1, 'like');
+const SUB_AT = W('S1', 1, 'subscribe');
+const CODE_AT = W('T1', 0, 'code');
 const Opening: React.FC = () => {
   const f = useCurrentFrame();
-  if (f >= end('S1')) return null;
+  if (f >= end('T1') + 2) return null;
+  const outAll = 1 - fade(f, end('T1') - 14, 14);
+  const hookO = 1 - fade(f, Q_AT - 8, 12);
+  const qO = win(f, Q_AT, CH_AT, 12);
+  const chO = win(f, CH_AT, end('S1'), 12);
+  const tO = ramp(f, at('T1', 0), 12);
+  const press = fade(f, SUB_AT + 10, 6);
+  const hand = fade(f, SUB_AT - 14, 22);
   return (
-    <TitleCard
-      episode="React interview questions"
-      title="Why React needs keys"
-      // only what S1 says (it does not mention the interview questions; the Q part opens with its own "Interview questions" card)
-      points={['What a key does', 'Why not use the index as a key', 'What makes a good key', 'How a key resets a component']}
-      at={[at('S1', 0), W('S1', 0, 'Why'), W('S1', 1, 'Why'), W('S1', 2, 'good'), W('S1', 2, 'reset')]}
-      out={end('S1') - 12}
-    />
+    <AbsoluteFill style={{background: 'radial-gradient(1400px 900px at 30% 20%, #111A2E 0%, #0B0D12 70%)', opacity: outAll, fontFamily: FONT}}>
+      <div style={{position: 'absolute', left: 160, top: 96, fontSize: 30, fontWeight: 700, letterSpacing: 3, color: K.dim, opacity: ramp(f, at('S1', 0), 14) * (1 - chO) * (1 - tO)}}>REACT INTERVIEW QUESTIONS</div>
+      {hookO > 0 ? (
+        <div style={{position: 'absolute', left: 160, top: 300, opacity: hookO}}>
+          {HOOK.map(([a, t, good], i) => {
+            const q = ramp(f, a, 12);
+            return (
+              <div key={t} style={{display: 'flex', alignItems: 'center', gap: 34, height: 140, opacity: q, transform: `translateX(${(1 - q) * -24}px)`}}>
+                <div style={{width: 92, height: 92, borderRadius: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 58, fontWeight: 700,
+                  background: good ? 'rgba(52,211,153,0.16)' : 'rgba(248,113,113,0.18)', border: `4px solid ${good ? GREEN : RED}`, color: good ? GREEN : RED}}>{good ? '✓' : '✗'}</div>
+                <div style={{fontSize: 80, fontWeight: 700, color: good ? '#F3F5F9' : RED}}>{t}</div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+      {qO > 0 ? (
+        <div style={{position: 'absolute', left: 160, right: 160, top: 210, opacity: qO}}>
+          <div style={{fontSize: 108, fontWeight: 700, color: '#F3F5F9', lineHeight: 1.08}}>Why does React<br />need {grad('keys')}?</div>
+          <div style={{fontSize: 46, color: '#C9D2E3', marginTop: 30, opacity: ramp(f, Q2_AT, 12)}}>And why is the index sometimes a bad key?</div>
+          <div style={{marginTop: 64, display: 'flex', alignItems: 'center', gap: 24, opacity: ramp(f, WEAK_AT, 12)}}>
+            <span style={{fontSize: 48, color: RED}}>❌</span>
+            <span style={{fontSize: 46, color: K.dim, textDecoration: ramp(f, WEAK_AT + 40, 8) > 0.5 ? 'line-through' : 'none'}}>“Because React shows a warning.”</span>
+          </div>
+          <div style={{marginTop: 46, opacity: ramp(f, BUG_AT, 12)}}><Chip o={1} color={RED} size={40}>There is a real bug</Chip></div>
+        </div>
+      ) : null}
+      {chO > 0 ? (
+        <div style={{position: 'absolute', left: 160, right: 160, top: 250, opacity: chO}}>
+          <div style={{fontSize: 44, color: K.dim}}>On this channel</div>
+          <div style={{fontSize: 76, fontWeight: 700, color: '#F3F5F9', marginTop: 16, lineHeight: 1.15}}>
+            Videos on <span style={{opacity: ramp(f, W('S1', 1, 'web'), 10)}}>{grad('web development')}</span><br />
+            <span style={{opacity: ramp(f, W('S1', 1, 'AI'), 10)}}>and {grad('AI engineering')}</span>
+          </div>
+          <div style={{marginTop: 80, display: 'flex', gap: 34, alignItems: 'center', position: 'relative'}}>
+            <div style={{padding: '18px 34px', borderRadius: 40, background: ramp(f, LIKE_AT, 8) > 0.5 ? 'rgba(79,140,255,0.22)' : 'rgba(255,255,255,0.08)', border: `3px solid ${ramp(f, LIKE_AT, 8) > 0.5 ? BLUE : 'rgba(255,255,255,0.2)'}`,
+              fontSize: 40, fontWeight: 700, color: '#FFFFFF', transform: `scale(${1 + 0.12 * win(f, LIKE_AT, LIKE_AT + 16, 6)})`, opacity: ramp(f, LIKE_AT - 10, 10)}}>👍  Like</div>
+            <div style={{padding: '18px 40px', borderRadius: 40, background: press > 0.5 ? '#3A3F4B' : '#E02424', fontSize: 40, fontWeight: 700, color: '#FFFFFF', opacity: ramp(f, SUB_AT - 20, 10),
+              transform: `scale(${1 - 0.06 * win(f, SUB_AT + 8, SUB_AT + 16, 3)})`}}>{press > 0.5 ? 'Subscribed  🔔' : 'Subscribe'}</div>
+            <svg width={44} height={52} viewBox="0 0 17 20" style={{position: 'absolute', left: 360 + 120 * (1 - hand), top: 70 + 90 * (1 - hand), opacity: win(f, SUB_AT - 14, SUB_AT + 40, 8), filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.45))'}}>
+              <path d="M1 1 L1 15.5 L4.6 12.2 L7.2 18.2 L9.6 17.2 L7.1 11.3 L12.2 11.3 Z" fill="#fff" stroke="#111" strokeWidth={1.1} strokeLinejoin="round" />
+            </svg>
+          </div>
+        </div>
+      ) : null}
+      {tO > 0 ? (
+        <div style={{position: 'absolute', left: 160, right: 160, top: 300, opacity: tO}}>
+          <div style={{fontSize: 30, fontWeight: 700, letterSpacing: 3, color: K.dim}}>REACT INTERVIEW QUESTIONS</div>
+          <div style={{fontSize: 112, fontWeight: 700, color: '#F3F5F9', marginTop: 14}}>Why React needs {grad('keys')}</div>
+          <div style={{height: 5, width: 160, background: BLUE, borderRadius: 3, marginTop: 36}} />
+          <div style={{marginTop: 60, opacity: ramp(f, CODE_AT, 12)}}><Chip o={1} size={40}>Code: link in the description  ↓</Chip></div>
+        </div>
+      ) : null}
+    </AbsoluteFill>
   );
 };
 
 // =====================================================================================================================
-// Labels (one at a time): the topic of each part, the code link, the keys; the pause prompt
+// Labels (one at a time): the pause prompt, the silent typing labels, the topic of each part
 // =====================================================================================================================
-const LABELS: Span<string>[] = [
-  {from: W('T1', 1, 'link'), to: at('T1', 2), v: 'Starter code: link in the description'},
-  {from: at('A1', 0), to: consoleOpen - 20, v: 'Why does React need keys?'},
-  {from: consoleOpen - 20, to: W('A1', 1, 'reload'), v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
-  {from: W('A1', 1, 'reload'), to: W('A1', 1, 'reload') + 50, v: '⌘ R   /   Ctrl + R'},
+type L = {from: number; to: number; v: string};
+const PAUSES: L[] = PAUSE_AT.map(([id, beat, next]) => ({from: W(id, beat, 'pause'), to: at(next, 0), v: '⏸  Pause and think'}));
+const TYPING: L[] = (REC.labels ?? []).map((x) => ({from: x.from, to: x.to, v: x.text}));
+const LABELS: L[] = [
+  {from: at('A1', 0), to: DT_OPEN - 4, v: 'Why does React need keys?'},
+  {from: DT_OPEN - 4, to: DT_OPEN + 80, v: '⌥ ⌘ J   /   Ctrl + Shift + J'},
+  {from: at('A6', 2), to: end('A6') - 4, v: 'no key = React matches by position'},
   {from: at('B1', 0), to: at('B1', 1), v: 'Why not use the index as a key?'},
   {from: at('C1', 0), to: at('C1', 1), v: 'What makes a good key?'},
-  {from: at('D1', 0), to: at('D1', 1), v: 'How do you reset state with a key?'},
+  {from: at('D1', 0), to: at('D1', 2), v: 'How do you reset state with a key?'},
 ];
-const PAUSE_LABEL = '⏸  Pause and think';
-const PAUSES: Span<string>[] = PAUSE_AT.map(([id, beat, next]) => ({from: W(id, beat, 'Pause'), to: at(next, 0), v: PAUSE_LABEL}));
 const labelAt = (f: number) => {
-  const s = PAUSES.find((x) => f >= x.from && f < x.to) ?? LABELS.find((x) => f >= x.from && f < x.to);
+  const s = PAUSES.find((x) => f >= x.from && f < x.to) ?? TYPING.find((x) => f >= x.from && f < x.to) ?? LABELS.find((x) => f >= x.from && f < x.to);
   if (!s) return null;
   return {text: s.v, opacity: Math.min(fade(f, s.from, 8), 1 - fade(f, s.to - 8, 8))};
 };
-void active;
 
-const VOICE = 'lessons/E03I/voice.wav';
+const VOICE = 'lessons/E03I/voice-final.wav';
 export const E03I: React.FC = () => {
   const f = useCurrentFrame();
-  const lab = labelAt(f);
+  const lab = f >= end('T1') ? labelAt(f) : null;
   return (
     <Desk>
       {!timing.provisional && <Audio src={staticFile(VOICE)} />}
       <Screens />
-      <Cards />
       <Parts />
       <Opening />
       {lab ? <Label text={lab.text} opacity={lab.opacity} /> : null}
