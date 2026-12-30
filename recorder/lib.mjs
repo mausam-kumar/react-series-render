@@ -67,6 +67,7 @@ export class Screencast {
   async start() {
     this.cdp = await this.page.context().newCDPSession(this.page);
     this.cdp.on('Page.screencastFrame', async (ev) => {
+      if (this.stopped) return; // a frame still in flight after stop(): its folder may be gone already
       const i = this.frames.length;
       const file = path.join(this.dir, `${String(i).padStart(6, '0')}.${this.format === 'png' ? 'png' : 'jpg'}`);
       fs.writeFileSync(file, Buffer.from(ev.data, 'base64'));
@@ -82,6 +83,7 @@ export class Screencast {
   }
   async stop() {
     this.t1 = Date.now() / 1000;
+    this.stopped = true;
     try { await this.cdp.send('Page.stopScreencast'); } catch {}
   }
   // Encode to constant-fps H.264 between wall-clock times a..b (seconds since start()).

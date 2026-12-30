@@ -17,7 +17,10 @@ export function makeShift(gaps) {
   };
 }
 
-export function planGaps(steps, {fixed = [], quiet = [], maxGap = 90, margin = 12, wordEnds = []} = {}) {
+// cap(p): the most frames a gap may add at quiet point p (default maxGap); used to keep gap + the natural pause there short.
+// minAfter: a gap never goes in less than this many frames after the cue of the step it waits for (the voice first names
+// the action, then the silence; typing never starts just before a silence).
+export function planGaps(steps, {fixed = [], quiet = [], maxGap = 90, margin = 12, wordEnds = [], cap = null, minAfter = 20} = {}) {
   const gaps = fixed.map((g) => ({...g}));
   // one point per pause: points closer than 20 frames are the same pause (keep the later one)
   const Q = [...new Set(quiet)].sort((a, b) => a - b).filter((p, i, arr) => i === arr.length - 1 || arr[i + 1] - p >= 20);
@@ -29,17 +32,17 @@ export function planGaps(steps, {fixed = [], quiet = [], maxGap = 90, margin = 1
     if (prev && prev.end + margin - (s.tol ?? 0) - 6 > start) { // up to 0.2 s late is fine
       let need = prev.end + margin - (s.tol ?? 0) - start;
       // quiet points strictly after the previous step's cue, at or before this cue
-      const pts = Q.filter((p) => p > prev.cue && p <= s.cue).reverse();
+      const pts = Q.filter((p) => p > prev.cue + minAfter && p <= s.cue).reverse();
       for (const p of pts) {
         if (need <= 0) break;
         const have = gaps.filter((g) => g.at === p).reduce((a, g) => a + g.dur, 0);
-        const add = Math.min(need, maxGap - have);
+        const add = Math.min(need, (cap ? cap(p) : maxGap) - have);
         if (add > 0) { gaps.push({at: p, dur: add, why: `${prev.label} → ${s.label}`}); need -= add; }
       }
       if (need > 0) {
         warn.push({need, text: `${s.label}: ${(need / 30).toFixed(1)} s at a word boundary (no pause left between "${prev.label}" and it)`});
         // no pause left: at the end of the last word before this cue (a short pause between two words, never inside a word)
-        const we = wordEnds.filter((e) => e > prev.cue && e <= s.cue).sort((a, b) => b - a)[0];
+        const we = wordEnds.filter((e) => e > prev.cue + minAfter && e <= s.cue).sort((a, b) => b - a)[0];
         gaps.push({at: we ? we + 1 : s.cue, dur: need, why: `FORCED ${prev.label} → ${s.label}`});
       }
       shift = makeShift(gaps);

@@ -168,7 +168,7 @@ const problems = [];
 const notes = [];
 let SEG = null;
 const add = (s) => { STEPS.push({seg: SEG, lead: 0, ...s}); return s; };
-const SPEED = {talk: [11, 17], fast: [16, 22], silent: [20, 25]};
+const SPEED = {talk: [11, 17], fast: [16, 24], silent: [22, 30]};
 function type(cue, label, op, {mode = 'talk', until = null, show = null} = {}) {
   return add({cue, label, kind: 'type', op, mode, until, show, est: 0});
 }
@@ -183,7 +183,7 @@ const focus = (cue, label, needle, extra = 0, nth = 0, tol = 12) => {
 const unfocus = (cue, label = 'unfocus') => add({cue, tol: 30, label, kind: 'focus', est: 4, run: E(() => V.deselect(ed.p))});
 const saveStep = (cue, want, label = 'save') => (cur === step(want) ? log(`plan: the code at ${label} ${cue} = steps-live/${want} ✓`) : problems.push(`the code at the save ${cue} is not steps-live/${want}`), add({cue, label, kind: 'save', want, est: 30, run: E(async () => { await V.save(ed.p); await sleep(700); checkFile(want); })}));
 const RELOADS = [];
-const reload = (cue, label = 'reload') => { RELOADS.push(cue); return add({cue, label, kind: 'reload', tol: 6, est: 36, run: async () => { await V.hideCursor(app.p); await app.p.reload(); }}); };
+const reload = (cue, label = 'reload', tol = 6) => { RELOADS.push(cue); return add({cue, label, kind: 'reload', tol, est: 36, run: async () => { await V.hideCursor(app.p); await app.p.reload(); }}); };
 const measureAt = (cue, name) => add({cue, label: `measure ${name}`, kind: 'measure', est: 3, run: () => measure(name)});
 // browser: the click lands on the cue (the pointer glides ~0.5 s first)
 const nameBtn = (text) => `li button:text-is("${text}")`;
@@ -207,7 +207,7 @@ seg('SA', at('L1', 0) - 15, end('A6B') + 15, () => {
   // L2: data
   type(at('L2', 0) + 8, 'import useState', opInsertTop([`import { useState } from 'react'`, '']), {mode: 'silent', until: W('L2', 0, 'Food', 1)});
   type(W('L2', 0, 'Food', 1), 'type Food', opInsertAfter(`import { useState }`, ['', 'type Food = { id: string; name: string }']), {until: at('L2', 1)});
-  type(W('L2', 1, 'state'), 'items state', opInsertAfter('function ShoppingList() {', [
+  type(at('L2', 1) + 4, 'items state', opInsertAfter('function ShoppingList() {', [
     '  const [items] = useState<Food[]>([', ...LIST(0, 3), '  ])']), {mode: 'fast', until: end('L2')});
   // L3: the list
   type(at('L3', 0) + 4, 'the ul + map', opInsertAfter('<h1>Shopping list</h1>', [
@@ -228,7 +228,7 @@ seg('SA', at('L1', 0) - 15, end('A6B') + 15, () => {
   add({cue: W('A3', 2, 'inside', 1), label: 'label: each row\'s own state', kind: 'label', est: 0, show: "each row's own state", showUntil: W('A3', 2, 'map'), run: async () => {}});
   type(W('A3', 2, 'map'), 'map returns Item', opReplace('          <li>{item.name}</li>', '<li>{item.name}</li>', '<Item item={item} />'), {until: end('A3')});
   // A4: the Add box (typed fast, short labels), handleAdd, setItems; save + reload
-  type(W('A4', 0, 'add', 0), 'Add box + button', opInsertAfter('<h1>Shopping list</h1>', [
+  type(W('A4', 0, 'add', 1), 'Add box + button', opInsertAfter('<h1>Shopping list</h1>', [
     '      <div className="add">', '        <input', '          placeholder="Add an item"', '          value={text}', '          onChange={(e) => setText(e.target.value)}', '        />',
     '        <button onClick={handleAdd}>Add to top</button>', '      </div>']), {mode: 'silent', until: W('A4', 0, 'text'), show: 'Add box + "Add to top" button'});
   type(W('A4', 0, 'text'), 'text state', opInsertAfter('  ])', [`  const [text, setText] = useState('')`]), {mode: 'silent', show: 'Add box text = state', until: at('A4', 1)});
@@ -254,9 +254,9 @@ seg('SA', at('L1', 0) - 15, end('A6B') + 15, () => {
 });
 
 seg('SB1', at('B1', 0) - 15, end('B1') + 15, () => {
-  type(W('B1', 2, 'index'), 'index + key={index}', opBoth(opInsertAt('items.map', '(item', ', index'),
-    opReplace('<Item item={item} />', ' item={item} />', '\n            key={index}\n            item={item}\n          />')), {until: W('B1', 2, 'Notice')});
-  focus(W('B1', 2, 'Notice'), 'focus <Item key>', '          <Item', 3, 0, 40);
+  type(at('B1', 2) + 6, 'index + key={index}', opBoth(opInsertAt('items.map', '(item', ', index'),
+    opReplace('<Item item={item} />', ' item={item} />', '\n            key={index}\n            item={item}\n          />')), {mode: 'fast', until: W('B1', 2, 'Notice')});
+  focus(W('B1', 2, 'Notice'), 'focus <Item key>', '          <Item', 3, 0, 50);
   saveStep(W('B1', 3, 'save', 0, true), 'L05-index');
   reload(W('B1', 3, 'reload', 0, true));
   measureAt(W('B1', 3, 'reload', 0, true) + 45, 'B1a');
@@ -286,9 +286,9 @@ seg('SB5', at('B5', 0) - 15, end('B5') + 15, () => {
 });
 
 seg('SC', at('C1', 0) - 15, end('C5') + 15, () => {
-  type(W('C1', 2, 'try'), 'key={Math.random()}', opReplace('key={item.id}', 'item.id', 'Math.random()'), {until: W('C1', 2, 'reload')});
-  saveStep(W('C1', 2, 'reload') - 24, 'L07-random', 'save (silent)');
-  reload(W('C1', 2, 'reload', 0, true));
+  type(W('C1', 2, 'change'), 'key={Math.random()}', opReplace('key={item.id}', 'item.id', 'Math.random()'), {until: W('C1', 2, 'reload')});
+  saveStep(W('C1', 2, 'random', 0, true) + 1, 'L07-random', 'save (silent)'); // after "…math dot random,"
+  reload(W('C1', 2, 'reload', 0, true), 'reload', 18);
   clickAt(W('C1', 2, 'type'), 'click Apples amount', AMOUNT, 1);
   typeApp(W('C1', 2, 'two') + 6, 'type 2 kg', '2 kg');
   measureAt(W('C1', 2, 'fine'), 'C1');
@@ -318,9 +318,10 @@ seg('SC', at('C1', 0) - 15, end('C5') + 15, () => {
 seg('SD', at('D1', 0) - 15, end('D6') + 15, () => {
   type(W('D1', 3, 'state'), 'selectedId state', opInsertAfter(`const [text, setText]`, [`  const [selectedId, setSelectedId] = useState('rice')`]), {until: W('D1', 3, 'find')});
   type(W('D1', 3, 'find'), 'selected = find', opInsertAfter('const [selectedId', ['  const selected =', '    items.find((i) => i.id === selectedId) ?? items[0]']), {until: at('D1', 4)});
-  type(W('D1', 4, "that's"), 'onSelect in the map', opInsertAfter('            item={item}', ['            onSelect={() => setSelectedId(item.id)}']), {until: W('D1', 4, 'select')});
-  type(W('D1', 4, 'select'), 'onSelect prop + param', opBoth(opInsertAt('type ItemProps', 'item: Food', '; onSelect: () => void'), opInsertAt('function Item({ item', '{ item', ', onSelect')), {mode: 'silent', until: W('D1', 4, 'button')});
-  type(W('D1', 4, 'button'), 'name button', opReplace('<span>{item.name}</span>', '<span>{item.name}</span>', '<button onClick={onSelect}>{item.name}</button>'), {until: end('D1')});
+  // the gap for this typing goes at the sentence end ("…called on select."), never inside the sentence
+  type(W('D1', 4, "that's"), 'onSelect in the map', opInsertAfter('            item={item}', ['            onSelect={() => setSelectedId(item.id)}']), {mode: 'fast', until: W('D1', 4, 'then')});
+  type(W('D1', 4, 'then'), 'name button', opReplace('<span>{item.name}</span>', '<span>{item.name}</span>', '<button onClick={onSelect}>{item.name}</button>'), {mode: 'fast', until: W('D1', 4, 'stores')});
+  type(W('D1', 4, 'stores'), 'onSelect prop + param', opBoth(opInsertAt('type ItemProps', 'item: Food', '; onSelect: () => void'), opInsertAt('function Item({ item', '{ item', ', onSelect')), {mode: 'silent', until: end('D1'), show: 'onSelect in the props'});
   type(W('D2', 0, 'ShopPanel'), 'ShopPanel', opInsertAfter('LAST', ['', 'function ShopPanel({ item }: { item: Food }) {', '  return (', '    <section>', '      <span>Where to buy {item.name}?</span>']), {mode: 'fast', until: W('D2', 0, 'input')});
   type(W('D2', 0, 'input'), 'ShopPanel input', opInsertAfter('Where to buy {item.name}?', ['      <input', '        value={where}', '        onChange={(e) => setWhere(e.target.value)}', '      />', '    </section>', '  )', '}']), {mode: 'silent', until: at('D2', 1)});
   type(W('D2', 1, 'own'), 'where state', opInsertAfter('function ShopPanel', [`  const [where, setWhere] = useState('')`]), {until: W('D2', 1, 'add')});
@@ -361,15 +362,13 @@ STEPS.forEach((s, i) => {
   const [lo, hi] = SPEED[s.mode];
   const avail = (until - s.cue) / FPS - 0.8 - s.op.size.lines * 0.34 - 0.4;
   s.cps = Math.max(lo, Math.min(hi, avail > 0 ? s.op.size.chars / avail : hi));
-  s.est = Math.round((CALDATA[s.label] ?? typeSec(s.op.size, s.cps)) * FPS);
+  const cal = CALDATA[s.label]; // used only when it was measured at this speed
+  const calSec = cal && typeof cal === 'object' && Math.abs(cal.cps - s.cps) < 0.06 ? cal.sec : null;
+  if (cal && calSec == null) notes.push(`typing-cal: ${s.label} was measured at another speed; using the model`);
+  s.est = Math.round((calSec ?? typeSec(s.op.size, s.cps)) * FPS);
   s.run = E(() => s.op.run(ed.p, s.cps, rngOf(s.label)));
 });
 
-// ---------------------------------------------------------------- the silent gaps
-const FIXED = [
-  ...PAUSE_BEATS.map(([sid, , next]) => ({at: at(next, 0) - 1, dur: 60, why: `pause beat ${sid}`})),
-  ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({at: at(`Q${n}`, 1) - 6, dur: 48, why: `Q${n}: time to answer`})),
-];
 // with the estimated timing (no word times yet): sentence ends inside a beat are quiet points too (from the script text)
 const sentencePts = [];
 if (!Object.keys(T.wt).length) {
@@ -387,6 +386,7 @@ if (!Object.keys(T.wt).length) {
 }
 // with the real voice: every silence of 0.15 s+ in voice.wav is a quiet point (cached per voice file)
 const silencePts = [];
+const SIL = [];
 const wordEnds = Object.values(T.wt).flat().map((w) => w[1]);
 if (!T.provisional) {
   const wav = `${root}/video/public/lessons/${ID}/voice.wav`;
@@ -403,10 +403,19 @@ if (!T.provisional) {
     while ((m = re.exec(txt))) sil.push([Number(m[1]), Number(m[2])]);
     fs.writeFileSync(cache, JSON.stringify(sil));
   }
-  for (const [a, b] of sil) silencePts.push(Math.round(((a + b) / 2) * FPS));
+  for (const [a, b] of sil) { silencePts.push(Math.round(((a + b) / 2) * FPS)); SIL.push([a, b]); }
   log(`${sil.length} silences in the voice`);
 }
-const plan = planGaps(STEPS.filter((s) => s.kind !== 'label' && s.kind !== 'measure'), {fixed: FIXED, quiet: T.provisional ? [...quietPoints(T.timing, T.wt), ...sentencePts] : [...silencePts, ...quietPoints(T.timing, {})], wordEnds, maxGap: 90, margin: 12});
+// ---------------------------------------------------------------- the silent gaps
+// natural silence (frames) of the voice around a point; a typing gap + that silence stays <= MAX_SIL (2.5 s)
+const MAX_SIL = 75;
+const natural = (p) => { const t = p / FPS; const x = SIL.find(([a, b]) => a <= t && t <= b); return x ? Math.round((x[1] - x[0]) * FPS) : 0; };
+const FIXED = [
+  ...PAUSE_BEATS.map(([sid, , next]) => ({at: at(next, 0) - 1, dur: 60, why: `pause beat ${sid}`})),
+  // thinking time after each question: about 2.5 s of silence in all
+  ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({at: at(`Q${n}`, 1) - 6, dur: Math.max(45, MAX_SIL - natural(at(`Q${n}`, 1) - 6)), why: `Q${n}: time to answer`})),
+];
+const plan = planGaps(STEPS.filter((s) => s.kind !== 'label' && s.kind !== 'measure'), {fixed: FIXED, quiet: T.provisional ? [...quietPoints(T.timing, T.wt), ...sentencePts] : [...silencePts, ...quietPoints(T.timing, {}).filter((p) => !natural(p))], wordEnds, maxGap: MAX_SIL, margin: 12, cap: (p) => Math.max(0, MAX_SIL - natural(p))});
 const GAPS = plan.gaps;
 const shift = makeShift(GAPS);
 const VSEGS = Object.fromEntries(Object.entries(SEGS).map(([n, s]) => [n, {a: shift(s.a), b: shift(s.b), dur: shift(s.b) - shift(s.a), voiceA: s.a, voiceB: s.b}]));
@@ -414,7 +423,7 @@ const typingGaps = GAPS.filter((g) => !/pause beat|time to answer/.test(g.why));
 log(`${STEPS.length} steps; gaps: ${GAPS.length} (${typingGaps.length} for typing, ${(typingGaps.reduce((a, g) => a + g.dur, 0) / FPS).toFixed(1)} s), all ${(GAPS.reduce((a, g) => a + g.dur, 0) / FPS).toFixed(1)} s; voice ${(T.total / FPS / 60).toFixed(2)} min → video ${(shift(T.total) / FPS / 60).toFixed(2)} min${T.provisional ? ' (ESTIMATED timing)' : ''}`);
 for (const g of typingGaps) log(`  gap ${(g.dur / FPS).toFixed(2)} s at voice ${g.at} (${(g.at / FPS).toFixed(1)} s): ${g.why}`);
 for (const w of plan.warn) (w.need > 60 ? problems : notes).push(`GAP ${w.text}`);
-for (const g of typingGaps) if (g.dur > 90) problems.push(`GAP over 3 s at ${g.at}: ${g.why}`);
+for (const g of typingGaps) { const tot = g.dur + natural(g.at); if (tot > MAX_SIL + 6) (tot > 90 ? problems : notes).push(`SILENCE ${(tot / FPS).toFixed(2)} s at ${g.at} (${(shift(g.at) / FPS).toFixed(1)} s video): ${g.why}`); }
 fs.writeFileSync(path.join(TDIR, 'gaps.json'), JSON.stringify({note: 'silent gaps put into the voice (voice frames); written by video/recorder/rec-E03I.mjs', provisional: T.provisional, voiceTotal: T.total, gaps: GAPS}, null, 1));
 
 // on-screen labels for the silent typing (video frames), the reloads, the devtools
@@ -496,7 +505,7 @@ async function setFile(want) {
   app.dp = await dctx.newPage();
   await app.dp.goto(`http://127.0.0.1:${debugPort}/devtools/inspector.html?ws=127.0.0.1:${debugPort}/devtools/page/${t.id}&panel=console`);
   await sleep(3000);
-  await app.dp.addStyleTag({content: ':root{--monospace-font-family:Menlo,monospace !important;--source-code-font-family:Menlo,monospace !important;--source-code-font-size:12.5px !important}'});
+  await app.dp.addStyleTag({content: ':root{--monospace-font-family:Menlo,monospace !important;--source-code-font-family:Menlo,monospace !important;--source-code-font-size:15px !important;--monospace-font-size:15px !important}'});
   // only what the voice talks about: no source links, no Issues counters, no "N hidden"
   await app.dp.addStyleTag({content: '.console-message-anchor{display:none !important}'});
   // headless DevTools paints its toolbar and the Filter field in the "focused window" blue: grey, as on a Mac
@@ -506,6 +515,8 @@ async function setFile(want) {
     const hide = () => {
       const walk = (r) => {
         for (const e of r.querySelectorAll('devtools-issue-counter, .console-main-toolbar > .toolbar-text.dimmed')) e.style.setProperty('display', 'none', 'important');
+        // the React DevTools tip is not part of the lesson (and the bigger console font needs its room)
+        for (const e of r.querySelectorAll('.console-message-wrapper')) if (e.textContent.includes('React DevTools')) e.style.setProperty('display', 'none', 'important');
         for (const e of r.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot);
       };
       walk(document);
@@ -575,7 +586,7 @@ async function record(name) {
     for (const st of steps) {
       const a = Date.now();
       try { await st.run(); } catch (e) { manifest.problems.push(`${name}: ${st.label}: ${e.message}`); log(`PROBLEM ${st.label}: ${e.message}`); }
-      if (st.kind === 'type') { calOut[st.label] = (Date.now() - a) / 1000; log(`${st.label}: ${calOut[st.label].toFixed(2)} s (plan ${(st.est / FPS).toFixed(2)} s)`); }
+      if (st.kind === 'type') { calOut[st.label] = {sec: (Date.now() - a) / 1000, cps: +st.cps.toFixed(2)}; log(`${st.label}: ${calOut[st.label].sec.toFixed(2)} s (plan ${(st.est / FPS).toFixed(2)} s)`); }
       await sleep(FAST ? 250 : 500);
     }
     return;
@@ -587,7 +598,8 @@ async function record(name) {
   const typed = {};
   const list = steps.map((st) => [(shift(st.cue) - st.lead - s.a) / FPS, async () => {
     const a = Date.now();
-    try { await st.run(); } catch (e) { manifest.problems.push(`${name}: ${st.label}: ${e.message}`); log(`PROBLEM ${st.label}: ${e.message}`); }
+    // a step that hangs (a stuck browser call) must not stop the whole take: give up on it after 20 s and say so
+    try { await Promise.race([st.run(), new Promise((_, rej) => setTimeout(() => rej(new Error('timed out after 20 s')), 20000))]); } catch (e) { manifest.problems.push(`${name}: ${st.label}: ${e.message}`); log(`PROBLEM ${st.label}: ${e.message}`); }
     if (st.kind === 'type') typed[st.label] = {plan: st.est / FPS, real: (Date.now() - a) / 1000};
   }, st.label]).sort((x, y) => x[0] - y[0]);
   list.push([s.dur / FPS + 0.4, async () => {}, 'end']);

@@ -25,8 +25,8 @@
  "segs": {
   "SA": {
    "a": 1416,
-   "b": 11297,
-   "dur": 9881,
+   "b": 11091,
+   "dur": 9675,
    "voiceA": 1416,
    "voiceB": 10731,
    "clips": {
@@ -34,64 +34,62 @@
     "app": "E03I-SA-app.mp4",
     "devtools": "E03I-SA-devtools.mp4"
    },
-   "late": [
-    "104.47s amount state (late 0.57s)"
-   ],
+   "late": [],
    "typed": {
     "import useState": {
-     "plan": 3.566666666666667,
-     "real": 3.274
+     "plan": 3.3,
+     "real": 3.193
     },
     "type Food": {
-     "plan": 4.8,
-     "real": 3.988
+     "plan": 4.233333333333333,
+     "real": 3.975
     },
     "items state": {
-     "plan": 9.3,
-     "real": 8.799
+     "plan": 8.666666666666666,
+     "real": 8.301
     },
     "the ul + map": {
-     "plan": 6.3,
-     "real": 5.735
+     "plan": 5.966666666666667,
+     "real": 5.704
     },
     "Item component": {
-     "plan": 9.033333333333333,
-     "real": 10.002
+     "plan": 9.966666666666667,
+     "real": 9.483
     },
     "amount state": {
-     "plan": 3.8,
-     "real": 3.676
+     "plan": 3.8666666666666667,
+     "real": 3.652
     },
     "Amount input": {
-     "plan": 7.733333333333333,
-     "real": 6.136
+     "plan": 5.7,
+     "real": 5.431
     },
     "map returns Item": {
-     "plan": 4.3,
-     "real": 3.82
+     "plan": 3.933333333333333,
+     "real": 3.65
     },
     "Add box + button": {
-     "plan": 13.033333333333333,
-     "real": 10.671
+     "plan": 9.866666666666667,
+     "real": 9.415
     },
     "text state": {
-     "plan": 3.6666666666666665,
-     "real": 3.248
+     "plan": 3.433333333333333,
+     "real": 3.192
     },
     "handleAdd": {
-     "plan": 7.5,
-     "real": 6.893
+     "plan": 6.8,
+     "real": 6.47
     },
     "setItems": {
-     "plan": 2.066666666666667,
-     "real": 1.655
+     "plan": 1.7666666666666666,
+     "real": 1.605
     }
    }
   },
   "SB1": {
-   "a": 12052,
-   "b": 13636,
-   "dur": 1584,
+   "a": 11846,
+   "b": 13416,
+   "dur": 1570,
    "voiceA": 11486,
    "voiceB": 13016,
    "clips": {
@@ -99,19 +97,17 @@
     "app": "E03I-SB1-app.mp4",
     "devtools": "E03I-SB1-devtools.mp4"
    },
-   "late": [
-    "24.10s focus <Item key> (late 1.74s)"
-   ],
+   "late": [],
    "typed": {
     "index + key={index}": {
-     "plan": 4.866666666666666,
-     "real": 5.676
+     "plan": 6.7,
+     "real": 5.069
     }
    }
   },
   "SB3": {
-   "a": 15338,
-   "b": 16636,
+   "a": 15118,
+   "b": 16416,
    "dur": 1298,
    "voiceA": 14718,
    "voiceB": 16016,
@@ -123,14 +119,14 @@
    "late": [],
    "typed": {
     "key={item.id} + remove index": {
-     "plan": 2.5,
-     "real": 4.195
+     "plan": 4.466666666666667,
+     "real": 4.143
     }
    }
   },
   "SB5": {
-   "a": 17782,
-   "b": 18800,
+   "a": 17562,
+   "b": 18580,
    "dur": 1018,
    "voiceA": 17162,
    "voiceB": 18180,
@@ -143,9 +139,9 @@
    "typed": {}
   },
   "SC": {
-   "a": 19828,
-   "b": 26380,
-   "dur": 6552,
+   "a": 19608,
+   "b": 26151,
+   "dur": 6543,
    "voiceA": 19208,
    "voiceB": 25616,
    "clips": {
@@ -153,28 +149,26 @@
     "app": "E03I-SC-app.mp4",
     "devtools": "E03I-SC-devtools.mp4"
    },
-   "late": [
-    "210.50s focus randomUUID (late 0.30s)"
-   ],
+   "late": [],
    "typed": {
     "key={Math.random()}": {
-     "plan": 3.2,
-     "real": 2.984
+     "plan": 2.7,
+     "real": 2.447
     },
     "key={item.name}": {
-     "plan": 2.8,
-     "real": 2.51
+     "plan": 2.6,
+     "real": 2.495
     },
     "key={item.id}": {
-     "plan": 2.533333333333333,
-     "real": 2.376
+     "plan": 2.466666666666667,
+     "real": 2.398
     }
    }
   },
   "SD": {
-   "a": 27161,
-   "b": 34696,
-   "dur": 7535,
+   "a": 26932,
+   "b": 34381,
+   "dur": 7449,
    "voiceA": 26397,
    "voiceB": 33522,
    "clips": {
@@ -185,44 +179,44 @@
    "late": [],
    "typed": {
     "selectedId state": {
-     "plan": 6.266666666666667,
-     "real": 5.973
+     "plan": 7,
+     "real": 5.987
     },
     "selected = find": {
-     "plan": 8.066666666666666,
-     "real": 7.766
+     "plan": 8,
+     "real": 7.749
     },
     "onSelect in the map": {
-     "plan": 5.466666666666667,
-     "real": 4.376
-    },
-    "onSelect prop + param": {
-     "plan": 3.433333333333333,
-     "real": 3.218
+     "plan": 4.8,
+     "real": 4.547
     },
     "name button": {
-     "plan": 6.333333333333333,
-     "real": 6.095
+     "plan": 5.033333333333333,
+     "real": 4.778
+    },
+    "onSelect prop + param": {
+     "plan": 3.1333333333333333,
+     "real": 2.985
     },
     "ShopPanel": {
-     "plan": 8.666666666666666,
-     "real": 8.149
+     "plan": 8.166666666666666,
+     "real": 7.75
     },
     "ShopPanel input": {
-     "plan": 6.666666666666667,
-     "real": 6.255
+     "plan": 5.966666666666667,
+     "real": 5.741
     },
     "where state": {
-     "plan": 4.233333333333333,
-     "real": 4.198
+     "plan": 4.366666666666666,
+     "real": 4.226
     },
     "<ShopPanel /> under the list": {
-     "plan": 4.733333333333333,
-     "real": 4.57
+     "plan": 4.666666666666667,
+     "real": 4.576
     },
     "key={selected.id}": {
-     "plan": 2.7666666666666666,
-     "real": 2.635
+     "plan": 2.7333333333333334,
+     "real": 2.608
     }
    }
   }
@@ -258,17 +252,17 @@
    "amountValues": [],
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
-     "y": 128.60936851501464,
+     "y": 80.06249842643737,
      "w": 746.9062225341796,
-     "h": 84.6249981880188,
+     "h": 151.1874927520752,
      "text": "Each child in a list should have a unique \"key\" prop. Check the render method of `ShoppingList`. See https://react.dev/l"
     }
    ]
@@ -303,17 +297,17 @@
    "amountValues": [],
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
-     "y": 128.60936851501464,
+     "y": 80.06249842643737,
      "w": 746.9062225341796,
-     "h": 84.6249981880188,
+     "h": 151.1874927520752,
      "text": "Each child in a list should have a unique \"key\" prop. Check the render method of `ShoppingList`. See https://react.dev/l"
     }
    ]
@@ -404,17 +398,17 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
-     "y": 128.60936851501464,
+     "y": 80.06249842643737,
      "w": 746.9062225341796,
-     "h": 84.6249981880188,
+     "h": 151.1874927520752,
      "text": "Each child in a list should have a unique \"key\" prop. Check the render method of `ShoppingList`. See https://react.dev/l"
     }
    ]
@@ -525,17 +519,17 @@
    "addValue": "Milk",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
-     "y": 128.60936851501464,
+     "y": 80.06249842643737,
      "w": 746.9062225341796,
-     "h": 84.6249981880188,
+     "h": 151.1874927520752,
      "text": "Each child in a list should have a unique \"key\" prop. Check the render method of `ShoppingList`. See https://react.dev/l"
     }
    ]
@@ -626,11 +620,11 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -740,11 +734,11 @@
    "addValue": "Milk",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -854,11 +848,11 @@
    "addValue": "Milk",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -948,11 +942,11 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1042,11 +1036,11 @@
    "addValue": "M",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1136,11 +1130,11 @@
    "addValue": "M",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1250,17 +1244,17 @@
    "addValue": "Rice",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     },
     {
      "x": 5.546874877810478,
-     "y": 128.60936851501464,
+     "y": 80.06249842643737,
      "w": 746.9062225341796,
-     "h": 105.4374981880188,
+     "h": 151.1874927520752,
      "text": "Encountered two children with the same key, `Rice`. Keys should be unique so that components maintain their identity acr"
     }
    ]
@@ -1351,11 +1345,11 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1456,11 +1450,11 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1561,11 +1555,11 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1666,11 +1660,11 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1771,11 +1765,11 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   },
@@ -1876,11 +1870,11 @@
    "addValue": "",
    "console": [
     {
-     "x": 5.546874877810478,
-     "y": 80.06249842643737,
-     "w": 746.9062225341796,
-     "h": 42.9999981880188,
-     "text": "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "text": "react-dom_client.js?v=a5d40d07:15794 Download the React DevTools for a better development experience: https://react.dev/"
     }
    ]
   }
@@ -1888,43 +1882,48 @@
  "problems": [],
  "labels": [
   {
-   "from": 4676,
-   "to": 4932,
+   "from": 4614,
+   "to": 4809,
    "text": "an Amount box"
   },
   {
-   "from": 4908,
-   "to": 5026,
+   "from": 4785,
+   "to": 4903,
    "text": "each row's own state"
   },
   {
-   "from": 5219,
-   "to": 5634,
+   "from": 5134,
+   "to": 5454,
    "text": "Add box + \"Add to top\" button"
   },
   {
-   "from": 5622,
-   "to": 5756,
+   "from": 5442,
+   "to": 5569,
    "text": "Add box text = state"
   },
   {
-   "from": 5755,
-   "to": 6004,
+   "from": 5575,
+   "to": 5803,
    "text": "new item first"
   },
   {
-   "from": 6094,
-   "to": 6180,
+   "from": 5888,
+   "to": 5965,
    "text": "to change the list"
+  },
+  {
+   "from": 28616,
+   "to": 28734,
+   "text": "onSelect in the props"
   }
  ],
  "reloads": [
-  6256,
-  13084,
-  16086,
-  20517,
-  25576
+  6050,
+  12864,
+  15866,
+  20287,
+  25347
  ],
- "devtoolsOpen": 3315,
- "gapsTotal": 1510
+ "devtoolsOpen": 3223,
+ "gapsTotal": 1278
 }

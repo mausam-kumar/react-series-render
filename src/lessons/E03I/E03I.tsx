@@ -16,7 +16,7 @@ import wordsJson from './words.json';
 import wordTimesJson from './wordtimes-final.json';
 import recJson from './rec.json';
 import {SVG} from './diagrams.gen';
-import {AnswerCard, QuestionCard, TitleOnlyCard} from './Diagrams';
+import {AnswerCard, TitleOnlyCard} from './Diagrams';
 
 type Timing = {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 type Box = {x: number; y: number; w: number; h: number};
@@ -127,6 +127,7 @@ const OUTLINES: OL[] = [
   {from: W('A1', 0, 'red'), to: end('A1') - 4, mark: 'A1', pick: (m) => warnRow(m, /unique "?key"?|key" prop/i), where: 'console', pad: 2, color: RED},
   {from: W('A6', 1, 'Rice'), to: W('A6', 1, 'Apples'), mark: 'A6', pick: (m) => m.amounts[1], where: 'app', color: AMBER},
   {from: W('A6', 1, 'Apples'), to: at('A6', 2), mark: 'A6', pick: (m) => m.amounts[2], where: 'app'},
+  ...[0, 1, 2, 3].map((i): OL => ({from: W('A6B', 0, 'item') + i * 5, to: W('A6B', 1, 'teacher') - 4, mark: 'A6', pick: (m) => m.rows[i], where: 'app', pad: 1})),
   {from: W('B1', 4, 'Rice'), to: end('B1') - 4, mark: 'B1b', pick: (m) => m.amounts[1], where: 'app', color: AMBER},
   {from: at('B3', 3), to: end('B3') - 4, mark: 'B3', pick: (m) => m.amounts[2], where: 'app', color: GREEN},
   {from: W('C3', 0, 'M'), to: W('C3', 1, 'Apples'), mark: 'C3', pick: (m) => m.add, where: 'app'},
@@ -239,7 +240,7 @@ const Classroom: React.FC<{f: number}> = ({f}) => {
   const order = [1, 2, 0]; // after the swap: seat i holds student order[i]
   return (
     <div style={{position: 'relative', height: 420, marginTop: 20}}>
-      <div style={{fontSize: 30, fontWeight: 700}}>A teacher and her class</div>
+      <div style={{fontSize: 34, fontWeight: 700}}>A teacher and her class</div>
       {[0, 1, 2].map((s) => (
         <div key={s} style={{position: 'absolute', left: 20 + s * 225, top: 250, width: 190, height: 70, borderRadius: 12, background: '#1B2130', border: `3px solid ${seat > 0.5 && tags < 0.5 ? AMBER : 'rgba(255,255,255,0.25)'}`,
           display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: MONO, fontSize: 28, color: seat > 0.5 ? '#FFFFFF' : K.dim}}>seat {s + 1}</div>
@@ -250,7 +251,7 @@ const Classroom: React.FC<{f: number}> = ({f}) => {
         return (
           <div key={n} style={{position: 'absolute', left: x + 45, top: 90, width: 100, textAlign: 'center'}}>
             <div style={{width: 100, height: 100, borderRadius: 50, background: ['#4F8CFF', '#A78BFA', '#34D399'][i], display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44, fontWeight: 700, color: '#0B1222'}}>{n[0]}</div>
-            <div style={{marginTop: 8, display: 'inline-block', padding: '2px 10px', borderRadius: 8, background: '#FFFFFF', color: '#0B1222', fontSize: 22, fontWeight: 700, opacity: tags}}>{n}</div>
+            <div style={{marginTop: 8, display: 'inline-block', padding: '2px 10px', borderRadius: 8, background: '#FFFFFF', color: '#0B1222', fontSize: 26, fontWeight: 700, opacity: tags}}>{n}</div>
           </div>
         );
       })}
@@ -263,53 +264,79 @@ const A6BPanel: React.FC<{f: number}> = ({f}) => {
   const a = at('A6B', 0);
   const o = win(f, a, end('A6B'), 12);
   if (o <= 0) return null;
-  const s1 = 1 - ramp(f, W('A6B', 1, 'teacher') - 10, 12); // siblings
+  // beat 0: the panel covers only the lower part, so the rows (the siblings) stay visible and outlined in the page
+  const full = ramp(f, W('A6B', 1, 'teacher') - 10, 14);
+  const TOP0 = CH + 345;
+  const top = Math.round(TOP0 * (1 - full));
+  const s1 = 1 - full; // siblings
   const s2 = win(f, W('A6B', 1, 'teacher'), at('A6B', 2), 12); // classroom
-  const s3 = win(f, at('A6B', 2), at('A6B', 3), 12); // type + key
-  const s4 = win(f, at('A6B', 3), at('A6B', 4), 12); // reconciliation + channel
+  const s3 = win(f, at('A6B', 2), at('A6B', 3), 12); // re-render: type + key
+  const s4 = win(f, at('A6B', 3), at('A6B', 4), 12); // reconciliation
   const s5 = ramp(f, at('A6B', 4), 12); // the answer
   const kids = ramp(f, W('A6B', 0, 'siblings'), 12);
   const tags = ramp(f, W('A6B', 1, 'name'), 12);
-  const css = [show('A6B', 'P', ramp(f, a + 6, 12)), ...['R', 'A', 'B'].map((n) => show('A6B', n, kids)), ...['kr', 'ka', 'kb'].map((n) => show('A6B', n, tags)),
-    `#d-A6B .edgePaths path{opacity:${kids}}`, `#d-A6B .edgePaths path[id*="_k"]{opacity:${tags}}`].join('\n');
+  const css = [show('A6B', 'P', ramp(f, W('A6B', 0, 'same'), 12)), ...['M', 'R', 'A', 'B'].map((n, i) => show('A6B', n, ramp(f, W('A6B', 0, 'item') + i * 5, 10))),
+    ...['km', 'kr', 'ka', 'kb'].map((n, i) => show('A6B', n, ramp(f, W('A6B', 1, 'name') + i * 5, 10))), ...['M', 'R', 'A', 'B'].map((n) => hot('A6B', n, win(f, W('A6B', 0, 'siblings'), W('A6B', 1, 'key'), 8), BLUE)),
+    `#d-A6B .edgePaths path{opacity:${ramp(f, W('A6B', 0, 'same'), 12)}}`, `#d-A6B .edgePaths path[id*="_k"]{opacity:${tags}}`].join('\n');
+  const rr = ramp(f, W('A6B', 2, 'again'), 10);
+  const mp = ramp(f, W('A6B', 2, 'map'), 10);
+  const looks = ramp(f, W('A6B', 2, 'looks'), 10);
   const rowT = ramp(f, W('A6B', 2, 'type'), 10);
   const rowK = ramp(f, W('A6B', 2, 'key', 0), 10);
   const decide = win(f, W('A6B', 2, 'decides'), at('A6B', 3), 8);
   const kept = ramp(f, W('A6B', 2, 'preserves'), 10);
   const rec = ramp(f, W('A6B', 3, 'reconciliation'), 12);
-  const vid = ramp(f, W('A6B', 3, 'full'), 12);
+  const helps = ramp(f, W('A6B', 3, 'help'), 12);
+  // the channel video: a short, separate card (only while the voice talks about it)
+  const vid = win(f, W('A6B', 3, 'full'), W('A6B', 3, 'description', 0, true) + 24, 12);
+  const step = (on: number, txt: React.ReactNode, color = T) => (
+    <div style={{display: 'flex', gap: 16, alignItems: 'baseline', fontSize: 33, lineHeight: 1.3, color, opacity: on, transform: `translateX(${(1 - on) * -14}px)`, marginTop: 18}}>{txt}</div>
+  );
   return (
-    <SidePanel o={o}>
+    <SidePanel o={o} top={top} h={BR.h - top}>
       {s1 > 0 ? (
         <div style={{opacity: s1}}>
-          <div style={{fontSize: 30, fontWeight: 700}}>Same parent = <span style={{color: '#7FB2FF'}}>siblings</span></div>
-          <div style={{marginTop: 20}}><Mermaid name="A6B" css={css} w={678} h={420} /></div>
-          <div style={{marginTop: 26, fontSize: 30, opacity: tags}}>a <b style={{color: '#7FB2FF'}}>key</b> = a name tag for each sibling</div>
+          <div style={{fontSize: 34, fontWeight: 700}}>Same parent = <span style={{color: '#7FB2FF', opacity: kids}}>siblings</span></div>
+          <div style={{marginTop: 10}}><Mermaid name="A6B" css={css} w={678} h={320} /></div>
+          <div style={{marginTop: 12, fontSize: 32, opacity: tags}}>a <b style={{color: '#7FB2FF'}}>key</b> = a name tag for each sibling</div>
         </div>
       ) : null}
       {s2 > 0 ? <div style={{position: 'absolute', left: 40, right: 40, top: 34, opacity: s2}}><Classroom f={f} /></div> : null}
       {s3 > 0 ? (
         <div style={{position: 'absolute', left: 40, right: 40, top: 34, opacity: s3}}>
-          <div style={{fontSize: 30, fontWeight: 700}}>After a re-render, for each new row React checks:</div>
-          <div style={{marginTop: 30, display: 'flex', flexDirection: 'column', gap: 22}}>
-            <Chip o={rowT} color={GREY}>1 · the component type: Item = Item ✓</Chip>
-            <Chip o={rowK} color={decide > 0 ? PINK : BLUE}>2 · the key: the same key?</Chip>
+          <div style={{fontSize: 36, fontWeight: 700}}>When state changes</div>
+          {step(rr, <><span style={{color: '#7FB2FF'}}>↻</span> ShoppingList runs again: a <b>re-render</b></>)}
+          {step(mp, <><span style={{color: '#7FB2FF'}}>↻</span> the map makes a new list of rows</>)}
+          <div style={{marginTop: 34, fontSize: 30, color: K.dim, opacity: looks}}>for each new row, React checks:</div>
+          <div style={{marginTop: 16, display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'flex-start'}}>
+            <Chip o={rowT} color={GREY} size={32}>1 · the component type: Item = Item ✓</Chip>
+            <Chip o={rowK} color={decide > 0 ? PINK : BLUE} size={32}>2 · the key: the same key?</Chip>
           </div>
-          <div style={{marginTop: 34, fontSize: 30, color: GREEN, opacity: kept}}>same key, same parent → React keeps it<br />and <b>preserves its state</b></div>
+          <div style={{marginTop: 30, fontSize: 33, color: GREEN, opacity: kept, lineHeight: 1.35}}>same key, same parent → React keeps it<br />and <b>preserves its state</b></div>
         </div>
       ) : null}
       {s4 > 0 ? (
         <div style={{position: 'absolute', left: 40, right: 40, top: 34, opacity: s4}}>
-          <div style={{fontSize: 28, color: K.dim}}>comparing the old rows with the new rows:</div>
+          <div style={{fontSize: 30, color: K.dim}}>comparing the old rows with the new rows:</div>
           <div style={{marginTop: 16, fontSize: 64, fontWeight: 700, opacity: rec}}>{grad('reconciliation')}</div>
-          <div style={{marginTop: 70, opacity: vid, transform: `translateY(${(1 - vid) * 12}px)`, display: 'flex', gap: 22, alignItems: 'center', padding: '22px 26px', borderRadius: 18,
-            background: '#141925', border: '2px solid rgba(255,255,255,0.14)'}}>
-            <div style={{width: 150, height: 90, borderRadius: 12, background: 'linear-gradient(135deg,#1E3A8A,#4F8CFF)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-              <div style={{width: 0, height: 0, borderTop: '18px solid transparent', borderBottom: '18px solid transparent', borderLeft: '30px solid #FFFFFF', marginLeft: 8}} />
+          <div style={{marginTop: 30, display: 'flex', alignItems: 'center', gap: 18, fontSize: 32, opacity: helps}}>
+            <div style={{padding: '10px 18px', borderRadius: 12, background: '#1B2130', border: '2px solid rgba(255,255,255,0.2)'}}>old rows</div>
+            <div style={{color: '#7FB2FF', fontSize: 40}}>⇄</div>
+            <div style={{padding: '10px 18px', borderRadius: 12, background: '#1B2130', border: '2px solid rgba(255,255,255,0.2)'}}>new rows</div>
+          </div>
+          <div style={{marginTop: 18, fontSize: 32, color: GREEN, opacity: helps}}>matched by <b>key</b></div>
+        </div>
+      ) : null}
+      {s4 > 0 && vid > 0 ? (
+        <div style={{position: 'absolute', left: 40, right: 40, bottom: 40, opacity: vid * s4, transform: `translateY(${(1 - vid) * 30}px)`}}>
+          <div style={{fontSize: 22, letterSpacing: 2, fontWeight: 700, color: '#FFB4B4', marginBottom: 10}}>ON THIS CHANNEL</div>
+          <div style={{display: 'flex', gap: 22, alignItems: 'center', padding: '20px 24px', borderRadius: 18, background: '#1A1414', border: '2px dashed rgba(255,120,120,0.45)'}}>
+            <div style={{width: 140, height: 84, borderRadius: 12, background: '#E02424', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
+              <div style={{width: 0, height: 0, borderTop: '16px solid transparent', borderBottom: '16px solid transparent', borderLeft: '28px solid #FFFFFF', marginLeft: 8}} />
             </div>
             <div>
-              <div style={{fontSize: 30, fontWeight: 700}}>Full video: React reconciliation</div>
-              <div style={{fontSize: 24, color: K.dim, marginTop: 6}}>on this channel · link in the description</div>
+              <div style={{fontSize: 30, fontWeight: 700}}>React reconciliation</div>
+              <div style={{fontSize: 24, color: K.dim, marginTop: 6}}>full video · link in the description</div>
             </div>
           </div>
         </div>
@@ -318,7 +345,7 @@ const A6BPanel: React.FC<{f: number}> = ({f}) => {
         <div style={{position: 'absolute', left: 40, right: 40, top: 200, opacity: s5}}>
           <div style={{fontSize: 30, color: K.dim}}>Answer 1</div>
           <div style={{fontSize: 46, fontWeight: 700, marginTop: 14, lineHeight: 1.25}}>React needs keys to {grad('identify each item')}</div>
-          <div style={{fontSize: 30, marginTop: 26, lineHeight: 1.4, opacity: ramp(f, W('A6B', 4, 'even'), 10)}}>so even when the list changes, each item keeps its old row and its state</div>
+          <div style={{fontSize: 32, marginTop: 26, lineHeight: 1.4, opacity: ramp(f, W('A6B', 4, 'even'), 10)}}>so even when the list changes, each item keeps its old row and its state</div>
         </div>
       ) : null}
     </SidePanel>
@@ -335,9 +362,9 @@ const SmallCards: React.FC<{f: number}> = ({f}) => {
       {b5 > 0 ? (
         <SidePanel o={b5}>
           <div style={{fontSize: 30, color: K.dim, fontWeight: 600}}>Index as a key</div>
-          <div style={{fontSize: 40, fontWeight: 700, marginTop: 14, lineHeight: 1.25}}>OK only if items are never added, deleted or moved</div>
+          <div style={{fontSize: 40, fontWeight: 700, marginTop: 14, lineHeight: 1.25}}>OK while each item stays at the same position</div>
           <div style={{marginTop: 40, fontSize: 32, color: RED, opacity: ramp(f, at('B5', 1), 10)}}>❌  add at the top · delete from the middle · sort</div>
-          <div style={{marginTop: 22, fontSize: 32, color: GREEN, opacity: ramp(f, at('B5', 2), 10)}}>✅  a fixed menu in your code · add only at the end</div>
+          <div style={{marginTop: 22, fontSize: 32, color: GREEN, opacity: ramp(f, at('B5', 2), 10)}}>✅  a fixed list · adding only at the end</div>
           <div style={{marginTop: 40, opacity: ramp(f, W('B5', 2, 'sure'), 10)}}><Chip o={1}>not sure? use a stable id</Chip></div>
         </SidePanel>
       ) : null}
@@ -462,7 +489,7 @@ const D7: Part = (f, o) => {
 };
 const Z1: Part = (f, o) => {
   const css = [
-    show('Z1', 'K', ramp(f, at('Z1', 1), 12)),
+    show('Z1', 'K', ramp(f, at('Z1', 0), 12)),
     show('Z1', 'I', ramp(f, at('Z1', 2), 12)), edge('Z1', 'L_K_I_0', ramp(f, at('Z1', 2), 18)),
     show('Z1', 'R', ramp(f, W('Z1', 2, 'random'), 12)), edge('Z1', 'L_K_R_0', ramp(f, W('Z1', 2, 'random'), 18)),
     show('Z1', 'D', ramp(f, W('Z1', 2, 'good'), 12)), edge('Z1', 'L_K_D_0', ramp(f, W('Z1', 2, 'good'), 18)),
@@ -496,8 +523,143 @@ const Q7: Part = (f, o) => {
 };
 
 const ans = (id: string, b: number, words: [string, number?][], txt: string[]): [number, string][] => words.map(([w, n], i) => [W(id, b, w, n ?? 0), txt[i]]);
+/** Q1–Q6: the question card, plus a small code snippet or mini-diagram on the right that builds with the voice. */
+type CL = {t: React.ReactNode; o?: number; c?: string; hl?: number; hc?: string};
+const CodeBox: React.FC<{lines: CL[]; title?: React.ReactNode; o?: number; size?: number}> = ({lines, title, o = 1, size = 27}) => (
+  <div style={{opacity: o, transform: `translateY(${(1 - o) * 12}px)`, borderRadius: 16, background: '#0D111B', border: '2px solid rgba(255,255,255,0.12)', padding: '18px 24px',
+    fontFamily: MONO, fontSize: size, lineHeight: 1.6, color: '#D4D4D4', marginBottom: 18}}>
+    {title ? <div style={{fontFamily: FONT, fontSize: 24, fontWeight: 600, color: K.dim, marginBottom: 6}}>{title}</div> : null}
+    {lines.map((l, i) => (
+      <div key={i} style={{whiteSpace: 'pre', opacity: l.o ?? 1, color: l.c, borderRadius: 6, paddingLeft: 12, marginLeft: -12, background: l.hl ? `${l.hc ?? BLUE}${Math.round(0x33 * l.hl).toString(16).padStart(2, '0')}` : 'transparent',
+        boxShadow: l.hl ? `inset 4px 0 0 ${l.hc ?? BLUE}` : 'none'}}>{l.t}</div>
+    ))}
+  </div>
+);
+const Note: React.FC<{o: number; color?: string; children: React.ReactNode}> = ({o, color = K.dim, children}) => (
+  <div style={{fontFamily: FONT, fontSize: 27, color, opacity: o, marginTop: 4, marginBottom: 14}}>{children}</div>
+);
+const KeyChip: React.FC<{k: string; name: string; hot?: number}> = ({k, name, hot = 0}) => (
+  <div style={{display: 'flex', gap: 12, alignItems: 'center', padding: '10px 16px', borderRadius: 12, background: '#1B2130', marginTop: 12,
+    border: `3px solid ${hot > 0.5 ? PINK : 'rgba(255,255,255,0.18)'}`, fontFamily: FONT, fontSize: 28, color: T}}>
+    <span style={{fontFamily: MONO, color: hot > 0.5 ? PINK : '#7FB2FF', fontWeight: 700}}>key {k}</span><span>{name}</span>
+  </div>
+);
+const QCard: React.FC<{f: number; o: number; n: number; question: string; answer: string; notes: [number, string][]; visual: React.ReactNode}> = ({f, o, n, question, answer, notes, visual}) => {
+  const qA = at(`Q${n}`, 0);
+  const aA = at(`Q${n}`, 1);
+  const ao = fade(f, aA, 12);
+  return (
+    <AbsoluteFill style={{background: K.desk, opacity: o}}>
+      <div style={{position: 'absolute', left: 120, right: 120, top: 80, bottom: 80, borderRadius: 28, background: '#141925', border: '2px solid rgba(255,255,255,0.12)',
+        padding: '54px 70px', boxSizing: 'border-box', fontFamily: FONT, fontVariantLigatures: 'none', fontFeatureSettings: '"calt" 0, "liga" 0'}}>
+        <div style={{fontSize: 32, fontWeight: 700, color: K.dim, letterSpacing: 1}}>Interview question {n} of 7</div>
+        <div style={{fontSize: 50, fontWeight: 700, color: T, marginTop: 18, lineHeight: 1.2, opacity: fade(f, qA, 12)}}>“{question}”</div>
+        <div style={{display: 'flex', gap: 60, marginTop: 44}}>
+          <div style={{flex: 1}}>
+            <div style={{opacity: ao, transform: `translateY(${(1 - ao) * 10}px)`}}>
+              <span style={{display: 'inline-block', padding: '10px 26px', borderRadius: 14, background: 'rgba(79,140,255,0.18)', border: `3px solid ${BLUE}`, fontSize: 40, fontWeight: 700, color: '#FFFFFF', lineHeight: 1.3}}>{answer}</span>
+            </div>
+            {notes.map(([a, l], i) => (
+              <div key={i} style={{display: 'flex', gap: 20, fontSize: 34, lineHeight: 1.35, color: T, marginTop: 24, opacity: fade(f, a, 12)}}>
+                <span style={{color: BLUE, fontWeight: 700}}>•</span><span>{l}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{width: 640, flexShrink: 0, opacity: ao}}>{visual}</div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+const r = (f: number, a: number, d = 10) => ramp(f, a, d);
+const QV: Record<number, (f: number) => React.ReactNode> = {
+  1: (f) => {
+    const idx = r(f, W('Q1', 1, 'index'));
+    return (
+      <>
+        <div style={{opacity: r(f, W('Q1', 1, 'warning')), borderRadius: 12, background: '#2B1616', border: `2px solid ${RED}`, padding: '12px 18px', fontFamily: MONO, fontSize: 22, color: '#FFB4B4', marginBottom: 18, lineHeight: 1.45}}>
+          ⚠ Each child in a list should have a unique "key" prop.
+        </div>
+        <CodeBox title="no key in the map" lines={[{t: '{items.map((item) => ('}, {t: <>  &lt;Item<span style={{color: AMBER, opacity: idx}}> key={'{index}'}</span> item={'{item}'} /&gt;</>, hl: idx, hc: AMBER}, {t: '))}'}]} />
+        <Note o={idx} color={AMBER}>React falls back to the index</Note>
+      </>
+    );
+  },
+  2: (f) => (
+    <>
+      <CodeBox o={r(f, W('Q2', 1, 'if'))} title={<span style={{color: RED}}>❌ inside the render</span>} lines={[{t: '<Item key={Math.random()} />', hl: r(f, W('Q2', 1, 'changes')), hc: RED}]} />
+      <CodeBox o={r(f, W('Q2', 1, 'but'))} title={<span style={{color: GREEN}}>✅ once, in handleAdd</span>} lines={[{t: 'const item = {'}, {t: '  id: crypto.randomUUID(),', hl: r(f, W('Q2', 1, 'once')), hc: GREEN}, {t: '  name: text,'}, {t: '}'}]} />
+    </>
+  ),
+  3: (f) => {
+    const two = r(f, W('Q3', 1, 'two'));
+    const one = r(f, W('Q3', 1, 'one', 1));
+    const list = (title: string, items: string[], d: number) => (
+      <div style={{flex: 1, opacity: ramp(f, W('Q3', 1, 'two') + d, 10), borderRadius: 16, background: '#0D111B', border: '2px solid rgba(255,255,255,0.12)', padding: '18px 20px'}}>
+        <div style={{fontFamily: MONO, fontSize: 26, color: '#7FB2FF'}}>&lt;ul&gt; {title}</div>
+        {items.map((x, i) => <KeyChip key={x} k={String(i + 1)} name={x} hot={i === 0 ? one : 0} />)}
+      </div>
+    );
+    return (
+      <>
+        <Note o={r(f, W('Q3', 1, 'siblings'))} color={T}>unique only <b>inside one list</b></Note>
+        <div style={{display: 'flex', gap: 24, opacity: two}}>{list('fruits', ['Apple', 'Mango'], 0)}{list('drinks', ['Tea', 'Milk'], 8)}</div>
+        <Note o={one} color={GREEN}>✓ both lists can use key 1</Note>
+      </>
+    );
+  },
+  4: (f) => {
+    const no = r(f, W('Q4', 1, 'pass'));
+    const sep = r(f, W('Q4', 1, 'write'));
+    return (
+      <>
+        <CodeBox lines={[{t: <>&lt;Item <span style={{color: '#7FB2FF'}}>key={'{item.id}'}</span> item={'{item}'} /&gt;</>, hl: no, hc: '#7FB2FF'}]} size={25} />
+        <div style={{display: 'flex', alignItems: 'center', gap: 18, opacity: no, marginBottom: 18}}>
+          <div style={{fontSize: 40, color: GREY}}>↓</div>
+          <div style={{fontFamily: MONO, fontSize: 27, color: T, padding: '10px 18px', borderRadius: 12, background: '#1B2130'}}>props = {'{ item }'}</div>
+          <div style={{fontFamily: FONT, fontSize: 27, color: RED, fontWeight: 700}}>key ✗ not passed</div>
+        </div>
+        <CodeBox o={sep} title={<span style={{color: GREEN}}>✅ pass the id as its own prop</span>} size={25}
+          lines={[{t: '<Item'}, {t: '  key={item.id}'}, {t: '  id={item.id}', hl: sep, hc: GREEN}, {t: '  item={item}'}, {t: '/>'}]} />
+      </>
+    );
+  },
+  5: (f) => {
+    const short = r(f, W('Q5', 1, 'short'));
+    const long = r(f, W('Q5', 1, 'long'));
+    const imp = r(f, W('Q5', 1, 'import'));
+    const ex = r(f, W('Q5', 1, 'example'));
+    return (
+      <>
+        <CodeBox o={short} lines={[{t: <><span style={{color: RED, textDecoration: long > 0.5 ? 'line-through' : 'none'}}>&lt;&gt; … &lt;/&gt;</span><span style={{fontFamily: FONT, fontSize: 24, color: RED}}>   short form: no key</span></>}]} />
+        <CodeBox o={long} size={25} lines={[
+          {t: "import { Fragment } from 'react'", o: imp, hl: imp, hc: '#7FB2FF'},
+          {t: ' '},
+          {t: '{items.map((item) => ('},
+          {t: <>  &lt;Fragment <span style={{color: GREEN}}>key={'{item.id}'}</span>&gt;</>, hl: ex, hc: GREEN},
+          {t: '    <dt>{item.name}</dt>'},
+          {t: '    <dd>{item.note}</dd>'},
+          {t: '  </Fragment>'},
+          {t: '))}'},
+        ]} />
+      </>
+    );
+  },
+  6: (f) => {
+    const kept = r(f, W('Q6', 1, 'preserves'));
+    const key = r(f, W('Q6', 1, 'key'));
+    return (
+      <>
+        <CodeBox lines={[{t: '<ShopPanel item={selected} />', hl: kept, hc: AMBER}]} />
+        <Note o={kept} color={AMBER}>same position + same type → state kept</Note>
+        <CodeBox o={key} lines={[{t: '<ShopPanel'}, {t: '  key={selected.id}', hl: key, hc: GREEN}, {t: '  item={selected}'}, {t: '/>'}]} />
+        <Note o={key} color={GREEN}>a new key → a new component, fresh state</Note>
+      </>
+    );
+  },
+};
 const Q = (n: number, question: string, answer: string, notes: [number, string][]): Part => (f, o) => (
-  <QuestionCard f={f} opacity={o} n={n} of={7} question={question} qAt={at(`Q${n}`, 0)} answer={answer} aAt={at(`Q${n}`, 1)} notes={notes} />
+  <QCard f={f} o={o} n={n} question={question} answer={answer} notes={notes} visual={QV[n](f)} />
 );
 const PARTS: Record<string, Part> = {
   A7: (f, o) => <AnswerCard f={f} opacity={o} question="Why does React need keys?" qAt={W('A7', 0, 'why')}

@@ -1,17 +1,21 @@
-%%{init: {"flowchart": {"rankSpacing": 46, "nodeSpacing": 30, "padding": 14}, "themeVariables": {"fontSize": "26px"}}}%%
+%%{init: {"flowchart": {"rankSpacing": 50, "nodeSpacing": 26, "padding": 14}, "themeVariables": {"fontSize": "34px"}}}%%
 flowchart TB
-  P["&lt;ul&gt;  one parent: the list"]
-  R["&lt;Item&gt;  Rice"]
-  A["&lt;Item&gt;  Apples"]
-  B["&lt;Item&gt;  Bread"]
+  P["<b>&lt;ul&gt;</b>"]
+  M["&lt;Item&gt;<br/>Milk"]
+  R["&lt;Item&gt;<br/>Rice"]
+  A["&lt;Item&gt;<br/>Apples"]
+  B["&lt;Item&gt;<br/>Bread"]
+  km(["key"])
   kr(["key"])
   ka(["key"])
   kb(["key"])
+  P --- M
   P --- R
   P --- A
   P --- B
+  M --- km
   R --- kr
   A --- ka
   B --- kb
   classDef tag stroke:#4F8CFF,stroke-width:3px,fill:#0F1F3D
-  class kr,ka,kb tag
+  class km,kr,ka,kb tag

@@ -4,54 +4,49 @@
  "voiceTotal": 42875,
  "gaps": [
   {
+   "at": 2240,
+   "dur": 15,
+   "why": "type Food → items state"
+  },
+  {
    "at": 2369,
-   "dur": 43,
+   "dur": 5,
    "why": "items state → the ul + map"
   },
   {
    "at": 2463,
-   "dur": 90,
+   "dur": 31,
    "why": "items state → the ul + map"
   },
   {
    "at": 2638,
-   "dur": 34,
+   "dur": 24,
    "why": "the ul + map → save"
   },
   {
-   "at": 4300,
-   "dur": 74,
+   "at": 4189,
+   "dur": 53,
+   "why": "Item component → amount state"
+  },
+  {
+   "at": 4292,
+   "dur": 49,
    "why": "Item component → amount state"
   },
   {
    "at": 4389,
-   "dur": 35,
+   "dur": 37,
    "why": "amount state → Amount input"
   },
   {
-   "at": 4432,
-   "dur": 16,
-   "why": "Amount input → focus amount state"
-  },
-  {
    "at": 4495,
-   "dur": 90,
+   "dur": 45,
    "why": "Amount input → focus amount state"
-  },
-  {
-   "at": 5052,
-   "dur": 8,
-   "why": "Add box + button → text state"
   },
   {
    "at": 5126,
-   "dur": 90,
+   "dur": 41,
    "why": "Add box + button → text state"
-  },
-  {
-   "at": 5474,
-   "dur": 26,
-   "why": "handleAdd → focus randomUUID"
   },
   {
    "at": 6856,
@@ -59,9 +54,9 @@
    "why": "pause beat A5"
   },
   {
-   "at": 12161,
-   "dur": 47,
-   "why": "FORCED index + key={index} → focus <Item key>"
+   "at": 12059,
+   "dur": 33,
+   "why": "index + key={index} → focus <Item key>"
   },
   {
    "at": 12472,
@@ -69,13 +64,13 @@
    "why": "FORCED save → reload"
   },
   {
-   "at": 19773,
-   "dur": 47,
-   "why": "key={Math.random()} → save (silent)"
+   "at": 19827,
+   "dur": 37,
+   "why": "FORCED key={Math.random()} → save (silent)"
   },
   {
    "at": 19879,
-   "dur": 15,
+   "dur": 22,
    "why": "reload → click Apples amount"
   },
   {
@@ -85,42 +80,47 @@
   },
   {
    "at": 22553,
-   "dur": 22,
+   "dur": 16,
    "why": "key={item.name} → save"
   },
   {
-   "at": 27836,
-   "dur": 64,
-   "why": "onSelect in the map → onSelect prop + param"
+   "at": 27343,
+   "dur": 23,
+   "why": "selectedId state → selected = find"
   },
   {
    "at": 27875,
-   "dur": 38,
-   "why": "onSelect prop + param → name button"
+   "dur": 15,
+   "why": "onSelect in the map → name button"
+  },
+  {
+   "at": 27948,
+   "dur": 12,
+   "why": "name button → onSelect prop + param"
   },
   {
    "at": 28248,
-   "dur": 31,
+   "dur": 47,
    "why": "ShopPanel → ShopPanel input"
   },
   {
    "at": 28344,
-   "dur": 90,
+   "dur": 59,
    "why": "ShopPanel → ShopPanel input"
   },
   {
    "at": 28497,
-   "dur": 44,
+   "dur": 23,
    "why": "ShopPanel input → where state"
   },
   {
    "at": 28651,
-   "dur": 8,
+   "dur": 12,
    "why": "where state → <ShopPanel /> under the list"
   },
   {
    "at": 28798,
-   "dur": 15,
+   "dur": 13,
    "why": "<ShopPanel /> under the list → save"
   },
   {
@@ -135,37 +135,37 @@
   },
   {
    "at": 35586,
-   "dur": 48,
+   "dur": 75,
    "why": "Q1: time to answer"
   },
   {
    "at": 36310,
-   "dur": 48,
+   "dur": 63,
    "why": "Q2: time to answer"
   },
   {
    "at": 37093,
-   "dur": 48,
+   "dur": 52,
    "why": "Q3: time to answer"
   },
   {
    "at": 37596,
-   "dur": 48,
+   "dur": 52,
    "why": "Q4: time to answer"
   },
   {
    "at": 38339,
-   "dur": 48,
+   "dur": 50,
    "why": "Q5: time to answer"
   },
   {
    "at": 39319,
-   "dur": 48,
+   "dur": 52,
    "why": "Q6: time to answer"
   },
   {
    "at": 39967,
-   "dur": 48,
+   "dur": 75,
    "why": "Q7: time to answer"
   }
  ]
