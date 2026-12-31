@@ -1,90 +1,90 @@
 {
  "note": "silent gaps put into the voice (voice frames); written by video/recorder/rec-E04I.mjs",
  "provisional": false,
- "voiceTotal": 40522,
+ "voiceTotal": 40526,
  "gaps": [
   {
-   "at": 2657,
-   "dur": 29,
+   "at": 2621,
+   "dur": 22,
    "why": "guests state → GuestCard"
   },
   {
-   "at": 2882,
-   "dur": 45,
+   "at": 2859,
+   "dur": 30,
    "why": "GuestCard → the ul + map"
   },
   {
-   "at": 4871,
+   "at": 4853,
    "dur": 60,
    "why": "pause beat A2"
   },
   {
-   "at": 8661,
+   "at": 8643,
    "dur": 12,
    "why": "npm run build → npm run preview"
   },
   {
-   "at": 12471,
+   "at": 12437,
    "dur": 60,
    "why": "pause beat B2"
   },
   {
-   "at": 15540,
+   "at": 15469,
    "dur": 60,
    "why": "pause beat B6"
   },
   {
-   "at": 20466,
+   "at": 20373,
    "dur": 40,
    "why": "delete badgeCount → badge prop"
   },
   {
-   "at": 20594,
+   "at": 20501,
    "dur": 54,
    "why": "badge prop → {badge} in the row"
   },
   {
-   "at": 28266,
+   "at": 28270,
    "dur": 60,
    "why": "pause beat D3"
   },
   {
-   "at": 33940,
+   "at": 33944,
    "dur": 62,
    "why": "Q1: time to answer"
   },
   {
-   "at": 34621,
+   "at": 34625,
    "dur": -53,
    "why": "Q1 → Q2: trim a 3.3 s silence"
   },
   {
-   "at": 34790,
+   "at": 34794,
    "dur": 56,
    "why": "Q2: time to answer"
   },
   {
-   "at": 35319,
+   "at": 35323,
    "dur": 55,
    "why": "Q3: time to answer"
   },
   {
-   "at": 35928,
+   "at": 35932,
    "dur": 55,
    "why": "Q4: time to answer"
   },
   {
-   "at": 36495,
+   "at": 36499,
    "dur": 55,
    "why": "Q5: time to answer"
   },
   {
-   "at": 37137,
+   "at": 37141,
    "dur": 57,
    "why": "Q6: time to answer"
   },
   {
-   "at": 37720,
+   "at": 37724,
    "dur": 61,
    "why": "Q7: time to answer"
   }

@@ -33,7 +33,7 @@ export const E04IThumb: React.FC = () => (
       fontSize: 34, fontWeight: 900, color: '#fff'}}>×2</div>
     <div style={{position: 'absolute', left: 24, top: 168, fontSize: 22, fontWeight: 700, color: CYAN}}>expected 1, 2, 3:</div>
     <Badge y={200} n={2} name="Asha" />
-    <Badge y={258} n={4} name="Ravi" />
+    <Badge y={258} n={4} name="Rohan" />
     <Badge y={316} n={6} name="Meera" />
     <div style={{position: 'absolute', left: 326, top: 262, padding: '8px 16px', borderRadius: 14, background: '#FFF',
       fontSize: 32, fontWeight: 900, color: '#111', whiteSpace: 'nowrap'}}>why?</div>

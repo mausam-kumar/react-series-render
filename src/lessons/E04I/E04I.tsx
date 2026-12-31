@@ -153,20 +153,20 @@ const OUTLINES: OL[] = [
   {from: W('A6', 2, 'GuestList'), to: W('A6', 2, 'type'), mark: 'A6a', pick: (m) => logRows(m, GL)[0], where: 'console', pad: 2, color: GREEN},
   {from: W('A6', 2, 'more'), to: at('A6', 2) + Math.round((beatEnd('A6', 2) - at('A6', 2)) * 0.55), mark: 'A6b', pick: (m) => logRows(m, GL)[1], where: 'console', pad: 2, color: GREEN},
   // B1: the three guests who should get badges 1, 2, 3
-  ...rowsOL('A6c', [W('B1', 1, 'Asha'), W('B1', 1, 'Ravi'), W('B1', 1, 'Meera')], at('B1', 2), BLUE),
+  ...rowsOL('A6c', [W('B1', 1, 'Asha'), W('B1', 1, 'Rohan'), W('B1', 1, 'Meera')], at('B1', 2), BLUE),
   // B3: 2, 4, 6 — then each card again while the voice goes step by step
-  ...rowsOL('B3', [W('B3', 1, 'Asha'), W('B3', 1, 'Ravi'), W('B3', 1, 'Meera')], at('B3', 2), AMBER),
-  ...rowsOL('B3', [W('B3', 2, "Asha's")], W('B3', 2, 'Ravi'), AMBER),
-  ...rowsOL('B3', [W('B3', 2, 'Ravi')], W('B3', 2, 'Meera'), AMBER, 1),
+  ...rowsOL('B3', [W('B3', 1, 'Asha'), W('B3', 1, 'Rohan'), W('B3', 1, 'Meera')], at('B3', 2), AMBER),
+  ...rowsOL('B3', [W('B3', 2, "Asha's")], W('B3', 2, 'Rohan'), AMBER),
+  ...rowsOL('B3', [W('B3', 2, 'Rohan')], W('B3', 2, 'Meera'), AMBER, 1),
   ...rowsOL('B3', [W('B3', 2, 'Meera')], end('B3') - 4, AMBER, 2),
   // B5: 1, 2, 3 without Strict Mode; B7: 4, 5, 6 after one letter
   ...rowsOL('B5', [W('B5', 2, 'badges'), W('B5', 2, 'badges') + 5, W('B5', 2, 'badges') + 10], end('B5') - 4),
-  ...rowsOL('B7', [W('B7', 1, 'Asha'), W('B7', 1, 'Ravi'), W('B7', 1, 'Meera')], at('B7', 2), RED),
+  ...rowsOL('B7', [W('B7', 1, 'Asha'), W('B7', 1, 'Rohan'), W('B7', 1, 'Meera')], at('B7', 2), RED),
   ...rowsOL('B7', [W('B7', 2, 'four')], W('B7', 2, 'five'), RED, 0),
   ...rowsOL('B7', [W('B7', 2, 'five')], W('B7', 2, 'six'), RED, 1),
   ...rowsOL('B7', [W('B7', 2, 'six')], at('B7', 3), RED, 2),
   // C2: 1, 2, 3 with Strict Mode on, and after N
-  ...rowsOL('C2a', [W('C2', 0, 'Asha'), W('C2', 0, 'Ravi'), W('C2', 0, 'Meera')], at('C2', 1), GREEN),
+  ...rowsOL('C2a', [W('C2', 0, 'Asha'), W('C2', 0, 'Rohan'), W('C2', 0, 'Meera')], at('C2', 1), GREEN),
   ...rowsOL('C2b', [W('C2', 1, 'stay'), W('C2', 1, 'stay') + 5, W('C2', 1, 'stay') + 10], at('C2', 2), GREEN),
   // D4: two Neha rows, the duplicate-key error, the one "handleAdd ran" line above it
   ...rowsOL('D4', [W('D4', 1, 'Neha'), W('D4', 1, 'Neha') + 6], at('D4', 2), RED, 3),
@@ -381,8 +381,8 @@ const PushPanel: React.FC<{f: number}> = ({f}) => {
       {s2 > 0 ? (
         <div style={{position: 'absolute', left: 40, right: 40, top: 26, opacity: s2}}>
           <div style={{fontSize: 26, color: K.dim, fontWeight: 600}}>the same old array, both times</div>
-          {box(<><b>call 1</b>: [Asha, Ravi, Meera] <span style={{color: AMBER}}>+ Neha</span></>, AMBER, ramp(f, W('D5', 3, 'first')))}
-          {box(<><b>call 2</b>: [Asha, Ravi, Meera, Neha] <span style={{color: RED}}>+ Neha again</span></>, RED, ramp(f, W('D5', 3, 'second')))}
+          {box(<><b>call 1</b>: [Asha, Rohan, Meera] <span style={{color: AMBER}}>+ Neha</span></>, AMBER, ramp(f, W('D5', 3, 'first')))}
+          {box(<><b>call 2</b>: [Asha, Rohan, Meera, Neha] <span style={{color: RED}}>+ Neha again</span></>, RED, ramp(f, W('D5', 3, 'second')))}
           <div style={{fontSize: 25, marginTop: 16, color: GREY, opacity: ramp(f, W('D5', 3, 'ignores'))}}>one result is ignored, but the push already changed the array</div>
           <div style={{fontSize: 25, marginTop: 10, color: '#FFD0D0', opacity: ramp(f, at('D5', 4))}}>production: one call, but the bug is still there</div>
         </div>
@@ -488,7 +488,7 @@ const DiagramCard: React.FC<{o: number; title: React.ReactNode; name: string; cs
 );
 
 /** B4: two calls per card, one shared badgeCount: the value steps 0 → 6 as the calls light up. */
-const CALLS = [['asha', 'a1'], ['asha', 'a2'], ['ravi', 'r1'], ['ravi', 'r2'], ['meera', 'm1'], ['meera', 'm2']];
+const CALLS = [['asha', 'a1'], ['asha', 'a2'], ['rohan', 'r1'], ['rohan', 'r2'], ['meera', 'm1'], ['meera', 'm2']];
 const B4: Part = (f, o) => {
   const box = ramp(f, at('B4', 0) + 6, 12);
   const cards = ramp(f, W('B4', 0, 'share'), 12);
@@ -501,7 +501,7 @@ const B4: Part = (f, o) => {
   const changes = ramp(f, W('B4', 1, 'changes'), 12);
   const css = [
     show('B4', 'box', box), hot('B4', 'box', Math.max(changes, n > 0 ? 0.6 : 0), RED),
-    ...['asha', 'ravi', 'meera'].map((c) => show('B4', c, cards)),
+    ...['asha', 'rohan', 'meera'].map((c) => show('B4', c, cards)),
     ...CALLS.map(([c, k]) => show('B4', k, calls)),
     ...CALLS.map(([c, k]) => edge('B4', `L_${c}_${k}_0`, calls)),
     ...CALLS.map(([c, k], i) => edge('B4', `L_${k}_box_0`, ramp(f, stepAt(i), 10), i === cur ? AMBER : undefined, i === cur ? 3 : 0)),
@@ -575,7 +575,7 @@ const Badges: React.FC<{nums: number[]; color: string; o: number; label: string}
     <div style={{display: 'flex', gap: 14}}>
       {nums.map((n, i) => (
         <div key={i} style={{padding: '8px 18px', borderRadius: 12, background: '#1B2130', border: `3px solid ${color}`, fontFamily: FONT, fontSize: 27, fontWeight: 700, color: T}}>
-          Badge <span style={{color}}>{n}</span> · {['Asha', 'Ravi', 'Meera'][i]}
+          Badge <span style={{color}}>{n}</span> · {['Asha', 'Rohan', 'Meera'][i]}
         </div>
       ))}
     </div>

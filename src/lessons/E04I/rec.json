@@ -25,10 +25,10 @@
  "segs": {
   "SA": {
    "a": 1606,
-   "b": 9939,
-   "dur": 8333,
+   "b": 9899,
+   "dur": 8293,
    "voiceA": 1606,
-   "voiceB": 9793,
+   "voiceB": 9775,
    "clips": {
     "editor": "E04I-SA-editor.mp4",
     "app": "E04I-SA-app.mp4",
@@ -37,45 +37,45 @@
    "late": [],
    "typed": {
     "type Guest": {
-     "plan": 4.4,
-     "real": 4.011
+     "plan": 4.3,
+     "real": 3.705
     },
     "import useState": {
      "plan": 2.1666666666666665,
-     "real": 2.123
+     "real": 2.119
     },
     "guests state": {
-     "plan": 7.766666666666667,
-     "real": 7.423
+     "plan": 6.833333333333333,
+     "real": 6.277
     },
     "GuestCard": {
      "plan": 7.033333333333333,
-     "real": 6.629
+     "real": 6.66
     },
     "the ul + map": {
      "plan": 8.433333333333334,
-     "real": 7.991
+     "real": 8.064
     },
     "console.log": {
      "plan": 3.7,
-     "real": 3.46
+     "real": 3.47
     },
     "text state": {
      "plan": 4.833333333333333,
-     "real": 4.599
+     "real": 4.62
     },
     "the Add box": {
      "plan": 9.266666666666667,
-     "real": 8.828
+     "real": 8.945
     }
    }
   },
   "SB1": {
-   "a": 10635,
-   "b": 13584,
-   "dur": 2949,
-   "voiceA": 10489,
-   "voiceB": 13378,
+   "a": 10595,
+   "b": 13491,
+   "dur": 2896,
+   "voiceA": 10471,
+   "voiceB": 13307,
    "clips": {
     "editor": "E04I-SB1-editor.mp4",
     "app": "E04I-SB1-app.mp4",
@@ -85,28 +85,28 @@
    "typed": {
     "delete the log": {
      "plan": 1.5,
-     "real": 2.406
+     "real": 2.381
     },
     "let badgeCount": {
      "plan": 2.6333333333333333,
-     "real": 2.676
+     "real": 2.601
     },
     "badgeCount + 1": {
-     "plan": 3.7,
-     "real": 3.613
+     "plan": 2.5,
+     "real": 2.329
     },
     "the badge row": {
      "plan": 5.966666666666667,
-     "real": 5.634
+     "real": 5.693
     }
    }
   },
   "SB5": {
-   "a": 14158,
-   "b": 19237,
-   "dur": 5079,
-   "voiceA": 13952,
-   "voiceB": 18971,
+   "a": 14065,
+   "b": 19122,
+   "dur": 5057,
+   "voiceA": 13881,
+   "voiceB": 18878,
    "clips": {
     "editor": "E04I-SB5-editor.mp4",
     "app": "E04I-SB5-app.mp4",
@@ -116,20 +116,20 @@
    "typed": {
     "remove StrictMode": {
      "plan": 2.7666666666666666,
-     "real": 2.607
+     "real": 2.639
     },
     "StrictMode back": {
      "plan": 2.4,
-     "real": 2.195
+     "real": 2.379
     }
    }
   },
   "SC": {
-   "a": 20170,
-   "b": 22665,
-   "dur": 2495,
-   "voiceA": 19904,
-   "voiceB": 22305,
+   "a": 20055,
+   "b": 22647,
+   "dur": 2592,
+   "voiceA": 19811,
+   "voiceB": 22309,
    "clips": {
     "editor": "E04I-SC-editor.mp4",
     "app": "E04I-SC-app.mp4",
@@ -139,40 +139,40 @@
    "typed": {
     "delete badgeCount": {
      "plan": 3.7333333333333334,
-     "real": 3.137
+     "real": 3.138
     },
     "badge prop": {
      "plan": 6.5,
-     "real": 6.098
+     "real": 6.162
     },
     "{badge} in the row": {
      "plan": 2.6666666666666665,
-     "real": 2.57
+     "real": 2.545
     },
     "let badge = 0": {
      "plan": 3.3333333333333335,
-     "real": 3.224
+     "real": 3.211
     },
     "badge + 1 in the map": {
      "plan": 2.7,
-     "real": 2.636
+     "real": 2.648
     },
     "badge={badge}": {
      "plan": 3.2333333333333334,
-     "real": 3.104
+     "real": 3.092
     },
     "braces + return": {
      "plan": 2.7333333333333334,
-     "real": 2.642
+     "real": 2.661
     }
    }
   },
   "SC4": {
-   "a": 23762,
-   "b": 24496,
+   "a": 23744,
+   "b": 24478,
    "dur": 734,
-   "voiceA": 23402,
-   "voiceB": 24136,
+   "voiceA": 23406,
+   "voiceB": 24140,
    "clips": {
     "editor": "E04I-SC4-editor.mp4",
     "app": "E04I-SC4-app.mp4",
@@ -182,11 +182,11 @@
    "typed": {}
   },
   "SD": {
-   "a": 25212,
-   "b": 33074,
+   "a": 25194,
+   "b": 33056,
    "dur": 7862,
-   "voiceA": 24852,
-   "voiceB": 32654,
+   "voiceA": 24856,
+   "voiceB": 32658,
    "clips": {
     "editor": "E04I-SD-editor.mp4",
     "app": "E04I-SD-app.mp4",
@@ -196,43 +196,43 @@
    "typed": {
     "Add guest button": {
      "plan": 5.633333333333334,
-     "real": 5.452
+     "real": 5.435
     },
     "handleAdd + log": {
      "plan": 6.466666666666667,
-     "real": 6.293
+     "real": 6.294
     },
     "newGuest + name": {
      "plan": 4.7,
-     "real": 4.599
+     "real": 4.629
     },
     "id": {
      "plan": 3.466666666666667,
-     "real": 3.373
+     "real": 3.362
     },
     "setGuests((g) => {": {
      "plan": 3.066666666666667,
-     "real": 2.862
+     "real": 2.882
     },
     "push + return copy": {
      "plan": 4.633333333333334,
-     "real": 4.499
+     "real": 4.556
     },
     "setText": {
      "plan": 2.3,
-     "real": 2.133
+     "real": 2.123
     },
     ", setGuests": {
      "plan": 2.066666666666667,
-     "real": 2.016
+     "real": 2.028
     },
     "[...g, newGuest]": {
      "plan": 3.7666666666666666,
-     "real": 3.644
+     "real": 3.584
     },
     "delete the log": {
      "plan": 1.5,
-     "real": 1.419
+     "real": 1.407
     }
    }
   }
@@ -252,7 +252,7 @@
      "y": 117.37500314712524,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Ravi"
+     "text": "Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -281,7 +281,7 @@
      "y": 117.37500314712524,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Ravi"
+     "text": "Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -329,7 +329,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Ravi"
+     "text": "Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -383,7 +383,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Ravi"
+     "text": "Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -455,7 +455,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Ravi"
+     "text": "Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -500,7 +500,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Ravi"
+     "text": "Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -554,7 +554,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Ravi"
+     "text": "Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -608,7 +608,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Badge 4 · Ravi"
+     "text": "Badge 4 · Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -643,7 +643,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Badge 2 · Ravi"
+     "text": "Badge 2 · Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -678,7 +678,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Badge 5 · Ravi"
+     "text": "Badge 5 · Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -713,7 +713,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Badge 2 · Ravi"
+     "text": "Badge 2 · Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -748,7 +748,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Badge 2 · Ravi"
+     "text": "Badge 2 · Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -783,7 +783,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Badge 2 · Ravi"
+     "text": "Badge 2 · Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -836,7 +836,7 @@
      "y": 115.29687595367432,
      "w": 746.9062225341796,
      "h": 199.5624973297119,
-     "text": "Encountered two children with the same key, `a1c70e9a-f198-4cc0-b2d1-bff5bfa65014`. Keys should be unique so that components maintain their identity across upda",
+     "text": "Encountered two children with the same key, `8c87c719-f17e-4145-858e-4e69551fe4f3`. Keys should be unique so that components maintain their identity across upda",
      "error": true,
      "repeat": 1
     }
@@ -856,7 +856,7 @@
      "y": 172.2343726158142,
      "w": 693.75,
      "h": 48.296876192092896,
-     "text": "Badge 2 · Ravi"
+     "text": "Badge 2 · Rohan"
     },
     {
      "x": 32.124999046325684,
@@ -907,103 +907,103 @@
  "problems": [],
  "labels": [
   {
-   "from": 2438,
-   "to": 2527,
+   "from": 2412,
+   "to": 2501,
    "text": "import useState"
   }
  ],
  "reloads": [
-  5028,
-  7635,
-  12703,
-  14906,
-  21729,
-  27952,
-  31625
+  4988,
+  7595,
+  12651,
+  14813,
+  21600,
+  27934,
+  31607
  ],
- "devtoolsOpen": 4158,
- "gapsTotal": 768,
+ "devtoolsOpen": 4118,
+ "gapsTotal": 746,
  "urls": [
   {
-   "from": 8920,
+   "from": 8880,
    "text": "localhost:4173"
   },
   {
-   "from": 9876,
+   "from": 9836,
    "text": "localhost:5173"
   }
  ],
  "clicks": [
   {
-   "at": 4256,
+   "at": 4216,
    "label": "clear console"
   },
   {
-   "at": 7722,
+   "at": 7682,
    "label": "click the Add box"
   },
   {
-   "at": 7752,
+   "at": 7712,
    "label": "type N"
   },
   {
-   "at": 9067,
+   "at": 9027,
    "label": "click the Add box"
   },
   {
-   "at": 9076,
+   "at": 9036,
    "label": "type N"
   },
   {
-   "at": 15225,
+   "at": 15132,
    "label": "wait on the Add box"
   },
   {
-   "at": 15825,
+   "at": 15733,
    "label": "click the Add box"
   },
   {
-   "at": 15837,
+   "at": 15747,
    "label": "type N"
   },
   {
-   "at": 21926,
+   "at": 21806,
    "label": "click the Add box"
   },
   {
-   "at": 21934,
+   "at": 21815,
    "label": "type N"
   },
   {
-   "at": 28052,
+   "at": 28034,
    "label": "clear console"
   },
   {
-   "at": 28170,
+   "at": 28152,
    "label": "click the Add box"
   },
   {
-   "at": 28179,
+   "at": 28161,
    "label": "type Neha"
   },
   {
-   "at": 28301,
+   "at": 28283,
    "label": "wait on Add guest"
   },
   {
-   "at": 28718,
+   "at": 28700,
    "label": "click Add guest"
   },
   {
-   "at": 31665,
+   "at": 31647,
    "label": "click the Add box"
   },
   {
-   "at": 31716,
+   "at": 31698,
    "label": "type Neha"
   },
   {
-   "at": 31739,
+   "at": 31721,
    "label": "click Add guest"
   }
  ]

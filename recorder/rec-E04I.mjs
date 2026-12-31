@@ -356,7 +356,7 @@ const diag = (cue, label, on) => add({cue, label, kind: 'setting', est: 3, tol: 
 // ======================================================================= the video, scene by scene (voice cues)
 const SEGS = {};
 const seg = (name, a, b, fn) => { SEG = name; SEGS[name] = {a, b}; fn(); SEG = null; };
-const DATA = [`    { id: 'asha', name: 'Asha' },`, `    { id: 'ravi', name: 'Ravi' },`, `    { id: 'meera', name: 'Meera' },`];
+const DATA = [`    { id: 'asha', name: 'Asha' },`, `    { id: 'rohan', name: 'Rohan' },`, `    { id: 'meera', name: 'Meera' },`];
 const P = PORTS;
 
 seg('SA', at('L1', 0) - 15, end('A6') + 45, () => {
@@ -367,12 +367,12 @@ seg('SA', at('L1', 0) - 15, end('A6') + 45, () => {
   // L2: the Guest type, then the state (and its import)
   type(W('L2', 0, 'define'), 'type Guest', opInsertTop(['type Guest = { id: string; name: string }', '']), {until: at('L2', 1)});
   type(W('L2', 1, 'so'), 'import useState', opInsertTop([`import { useState } from 'react'`, '']), {mode: 'quick', show: 'import useState', until: W('L2', 1, 'keep')});
-  type(W('L2', 1, 'starts'), 'guests state', opInsertAfter('function GuestList() {', ['  const [guests] = useState<Guest[]>([', ...DATA, '  ])', '']), {mode: 'quick', until: W('L2', 1, 'Asha')});
+  type(W('L2', 1, 'starts'), 'guests state', opInsertAfter('function GuestList() {', ['  const [guests] = useState<Guest[]>([', ...DATA, '  ])', '']), {mode: 'snap', until: W('L3', 0, 'GuestCard') - 12}); // the voice names the three guests while the block is typed (Rohan rename, 2026-12-31: snap so it ends before "GuestCard")
   // L3: GuestCard, the map, save
   type(W('L3', 0, 'GuestCard'), 'GuestCard', opInsertAfter('LAST', ['', 'function GuestCard({ name }: { name: string }) {', '  return <li>{name}</li>', '}']), {until: at('L3', 1)});
   type(W('L3', 1, 'map'), 'the ul + map', opInsertAfter('<h1>Guest list</h1>', ['      <ul>', '        {guests.map((guest) => (', '          <GuestCard key={guest.id} name={guest.name} />', '        ))}', '      </ul>']), {mode: 'fast', until: W('L3', 2, 'save')});
   saveStep(W('L3', 2, 'save', 0, true), 'L02-list');
-  measureAt(W('L3', 2, 'showing'), 'L3', (m) => rowsAre(m, ['Asha', 'Ravi', 'Meera']));
+  measureAt(W('L3', 2, 'showing'), 'L3', (m) => rowsAre(m, ['Asha', 'Rohan', 'Meera']));
   // A1: the log, save, the console, clear
   type(W('A1', 0, 'console'), 'console.log', opInsertAfter('  ])', ['', "  console.log('GuestList rendered')"]), {until: at('A1', 1)});
   focus(at('A1', 1) + 4, 'focus the log', "console.log('GuestList rendered')");
@@ -426,7 +426,7 @@ seg('SB1', at('B1', 0) - 45, end('B3') + 15, () => {
   unfocus(at('B1', 2) - 16);
   type(W('B1', 2, 'delete'), 'delete the log', opDeleteLines("console.log('GuestList rendered')", 2), {until: W('B1', 2, 'variable')});
   type(W('B1', 2, 'outside'), 'let badgeCount', opInsertAfter('function GuestCard', ['let badgeCount = 0', ''], 0, -1), {mode: 'quick', until: W('B1', 2, 'Inside')});
-  type(W('B1', 2, 'Inside'), 'badgeCount + 1', opInsertAfter('function GuestCard', ['  badgeCount = badgeCount + 1']), {until: W('B1', 2, 'shows')});
+  type(W('B1', 2, 'Inside'), 'badgeCount + 1', opInsertAfter('function GuestCard', ['  badgeCount = badgeCount + 1']), {mode: 'fast', until: W('B1', 2, 'shows') - 15});
   type(W('B1', 2, 'shows'), 'the badge row', opReplace('  return <li>{name}</li>', '<li>{name}</li>', '(\n    <li>\n      Badge {badgeCount} · {name}\n    </li>\n  )'), {until: at('B1', 3)});
   saveStep(W('B1', 4, 'save', 0, true), 'L05-badge');
   // B2: ⏸
@@ -517,7 +517,7 @@ seg('SD', at('D1', 0) - 15, end('D7') + 15, () => {
   hoverAt(W('D3', 1, 'click'), 'wait on Add guest', ADDBTN);
   // D4: click → two Nehas (4, 5), one handleAdd log, the duplicate-key error
   clickAt(W('D4', 0, 'Add'), 'click Add guest', ADDBTN);
-  measureAt(W('D4', 0, 'Add') + 24, 'D4', (m) => checkAll([badgesAre(m, [1, 2, 3, 4, 5]), rowsAre(m, ['Asha', 'Ravi', 'Meera', 'Neha', 'Neha']), logsAre(m, 'handleAdd ran', 1, /two children with the same key/i), hasError(m, /two children with the same key/i)]));
+  measureAt(W('D4', 0, 'Add') + 24, 'D4', (m) => checkAll([badgesAre(m, [1, 2, 3, 4, 5]), rowsAre(m, ['Asha', 'Rohan', 'Meera', 'Neha', 'Neha']), logsAre(m, 'handleAdd ran', 1, /two children with the same key/i), hasError(m, /two children with the same key/i)]));
   // D5: event handler vs updater
   focus(W('D5', 1, 'event'), 'focus handleAdd', 'function handleAdd()');
   focus(W('D5', 1, 'clicks'), 'focus onClick', '<button onClick={handleAdd}>');
@@ -532,7 +532,7 @@ seg('SD', at('D1', 0) - 15, end('D7') + 15, () => {
   clickAt(W('D6', 1, 'reload', 0, true) + 40, 'click the Add box', ADD, 0, 0, 30);
   typeApp(W('D6', 1, 'type'), 'type Neha', 'Neha', 12);
   clickAt(W('D6', 1, 'click'), 'click Add guest', ADDBTN, 0, 0, 30);
-  measureAt(W('D6', 1, 'click') + 24, 'D6', (m) => checkAll([badgesAre(m, [1, 2, 3, 4]), rowsAre(m, ['Asha', 'Ravi', 'Meera', 'Neha']), noError(m)]));
+  measureAt(W('D6', 1, 'click') + 24, 'D6', (m) => checkAll([badgesAre(m, [1, 2, 3, 4]), rowsAre(m, ['Asha', 'Rohan', 'Meera', 'Neha']), noError(m)]));
   focus(at('D6', 2) + 4, 'focus the updater', 'setGuests((g) => [...g, newGuest])');
   unfocus(at('D7', 0) + 4);
 });
