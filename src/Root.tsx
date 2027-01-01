@@ -5,6 +5,7 @@ import {E01IThumb} from './thumbs/E01IThumb';
 import {E02IThumb} from './thumbs/E02IThumb';
 import {E03IThumb} from './thumbs/E03IThumb';
 import {E04IThumb} from './thumbs/E04IThumb';
+import {E05IThumb} from './thumbs/E05IThumb';
 import {E02Thumb} from './thumbs/E02Thumb';
 import {E03Thumb} from './thumbs/E03Thumb';
 import {E04Thumb} from './thumbs/E04Thumb';
@@ -26,6 +27,7 @@ import {E01I, E01I_TOTAL} from './lessons/E01I/E01I';
 import {E02I, E02I_TOTAL} from './lessons/E02I/E02I';
 import {E03I, E03I_TOTAL} from './lessons/E03I/E03I';
 import {E04I, E04I_TOTAL} from './lessons/E04I/E04I';
+import {E05I, E05I_TOTAL} from './lessons/E05I/E05I';
 import {E02, E02_TOTAL} from './lessons/E02/E02';
 import {E03, E03_TOTAL} from './lessons/E03/E03';
 import {E04, E04_TOTAL} from './lessons/E04/E04';
@@ -51,6 +53,7 @@ export const RemotionRoot: React.FC = () => (
     <Still id="E02IThumb" component={E02IThumb} width={1280} height={720} />
     <Still id="E03IThumb" component={E03IThumb} width={1280} height={720} />
     <Still id="E04IThumb" component={E04IThumb} width={1280} height={720} />
+    <Still id="E05IThumb" component={E05IThumb} width={1280} height={720} />
     <Composition id="E01" component={E01} durationInFrames={E01_TOTAL} fps={30} width={1920} height={1080} />
     {/* TRIAL 2026-12-26: E01 scenes A13-B13 in the "talkative teacher" style (lessons/E01T) */}
     <Composition id="E01T" component={E01T} durationInFrames={E01T_TOTAL} fps={30} width={1920} height={1080} />
@@ -64,6 +67,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="E03I" component={E03I} durationInFrames={E03I_TOTAL} fps={30} width={1920} height={1080} />
     {/* 2026-12-28: fourth interview video, Strict Mode and pure components (lessons/E04I), real recordings */}
     <Composition id="E04I" component={E04I} durationInFrames={E04I_TOTAL} fps={30} width={1920} height={1080} />
+    {/* 2027-01-01: fifth interview video, useEffect loops (lessons/E05I), real recordings */}
+    <Composition id="E05I" component={E05I} durationInFrames={E05I_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E02" component={E02} durationInFrames={E02_TOTAL} fps={30} width={1920} height={1080} />
     <Still id="E02Thumb" component={E02Thumb} width={1280} height={720} />
     <Still id="E03Thumb" component={E03Thumb} width={1280} height={720} />

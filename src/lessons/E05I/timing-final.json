@@ -1,0 +1,558 @@
+{
+ "fps": 30,
+ "total": 40570,
+ "scenes": [
+  {
+   "id": "S1",
+   "from": 0,
+   "dur": 1084,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 0
+  },
+  {
+   "id": "T1",
+   "from": 1084,
+   "dur": 292,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 1084
+  },
+  {
+   "id": "L1",
+   "from": 1376,
+   "dur": 447,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 1376
+  },
+  {
+   "id": "L2",
+   "from": 1823,
+   "dur": 1391,
+   "cues": {},
+   "sents": [
+    0,
+    288,
+    690,
+    1201
+   ],
+   "problems": [],
+   "voiceFrom": 1823
+  },
+  {
+   "id": "A1",
+   "from": 3214,
+   "dur": 1618,
+   "cues": {},
+   "sents": [
+    0,
+    383,
+    913
+   ],
+   "problems": [],
+   "voiceFrom": 3070
+  },
+  {
+   "id": "A2",
+   "from": 4832,
+   "dur": 1685,
+   "cues": {},
+   "sents": [
+    0,
+    701,
+    1557
+   ],
+   "problems": [],
+   "voiceFrom": 4546
+  },
+  {
+   "id": "A3",
+   "from": 6517,
+   "dur": 452,
+   "cues": {},
+   "sents": [
+    0,
+    217
+   ],
+   "problems": [],
+   "voiceFrom": 6219
+  },
+  {
+   "id": "A4",
+   "from": 6969,
+   "dur": 703,
+   "cues": {},
+   "sents": [
+    0,
+    125
+   ],
+   "problems": [],
+   "voiceFrom": 6671
+  },
+  {
+   "id": "A5",
+   "from": 7672,
+   "dur": 2219,
+   "cues": {},
+   "sents": [
+    0,
+    136,
+    1086,
+    1460
+   ],
+   "problems": [],
+   "voiceFrom": 7314
+  },
+  {
+   "id": "A6",
+   "from": 9891,
+   "dur": 2102,
+   "cues": {},
+   "sents": [
+    0,
+    434,
+    925,
+    1427,
+    1745
+   ],
+   "problems": [],
+   "voiceFrom": 9533
+  },
+  {
+   "id": "A7",
+   "from": 11993,
+   "dur": 1577,
+   "cues": {},
+   "sents": [
+    0,
+    1040
+   ],
+   "problems": [],
+   "voiceFrom": 11635
+  },
+  {
+   "id": "A8",
+   "from": 13570,
+   "dur": 1179,
+   "cues": {},
+   "sents": [
+    0,
+    209,
+    676,
+    1037
+   ],
+   "problems": [],
+   "voiceFrom": 13212
+  },
+  {
+   "id": "A9",
+   "from": 14749,
+   "dur": 334,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 14391
+  },
+  {
+   "id": "A10",
+   "from": 15083,
+   "dur": 1638,
+   "cues": {},
+   "sents": [
+    0,
+    698,
+    1273
+   ],
+   "problems": [],
+   "voiceFrom": 14725
+  },
+  {
+   "id": "A11",
+   "from": 16721,
+   "dur": 837,
+   "cues": {
+    "h0": 734
+   },
+   "sents": [
+    0,
+    596
+   ],
+   "problems": [],
+   "voiceFrom": 16363
+  },
+  {
+   "id": "B1",
+   "from": 17558,
+   "dur": 873,
+   "cues": {
+    "h0": 734
+   },
+   "sents": [
+    0,
+    289,
+    565
+   ],
+   "problems": [],
+   "voiceFrom": 17200
+  },
+  {
+   "id": "B2",
+   "from": 18431,
+   "dur": 340,
+   "cues": {},
+   "sents": [
+    0,
+    116
+   ],
+   "problems": [],
+   "voiceFrom": 18073
+  },
+  {
+   "id": "B3",
+   "from": 18771,
+   "dur": 623,
+   "cues": {},
+   "sents": [
+    0,
+    127
+   ],
+   "problems": [],
+   "voiceFrom": 18413
+  },
+  {
+   "id": "B4",
+   "from": 19394,
+   "dur": 1344,
+   "cues": {},
+   "sents": [
+    0,
+    360,
+    907,
+    1203
+   ],
+   "problems": [],
+   "voiceFrom": 18976
+  },
+  {
+   "id": "B5",
+   "from": 20738,
+   "dur": 1764,
+   "cues": {},
+   "sents": [
+    0,
+    338,
+    866,
+    1430
+   ],
+   "problems": [],
+   "voiceFrom": 20320
+  },
+  {
+   "id": "B6",
+   "from": 22502,
+   "dur": 1312,
+   "cues": {
+    "h0": 1232
+   },
+   "sents": [
+    0,
+    400
+   ],
+   "problems": [],
+   "voiceFrom": 22084
+  },
+  {
+   "id": "B7",
+   "from": 23814,
+   "dur": 2515,
+   "cues": {},
+   "sents": [
+    0,
+    824,
+    1173,
+    1871,
+    2365
+   ],
+   "problems": [],
+   "voiceFrom": 23396
+  },
+  {
+   "id": "C1",
+   "from": 26329,
+   "dur": 1106,
+   "cues": {},
+   "sents": [
+    0,
+    397
+   ],
+   "problems": [],
+   "voiceFrom": 25812
+  },
+  {
+   "id": "C2",
+   "from": 27435,
+   "dur": 604,
+   "cues": {},
+   "sents": [
+    0,
+    375
+   ],
+   "problems": [],
+   "voiceFrom": 26918
+  },
+  {
+   "id": "C3",
+   "from": 28039,
+   "dur": 628,
+   "cues": {},
+   "sents": [
+    0,
+    121
+   ],
+   "problems": [],
+   "voiceFrom": 27522
+  },
+  {
+   "id": "C4",
+   "from": 28667,
+   "dur": 757,
+   "cues": {},
+   "sents": [
+    0,
+    539
+   ],
+   "problems": [],
+   "voiceFrom": 28090
+  },
+  {
+   "id": "C5",
+   "from": 29424,
+   "dur": 1251,
+   "cues": {},
+   "sents": [
+    0,
+    221,
+    565
+   ],
+   "problems": [],
+   "voiceFrom": 28847
+  },
+  {
+   "id": "C6",
+   "from": 30675,
+   "dur": 2617,
+   "cues": {
+    "h0": 267
+   },
+   "sents": [
+    0,
+    832,
+    1317,
+    1599,
+    2330
+   ],
+   "problems": [],
+   "voiceFrom": 30098
+  },
+  {
+   "id": "D1",
+   "from": 33292,
+   "dur": 872,
+   "cues": {},
+   "sents": [
+    0,
+    234
+   ],
+   "problems": [],
+   "voiceFrom": 32715
+  },
+  {
+   "id": "D2",
+   "from": 34164,
+   "dur": 1308,
+   "cues": {},
+   "sents": [
+    0,
+    651
+   ],
+   "problems": [],
+   "voiceFrom": 33587
+  },
+  {
+   "id": "D3",
+   "from": 35472,
+   "dur": 576,
+   "cues": {},
+   "sents": [
+    0,
+    299
+   ],
+   "problems": [],
+   "voiceFrom": 34806
+  },
+  {
+   "id": "D4",
+   "from": 36048,
+   "dur": 902,
+   "cues": {},
+   "sents": [
+    0,
+    141,
+    316
+   ],
+   "problems": [],
+   "voiceFrom": 35382
+  },
+  {
+   "id": "D5",
+   "from": 36950,
+   "dur": 1526,
+   "cues": {},
+   "sents": [
+    0,
+    292,
+    695,
+    1094
+   ],
+   "problems": [],
+   "voiceFrom": 36224
+  },
+  {
+   "id": "D6",
+   "from": 38476,
+   "dur": 141,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 37750
+  },
+  {
+   "id": "Z1",
+   "from": 38617,
+   "dur": 1953,
+   "cues": {
+    "h0": 1147
+   },
+   "sents": [
+    0,
+    290,
+    695,
+    985,
+    1235,
+    1452,
+    1591
+   ],
+   "problems": [
+    "words not heard: deps"
+   ],
+   "voiceFrom": 37891
+  }
+ ],
+ "gaps": [
+  {
+   "at": 2078,
+   "dur": 26,
+   "why": "type Product \u2192 import useState"
+  },
+  {
+   "at": 2566,
+   "dur": 20,
+   "why": "the search box \u2192 the ul + map"
+  },
+  {
+   "at": 2699,
+   "dur": 56,
+   "why": "the search box \u2192 the ul + map"
+  },
+  {
+   "at": 2873,
+   "dur": 42,
+   "why": "the ul + map \u2192 save"
+  },
+  {
+   "at": 3568,
+   "dur": 56,
+   "why": "PRODUCTS \u2192 function fetchProducts"
+  },
+  {
+   "at": 3639,
+   "dur": 61,
+   "why": "function fetchProducts \u2192 type Options"
+  },
+  {
+   "at": 4310,
+   "dur": 25,
+   "why": "filter + slice \u2192 the promise"
+  },
+  {
+   "at": 5981,
+   "dur": 12,
+   "why": ".then + setResults \u2192 , setResults"
+  },
+  {
+   "at": 6688,
+   "dur": 60,
+   "why": "pause beat A3"
+  },
+  {
+   "at": 18430,
+   "dur": 60,
+   "why": "pause beat B2"
+  },
+  {
+   "at": 23659,
+   "dur": 15,
+   "why": "second useEffect \u2192 setInterval"
+  },
+  {
+   "at": 23754,
+   "dur": 44,
+   "why": "setInterval \u2192 console.log Timer"
+  },
+  {
+   "at": 23827,
+   "dur": 40,
+   "why": "console.log Timer \u2192 clearInterval"
+  },
+  {
+   "at": 27539,
+   "dur": 60,
+   "why": "pause beat C2"
+  },
+  {
+   "at": 33802,
+   "dur": 52,
+   "why": "visible state \u2192 filter effect"
+  },
+  {
+   "at": 34030,
+   "dur": 37,
+   "why": "if / else setVisible \u2192 visible.map"
+  },
+  {
+   "at": 35399,
+   "dur": 60,
+   "why": "pause beat D3"
+  },
+  {
+   "at": 37908,
+   "dur": 195,
+   "why": "silent demo D6"
+  }
+ ],
+ "note": "voice timing + the recorder's silent gaps (lessons/E05I/apply_gaps.py)"
+}

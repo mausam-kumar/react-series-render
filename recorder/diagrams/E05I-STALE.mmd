@@ -1,0 +1,22 @@
+%%{init: {"flowchart": {"rankSpacing": 70, "nodeSpacing": 50}}}%%
+flowchart LR
+  subgraph C1[" "]
+    direction TB
+    r1["<b>render 1</b><br/>query = ''"]
+    e1["effect ran<br/>sees <b>''</b>"]
+    r1 --> e1
+  end
+  subgraph C2[" "]
+    direction TB
+    r2["<b>render 2</b><br/>query = 'l'"]
+    s2["effect skipped<br/>[ ] never changes"]
+    r2 -.- s2
+  end
+  subgraph C5[" "]
+    direction TB
+    r5["<b>render 5</b><br/>query = 'lamp'"]
+    s5["effect skipped<br/>[ ] never changes"]
+    r5 -.- s5
+  end
+  C1 --> C2
+  C2 --> C5

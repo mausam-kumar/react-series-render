@@ -1,0 +1,10 @@
+%%{init: {"flowchart": {"rankSpacing": 80, "nodeSpacing": 60}}}%%
+flowchart LR
+  r["<b>render</b><br/>ProductSearch"]
+  u["<b>commit</b><br/>update the page"]
+  e["<b>effect runs</b><br/>fetchProducts()"]
+  d["<b>data arrives</b><br/>setResults(new array)"]
+  r --> u
+  u --> e
+  e --> d
+  d -->|"again"| r

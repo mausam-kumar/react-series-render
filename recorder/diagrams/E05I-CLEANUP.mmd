@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"rankSpacing": 50, "nodeSpacing": 40}}}%%
+flowchart LR
+  s0["setup<br/>('')"]
+  c0["cleanup<br/>('')"]
+  s1["setup<br/>('l')"]
+  c1["cleanup<br/>('l')<br/><span class='ig'><b>ignore = true<br/>slow 'l' answer<br/>skipped</b></span>"]
+  s2["setup<br/>('la')"]
+  s0 --> c0
+  c0 --> s1
+  s1 --> c1
+  c1 --> s2

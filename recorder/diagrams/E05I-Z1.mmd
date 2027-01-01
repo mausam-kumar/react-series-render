@@ -1,0 +1,21 @@
+%%{init: {"flowchart": {"rankSpacing": 80, "nodeSpacing": 30}}}%%
+flowchart LR
+  s["<b>effect sets state</b>"]
+  n["new render"]
+  d["deps changed?"]
+  a1["no array:<br/>always ❌"]
+  a2["new object:<br/>always ❌"]
+  a3["[query]: only when<br/>query changes ✅"]
+  s --> n
+  n --> d
+  d --> a1
+  d --> a2
+  d --> a3
+  subgraph SIDE["also"]
+    direction TB
+    x1["[ ] with used values<br/>→ stale closure ❌"]
+    x2["cleanup<br/>→ ignore old answers ✅"]
+    x3["derived value<br/>→ no effect ✅"]
+    x1 ~~~ x2
+    x2 ~~~ x3
+  end

@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"rankSpacing": 80, "nodeSpacing": 120}}}%%
+flowchart TB
+  subgraph R2["render 2"]
+    o2["options = { query: '', limit: 5 }"]
+  end
+  subgraph R1["render 1"]
+    o1["options = { query: '', limit: 5 }"]
+  end
+  cmp["<span class='same'><b>same contents ✅</b></span><br/><span class='obj'><b>Object.is(old, new) → false ❌</b></span>"]
+  run["<b>effect runs again</b>"]
+  o1 --> cmp
+  o2 --> cmp
+  cmp --> run

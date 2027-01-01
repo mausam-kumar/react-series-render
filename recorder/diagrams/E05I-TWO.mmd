@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"rankSpacing": 70, "nodeSpacing": 60}}}%%
+flowchart TB
+  subgraph ROW1[" "]
+    direction LR
+    k["<b>click</b><br/>inStock = true"]
+    r1["<b>render 1</b><br/>old visible<br/><span class='x'><b>extra</b></span>"]
+    u1["commit<br/>update the page"]
+    k --> r1
+    r1 --> u1
+  end
+  subgraph ROW2[" "]
+    direction LR
+    ef["<b>effect</b><br/>setVisible()"]
+    r2["<b>render 2</b><br/>new visible"]
+    u2["commit<br/>update the page"]
+    ef --> r2
+    r2 --> u2
+  end
+  ROW1 --> ROW2

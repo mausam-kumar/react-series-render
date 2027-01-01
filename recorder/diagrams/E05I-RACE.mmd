@@ -1,0 +1,9 @@
+%%{init: {"flowchart": {"rankSpacing": 60, "nodeSpacing": 40}}}%%
+flowchart LR
+  t0["type <b>L</b><br/>Request 3<br/>slow: 1 s"]
+  t1["type <b>A</b><br/>Request 4<br/>fast: 0.3 s"]
+  t2["Request 4 answers<br/>list = <b>L A</b> results ✅"]
+  t3["Request 3 answers<br/>list = <b>L</b> results ❌"]
+  t0 --> t1
+  t1 --> t2
+  t2 --> t3

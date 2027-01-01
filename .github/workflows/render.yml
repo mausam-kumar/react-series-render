@@ -5,6 +5,7 @@ on:
       composition: {description: "Composition id", default: "V01", required: true}
       parts: {description: "Parallel parts (1-20)", default: "16", required: true}
       frames: {description: "Optional frame range for a test, e.g. 0-299 (empty = whole video)", default: "", required: false}
+      clips: {description: "Optional release tag holding <ID>-rec.tar (screen recordings, unpacked to public/lessons/<ID>-rec/)", default: "", required: false}
 
 jobs:
   plan:
@@ -18,7 +19,8 @@ jobs:
         with: {node-version: 22}
       - id: p
         run: |
-          TOTAL=$(node -p 'require("./src/lessons/${{ inputs.composition }}/timing.json").total')
+          D=./src/lessons/${{ inputs.composition }}; F=$D/timing.json; [ -f $D/timing-final.json ] && F=$D/timing-final.json
+          TOTAL=$(node -p "require('$F').total")
           echo "total frames: $TOTAL"
           node -e '
             const total = +process.argv[1], n = Math.max(1, Math.min(20, +process.argv[2])), r = process.argv[3];
@@ -52,6 +54,14 @@ jobs:
         run: |
           mkdir -p public/lessons/${{ inputs.composition }}
           python3 -c "import wave; w=wave.open('public/lessons/${{ inputs.composition }}/voice.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(96000)); w.close()"
+      - name: screen recordings from the release (real-recording episodes)
+        if: ${{ inputs.clips != '' }}
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p public/lessons
+          gh release download "${{ inputs.clips }}" -R "${{ github.repository }}" -p "${{ inputs.composition }}-rec.tar" -D /tmp
+          tar -xf "/tmp/${{ inputs.composition }}-rec.tar" -C public/lessons
+          ls public/lessons/${{ inputs.composition }}-rec | head
       - name: render part ${{ matrix.i }} (frames ${{ matrix.range }})
         run: |
           nproc

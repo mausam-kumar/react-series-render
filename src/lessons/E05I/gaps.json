@@ -1,0 +1,97 @@
+{
+ "note": "silent gaps put into the voice (voice frames); written by video/recorder/rec-E05I.mjs",
+ "provisional": false,
+ "voiceTotal": 39649,
+ "gaps": [
+  {
+   "at": 2078,
+   "dur": 26,
+   "why": "type Product → import useState"
+  },
+  {
+   "at": 2566,
+   "dur": 20,
+   "why": "the search box → the ul + map"
+  },
+  {
+   "at": 2699,
+   "dur": 56,
+   "why": "the search box → the ul + map"
+  },
+  {
+   "at": 2873,
+   "dur": 42,
+   "why": "the ul + map → save"
+  },
+  {
+   "at": 3568,
+   "dur": 56,
+   "why": "PRODUCTS → function fetchProducts"
+  },
+  {
+   "at": 3639,
+   "dur": 61,
+   "why": "function fetchProducts → type Options"
+  },
+  {
+   "at": 4310,
+   "dur": 25,
+   "why": "filter + slice → the promise"
+  },
+  {
+   "at": 5981,
+   "dur": 12,
+   "why": ".then + setResults → , setResults"
+  },
+  {
+   "at": 6688,
+   "dur": 60,
+   "why": "pause beat A3"
+  },
+  {
+   "at": 18430,
+   "dur": 60,
+   "why": "pause beat B2"
+  },
+  {
+   "at": 23659,
+   "dur": 15,
+   "why": "second useEffect → setInterval"
+  },
+  {
+   "at": 23754,
+   "dur": 44,
+   "why": "setInterval → console.log Timer"
+  },
+  {
+   "at": 23827,
+   "dur": 40,
+   "why": "console.log Timer → clearInterval"
+  },
+  {
+   "at": 27539,
+   "dur": 60,
+   "why": "pause beat C2"
+  },
+  {
+   "at": 33802,
+   "dur": 52,
+   "why": "visible state → filter effect"
+  },
+  {
+   "at": 34030,
+   "dur": 37,
+   "why": "if / else setVisible → visible.map"
+  },
+  {
+   "at": 35399,
+   "dur": 60,
+   "why": "pause beat D3"
+  },
+  {
+   "at": 37908,
+   "dur": 195,
+   "why": "silent demo D6"
+  }
+ ]
+}
