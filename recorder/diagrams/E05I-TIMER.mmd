@@ -3,7 +3,7 @@ flowchart LR
   r1["<b>render 1</b><br/>query = ''"]
   tf["<b>timer function</b><br/>remembers ''"]
   pr["prints <b>Timer: &quot;&quot;</b><br/>every second"]
-  r5["<b>render 5</b><br/>query = 'lamp'"]
+  r5["<b>a later render</b><br/>query = 'lamp'"]
   old["the old timer<br/>still prints ''"]
   r1 -->|"creates"| tf
   tf --> pr

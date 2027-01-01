@@ -8,13 +8,13 @@ flowchart LR
   end
   subgraph C2[" "]
     direction TB
-    r2["<b>render 2</b><br/>query = 'l'"]
+    r2["<b>next render</b><br/>query = 'l'"]
     s2["effect skipped<br/>[ ] never changes"]
     r2 -.- s2
   end
   subgraph C5[" "]
     direction TB
-    r5["<b>render 5</b><br/>query = 'lamp'"]
+    r5["<b>a later render</b><br/>query = 'lamp'"]
     s5["effect skipped<br/>[ ] never changes"]
     r5 -.- s5
   end

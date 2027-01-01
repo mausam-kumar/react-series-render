@@ -512,6 +512,7 @@ seg('SD', at('D1', 0) - 15, at('Z1', 0) + 15, () => {  // to the summary voice: 
   add({cue: end('D6') - 2, label: 'save + silent la + In stock only', kind: 'save', want: (() => { saveStep(0, 'L13-end', 'plan check'); STEPS.pop(); return 'L13-end'; })(), est: 105, tol: 15, show: 'la  +  In stock only',
     run: E(async () => {
       await V.save(ed.p); await sleep(FAST ? 900 : 700); checkFiles('L13-end');
+      await D(() => consoleClear())();  // the deleted logs' last lines must not stay on screen (final review)
       await A(async () => { await appClick(SEARCH); await sleep(200); await V.type(app.p, 'la', FAST ? 60 : 8); await sleep(1300); await appClick(CHECK); })();
     })});
   measureAt(at('Z1', 0) - 8, 'D6', (m) => checkAll([rowsAre(m, ['Laptop', 'Desk lamp']), valueIs(m, 'la'), checkedIs(m, true)]));

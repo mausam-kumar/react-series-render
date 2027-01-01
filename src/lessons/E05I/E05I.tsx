@@ -511,7 +511,7 @@ const TIMER: Part = (f, o) => {
   ].join('\n');
   return (
     <DiagramCard o={o} title={<>A {grad('stale closure')}</>} name="TIMER" css={css}
-      caption={<>an old function that still sees old values = a <b style={{color: '#FFFFFF'}}>stale closure</b></>} capO={ramp(f, W('B7', 2, 'stale'), 12)} />
+      caption={<>an old function that still sees old values = a <b style={{color: '#FFFFFF'}}>stale closure</b></>} capO={ramp(f, W('B7', 2, 'An'), 12)} />
   );
 };
 /** C4: the race condition. */
@@ -772,7 +772,7 @@ const LABELS: L[] = [
   {from: at('A6', 1), to: at('A6', 2), v: '[query] → run again only when query changes'},
   {from: at('A6', 2), to: at('A6', 3), v: 'setResults never changes · fetchProducts is outside the component'},
   {from: at('A9', 0), to: end('A9'), v: 'a dependency array, and still a loop'},
-  {from: W('A11', 0, 'Query'), to: at('A11', 1), v: 'Object.is compares strings by their value'},
+  {from: W('A11', 0, 'compares'), to: at('A11', 1), v: 'Object.is compares strings by their value'},
   {from: at('B1', 0), to: at('B1', 1), v: 'Can I just use an empty array?'},
   {from: W('B5', 0, 'run'), to: W('B5', 1, 'warning'), v: 'npm run lint'},
   {from: at('B5', 3), to: end('B5'), v: "don't disable the rule: change the code"},
