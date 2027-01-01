@@ -420,7 +420,7 @@ seg('SA', at('L1', 0) - 15, end('A6') + 45, () => {
 });
 
 seg('SB1', at('B1', 0) - 45, end('B3') + 15, () => {
-  termStep(at('B1', 0) - 42, 'hide the terminal (under the card)', () => termToggle(), 20);
+  termStep(at('B1', 0) + 10, 'hide the terminal', () => termToggle(), 20); // was under the A7 card, cut 2027-01-01
   // B1: the component we will change (GuestCard), then delete the log, the outside counter, the badge row
   focus(W('B1', 1, 'write'), 'focus GuestCard', 'function GuestCard', 2);
   unfocus(at('B1', 2) - 16);
@@ -611,15 +611,17 @@ const beatPts = quietPoints(T.timing, {}).map((p) => {
 if (badPts.length) notes.push(`${badPts.length} sentence ends with no silence found (not used for gaps): ${badPts.slice(0, 8).join(', ')}`);
 const wordEnds = Object.values(T.wt).flat().map((w) => w[1]);
 // ---------------------------------------------------------------- the silent gaps
+// the interview questions (Q0–Q7) were cut on 2027-01-01 (owner: teach the concept only); their gaps apply only if the scenes exist
+const HAS = (id) => T.timing.scenes.some((s) => s.id === id);
 const FIXED = [
   // the pause beats: about 2 s more thinking time
   ...PAUSE_BEATS.map(([sid, , next]) => ({at: at(next, 0) - 1, dur: 60, why: `pause beat ${sid}`})),
   // thinking time after each question: about 2.5 s of silence in all
-  ...[1, 2, 3, 4, 5, 6, 7].map((n) => { const p0 = at(`Q${n}`, 1) - 6; const s = T.provisional ? null : silAt(p0 - 12, p0 + 4); const p = s ? Math.round(((s[0] + s[1]) / 2) * FPS) : p0;
+  ...[1, 2, 3, 4, 5, 6, 7].filter((n) => HAS(`Q${n}`)).map((n) => { const p0 = at(`Q${n}`, 1) - 6; const s = T.provisional ? null : silAt(p0 - 12, p0 + 4); const p = s ? Math.round(((s[0] + s[1]) / 2) * FPS) : p0;
     return {at: p, dur: Math.max(45, MAX_SIL - natural(p)), why: `Q${n}: time to answer`}; }),
   // a long natural silence between one answer and the next question: cut it down to about 1.5 s (a negative gap = a cut
   // from the middle of that silence; no word is ever inside it)
-  ...[2, 3, 4, 5, 6, 7].flatMap((n) => {
+  ...[2, 3, 4, 5, 6, 7].filter((n) => HAS(`Q${n}`)).flatMap((n) => {
     if (T.provisional) return [];
     const a = at(`Q${n}`, 0);
     const s = silAt(a - 20, a - 3);

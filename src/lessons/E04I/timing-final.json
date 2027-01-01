@@ -1,46 +1,46 @@
 {
  "fps": 30,
- "total": 41272,
+ "total": 32451,
  "scenes": [
   {
    "id": "S1",
    "from": 0,
-   "dur": 1287,
+   "dur": 1111,
    "cues": {
-    "h0": 523
+    "h0": 451
    },
    "sents": [
     0,
-    991
+    815
    ],
    "problems": [],
    "voiceFrom": 0
   },
   {
    "id": "T1",
-   "from": 1287,
+   "from": 1111,
    "dur": 316,
    "cues": {},
    "sents": [
     0
    ],
    "problems": [],
-   "voiceFrom": 1287
+   "voiceFrom": 1111
   },
   {
    "id": "L1",
-   "from": 1603,
+   "from": 1427,
    "dur": 474,
    "cues": {},
    "sents": [
     0
    ],
    "problems": [],
-   "voiceFrom": 1603
+   "voiceFrom": 1427
   },
   {
    "id": "L2",
-   "from": 2077,
+   "from": 1901,
    "dur": 544,
    "cues": {},
    "sents": [
@@ -48,11 +48,11 @@
     275
    ],
    "problems": [],
-   "voiceFrom": 2077
+   "voiceFrom": 1901
   },
   {
    "id": "L3",
-   "from": 2621,
+   "from": 2445,
    "dur": 772,
    "cues": {},
    "sents": [
@@ -61,11 +61,11 @@
     621
    ],
    "problems": [],
-   "voiceFrom": 2621
+   "voiceFrom": 2445
   },
   {
    "id": "A1",
-   "from": 3393,
+   "from": 3217,
    "dur": 1031,
    "cues": {},
    "sents": [
@@ -74,11 +74,11 @@
     665
    ],
    "problems": [],
-   "voiceFrom": 3341
+   "voiceFrom": 3165
   },
   {
    "id": "A2",
-   "from": 4424,
+   "from": 4248,
    "dur": 464,
    "cues": {},
    "sents": [
@@ -86,11 +86,11 @@
     235
    ],
    "problems": [],
-   "voiceFrom": 4372
+   "voiceFrom": 4196
   },
   {
    "id": "A3",
-   "from": 4888,
+   "from": 4712,
    "dur": 413,
    "cues": {},
    "sents": [
@@ -98,11 +98,11 @@
     138
    ],
    "problems": [],
-   "voiceFrom": 4836
+   "voiceFrom": 4660
   },
   {
    "id": "A4",
-   "from": 5301,
+   "from": 5125,
    "dur": 1576,
    "cues": {
     "h0": 271
@@ -113,11 +113,11 @@
     1166
    ],
    "problems": [],
-   "voiceFrom": 5189
+   "voiceFrom": 5013
   },
   {
    "id": "A5",
-   "from": 6877,
+   "from": 6701,
    "dur": 1276,
    "cues": {
     "h0": 1155
@@ -128,11 +128,11 @@
     867
    ],
    "problems": [],
-   "voiceFrom": 6765
+   "voiceFrom": 6589
   },
   {
    "id": "A6",
-   "from": 8153,
+   "from": 7977,
    "dur": 1701,
    "cues": {
     "h0": 961
@@ -144,25 +144,11 @@
     1500
    ],
    "problems": [],
-   "voiceFrom": 8041
-  },
-  {
-   "id": "A7",
-   "from": 9854,
-   "dur": 768,
-   "cues": {
-    "h0": 278
-   },
-   "sents": [
-    0,
-    251
-   ],
-   "problems": [],
-   "voiceFrom": 9730
+   "voiceFrom": 7865
   },
   {
    "id": "B1",
-   "from": 10622,
+   "from": 9678,
    "dur": 1436,
    "cues": {},
    "sents": [
@@ -175,11 +161,11 @@
    "problems": [
     "words not heard: meera"
    ],
-   "voiceFrom": 10498
+   "voiceFrom": 9554
   },
   {
    "id": "B2",
-   "from": 12058,
+   "from": 11114,
    "dur": 486,
    "cues": {
     "h0": 149
@@ -189,11 +175,11 @@
     181
    ],
    "problems": [],
-   "voiceFrom": 11934
+   "voiceFrom": 10990
   },
   {
    "id": "B3",
-   "from": 12544,
+   "from": 11600,
    "dur": 932,
    "cues": {},
    "sents": [
@@ -202,11 +188,11 @@
     376
    ],
    "problems": [],
-   "voiceFrom": 12420
+   "voiceFrom": 11476
   },
   {
    "id": "B4",
-   "from": 13476,
+   "from": 12532,
    "dur": 586,
    "cues": {},
    "sents": [
@@ -214,11 +200,11 @@
     388
    ],
    "problems": [],
-   "voiceFrom": 13292
+   "voiceFrom": 12348
   },
   {
    "id": "B5",
-   "from": 14062,
+   "from": 13118,
    "dur": 979,
    "cues": {
     "h0": 94
@@ -229,11 +215,11 @@
     778
    ],
    "problems": [],
-   "voiceFrom": 13878
+   "voiceFrom": 12934
   },
   {
    "id": "B6",
-   "from": 15041,
+   "from": 14097,
    "dur": 595,
    "cues": {},
    "sents": [
@@ -241,11 +227,11 @@
     327
    ],
    "problems": [],
-   "voiceFrom": 14857
+   "voiceFrom": 13913
   },
   {
    "id": "B7",
-   "from": 15636,
+   "from": 14692,
    "dur": 1320,
    "cues": {
     "h0": 715
@@ -258,11 +244,11 @@
     1074
    ],
    "problems": [],
-   "voiceFrom": 15452
+   "voiceFrom": 14508
   },
   {
    "id": "B8",
-   "from": 16956,
+   "from": 16012,
    "dur": 2151,
    "cues": {
     "h0": 1786
@@ -276,25 +262,11 @@
     1762
    ],
    "problems": [],
-   "voiceFrom": 16712
-  },
-  {
-   "id": "B9",
-   "from": 19107,
-   "dur": 945,
-   "cues": {
-    "h0": 649
-   },
-   "sents": [
-    0,
-    209
-   ],
-   "problems": [],
-   "voiceFrom": 18863
+   "voiceFrom": 15768
   },
   {
    "id": "C1",
-   "from": 20052,
+   "from": 18163,
    "dur": 1490,
    "cues": {},
    "sents": [
@@ -304,11 +276,11 @@
     943
    ],
    "problems": [],
-   "voiceFrom": 19808
+   "voiceFrom": 17919
   },
   {
    "id": "C2",
-   "from": 21542,
+   "from": 19653,
    "dur": 810,
    "cues": {
     "h0": 199
@@ -319,11 +291,11 @@
     484
    ],
    "problems": [],
-   "voiceFrom": 21204
+   "voiceFrom": 19315
   },
   {
    "id": "C3",
-   "from": 22352,
+   "from": 20463,
    "dur": 1389,
    "cues": {},
    "sents": [
@@ -333,11 +305,11 @@
     1096
    ],
    "problems": [],
-   "voiceFrom": 22014
+   "voiceFrom": 20125
   },
   {
    "id": "C4",
-   "from": 23741,
+   "from": 21852,
    "dur": 722,
    "cues": {},
    "sents": [
@@ -345,23 +317,11 @@
     302
    ],
    "problems": [],
-   "voiceFrom": 23403
-  },
-  {
-   "id": "C5",
-   "from": 24463,
-   "dur": 728,
-   "cues": {},
-   "sents": [
-    0,
-    176
-   ],
-   "problems": [],
-   "voiceFrom": 24125
+   "voiceFrom": 21514
   },
   {
    "id": "D1",
-   "from": 25191,
+   "from": 22574,
    "dur": 916,
    "cues": {},
    "sents": [
@@ -370,11 +330,11 @@
     756
    ],
    "problems": [],
-   "voiceFrom": 24853
+   "voiceFrom": 22236
   },
   {
    "id": "D2",
-   "from": 26107,
+   "from": 23490,
    "dur": 1761,
    "cues": {},
    "sents": [
@@ -384,11 +344,11 @@
     1622
    ],
    "problems": [],
-   "voiceFrom": 25769
+   "voiceFrom": 23152
   },
   {
    "id": "D3",
-   "from": 27868,
+   "from": 25251,
    "dur": 723,
    "cues": {
     "h0": 364
@@ -398,11 +358,11 @@
     347
    ],
    "problems": [],
-   "voiceFrom": 27530
+   "voiceFrom": 24913
   },
   {
    "id": "D4",
-   "from": 28591,
+   "from": 25974,
    "dur": 780,
    "cues": {
     "h0": 606
@@ -413,11 +373,11 @@
     547
    ],
    "problems": [],
-   "voiceFrom": 28253
+   "voiceFrom": 25636
   },
   {
    "id": "D5",
-   "from": 29371,
+   "from": 26754,
    "dur": 1830,
    "cues": {
     "h0": 310
@@ -430,11 +390,11 @@
     1411
    ],
    "problems": [],
-   "voiceFrom": 28973
+   "voiceFrom": 26356
   },
   {
    "id": "D6",
-   "from": 31201,
+   "from": 28584,
    "dur": 984,
    "cues": {},
    "sents": [
@@ -443,143 +403,22 @@
     698
    ],
    "problems": [],
-   "voiceFrom": 30803
+   "voiceFrom": 28186
   },
   {
    "id": "D7",
-   "from": 32185,
+   "from": 29568,
    "dur": 856,
    "cues": {},
    "sents": [
     0
    ],
    "problems": [],
-   "voiceFrom": 31787
-  },
-  {
-   "id": "D8",
-   "from": 33041,
-   "dur": 791,
-   "cues": {
-    "h0": 724
-   },
-   "sents": [
-    0,
-    160
-   ],
-   "problems": [],
-   "voiceFrom": 32643
-  },
-  {
-   "id": "Q0",
-   "from": 33832,
-   "dur": 353,
-   "cues": {},
-   "sents": [
-    0
-   ],
-   "problems": [],
-   "voiceFrom": 33434
-  },
-  {
-   "id": "Q1",
-   "from": 34185,
-   "dur": 902,
-   "cues": {
-    "h0": 96
-   },
-   "sents": [
-    0,
-    224
-   ],
-   "problems": [],
-   "voiceFrom": 33787
-  },
-  {
-   "id": "Q2",
-   "from": 35087,
-   "dur": 551,
-   "cues": {
-    "h0": 57
-   },
-   "sents": [
-    0,
-    171
-   ],
-   "problems": [],
-   "voiceFrom": 34680
-  },
-  {
-   "id": "Q3",
-   "from": 35638,
-   "dur": 665,
-   "cues": {
-    "h0": 85
-   },
-   "sents": [
-    0,
-    214
-   ],
-   "problems": [],
-   "voiceFrom": 35175
-  },
-  {
-   "id": "Q4",
-   "from": 36303,
-   "dur": 612,
-   "cues": {
-    "h0": 75
-   },
-   "sents": [
-    0,
-    212
-   ],
-   "problems": [],
-   "voiceFrom": 35785
-  },
-  {
-   "id": "Q5",
-   "from": 36915,
-   "dur": 738,
-   "cues": {
-    "h0": 380
-   },
-   "sents": [
-    0,
-    227
-   ],
-   "problems": [],
-   "voiceFrom": 36342
-  },
-  {
-   "id": "Q6",
-   "from": 37653,
-   "dur": 618,
-   "cues": {},
-   "sents": [
-    0,
-    184
-   ],
-   "problems": [],
-   "voiceFrom": 37025
-  },
-  {
-   "id": "Q7",
-   "from": 38271,
-   "dur": 974,
-   "cues": {
-    "h0": 152
-   },
-   "sents": [
-    0,
-    213
-   ],
-   "problems": [],
-   "voiceFrom": 37586
+   "voiceFrom": 29170
   },
   {
    "id": "Z1",
-   "from": 39245,
+   "from": 30424,
    "dur": 2027,
    "cues": {
     "h0": 155
@@ -593,94 +432,54 @@
     1699
    ],
    "problems": [],
-   "voiceFrom": 38499
+   "voiceFrom": 30026
   }
  ],
  "gaps": [
   {
-   "at": 2621,
+   "at": 2445,
    "dur": 22,
    "why": "guests state \u2192 GuestCard"
   },
   {
-   "at": 2859,
+   "at": 2683,
    "dur": 30,
    "why": "GuestCard \u2192 the ul + map"
   },
   {
-   "at": 4853,
+   "at": 4677,
    "dur": 60,
    "why": "pause beat A2"
   },
   {
-   "at": 8643,
+   "at": 8467,
    "dur": 12,
    "why": "npm run build \u2192 npm run preview"
   },
   {
-   "at": 12437,
+   "at": 11493,
    "dur": 60,
    "why": "pause beat B2"
   },
   {
-   "at": 15469,
+   "at": 14525,
    "dur": 60,
    "why": "pause beat B6"
   },
   {
-   "at": 20373,
+   "at": 18484,
    "dur": 40,
    "why": "delete badgeCount \u2192 badge prop"
   },
   {
-   "at": 20501,
+   "at": 18612,
    "dur": 54,
    "why": "badge prop \u2192 {badge} in the row"
   },
   {
-   "at": 28270,
+   "at": 25653,
    "dur": 60,
    "why": "pause beat D3"
-  },
-  {
-   "at": 33944,
-   "dur": 62,
-   "why": "Q1: time to answer"
-  },
-  {
-   "at": 34625,
-   "dur": -53,
-   "why": "Q1 \u2192 Q2: trim a 3.3 s silence"
-  },
-  {
-   "at": 34794,
-   "dur": 56,
-   "why": "Q2: time to answer"
-  },
-  {
-   "at": 35323,
-   "dur": 55,
-   "why": "Q3: time to answer"
-  },
-  {
-   "at": 35932,
-   "dur": 55,
-   "why": "Q4: time to answer"
-  },
-  {
-   "at": 36499,
-   "dur": 55,
-   "why": "Q5: time to answer"
-  },
-  {
-   "at": 37141,
-   "dur": 57,
-   "why": "Q6: time to answer"
-  },
-  {
-   "at": 37724,
-   "dur": 61,
-   "why": "Q7: time to answer"
   }
  ],
  "note": "voice timing + the recorder's silent gaps (lessons/E04I/apply_gaps.py)"

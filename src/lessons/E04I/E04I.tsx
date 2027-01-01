@@ -19,7 +19,6 @@ import wordsJson from './words-final.json';
 import wordTimesJson from './wordtimes-final.json';
 import recJson from './rec.json';
 import {SVG} from './diagrams.gen';
-import {AnswerCard, TitleOnlyCard} from '../E03I/Diagrams';
 
 type Timing = {provisional?: boolean; fps: number; total: number; scenes: {id: string; from: number; dur: number; sents?: number[]}[]};
 type Box = {x: number; y: number; w: number; h: number};
@@ -581,161 +580,9 @@ const Badges: React.FC<{nums: number[]; color: string; o: number; label: string}
     </div>
   </div>
 );
-const QCard: React.FC<{f: number; o: number; n: number; question: string; answer: string; notes: [number, string][]; visual: React.ReactNode}> = ({f, o, n, question, answer, notes, visual}) => {
-  const qA = at(`Q${n}`, 0);
-  const aA = at(`Q${n}`, 1);
-  const ao = fade(f, aA, 12);
-  return (
-    <AbsoluteFill style={{background: K.desk, opacity: o}}>
-      <div style={{position: 'absolute', left: 120, right: 120, top: 80, bottom: 80, borderRadius: 28, background: '#141925', border: '2px solid rgba(255,255,255,0.12)',
-        padding: '54px 70px', boxSizing: 'border-box', fontFamily: FONT, fontVariantLigatures: 'none', fontFeatureSettings: '"calt" 0, "liga" 0'}}>
-        <div style={{fontSize: 32, fontWeight: 700, color: K.dim, letterSpacing: 1}}>Interview question {n} of 7</div>
-        <div style={{fontSize: 50, fontWeight: 700, color: T, marginTop: 18, lineHeight: 1.2, opacity: fade(f, qA, 12)}}>“{question}”</div>
-        <div style={{display: 'flex', gap: 50, marginTop: 40}}>
-          <div style={{flex: 1}}>
-            <div style={{opacity: ao, transform: `translateY(${(1 - ao) * 10}px)`}}>
-              <span style={{display: 'inline-block', padding: '10px 26px', borderRadius: 14, background: 'rgba(79,140,255,0.18)', border: `3px solid ${BLUE}`, fontSize: 40, fontWeight: 700, color: '#FFFFFF', lineHeight: 1.3}}>{answer}</span>
-            </div>
-            {notes.map(([a, l], i) => (
-              <div key={i} style={{display: 'flex', gap: 18, fontSize: 32, lineHeight: 1.35, color: T, marginTop: 22, opacity: fade(f, a, 12)}}>
-                <span style={{color: BLUE, fontWeight: 700}}>•</span><span>{l}</span>
-              </div>
-            ))}
-          </div>
-          <div style={{width: 700, flexShrink: 0, opacity: ao, zoom: 1.4}}>{visual}</div>
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-const r = (f: number, a: number, d = 10) => ramp(f, a, d);
-const QV: Record<number, (f: number) => React.ReactNode> = {
-  1: (f) => (
-    <>
-      <Note o={1}>called two times in development:</Note>
-      <XRow o={r(f, W('Q1', 1, 'component'))} name="component functions" n="×2" />
-      <XRow o={r(f, W('Q1', 1, 'updater'))} name="updater functions" n="×2" />
-      <XRow o={r(f, W('Q1', 1, 'initializer', 0))} name={<>initializers <span style={{fontFamily: MONO, fontSize: 24, color: GREY}}>useState(() =&gt; …)</span></>} n="×2" />
-      <XRow o={r(f, W('Q1', 1, 'memo'))} name={<><span style={{fontFamily: MONO, fontSize: 25}}>useMemo</span> and reducers</>} n="×2" />
-      <XRow o={r(f, W('Q1', 1, 'event'))} name="event handlers" n="×1" color={GREEN} />
-    </>
-  ),
-  2: (f) => (
-    <>
-      <CodeBox o={r(f, W('Q2', 1, 'development'))} title="npm run dev · development" lines={[{t: 'GuestList rendered'}, {t: 'GuestList rendered', hl: r(f, W('Q2', 1, 'development')), hc: AMBER}]} />
-      <CodeBox o={r(f, W('Q2', 1, 'preview'))} title="npm run preview · production build" lines={[{t: 'GuestList rendered', hl: r(f, W('Q2', 1, 'once')), hc: GREEN}]} />
-      <Note o={r(f, W('Q2', 1, 'slower'))} color={GREEN}>no extra cost for your users</Note>
-    </>
-  ),
-  3: (f) => (
-    <>
-      <Badges nums={[1, 2, 3]} color={BLUE} o={r(f, W('Q3', 1, 'Without'))} label="without Strict Mode: looks right" />
-      <Badges nums={[4, 5, 6]} color={RED} o={r(f, W('Q3', 1, 'letter'))} label="after one letter: the bug" />
-      <Note o={r(f, W('Q3', 1, 'keep'))} color={GREEN}>✓ keep Strict Mode on, fix the component</Note>
-    </>
-  ),
-  4: (f) => {
-    const ren = r(f, W('Q4', 1, 'render'));
-    const com = r(f, W('Q4', 1, 'commit'));
-    const stage = (o: number, title: string, sub: string, n: string, c: string) => (
-      <div style={{opacity: o, transform: `translateY(${(1 - o) * 10}px)`, padding: '18px 24px', borderRadius: 16, background: '#1B2130', border: `3px solid ${c}`, display: 'flex', alignItems: 'center', gap: 20}}>
-        <div style={{flex: 1}}>
-          <div style={{fontFamily: FONT, fontSize: 32, fontWeight: 700, color: T}}>{title}</div>
-          <div style={{fontFamily: FONT, fontSize: 25, color: GREY, marginTop: 4}}>{sub}</div>
-        </div>
-        <b style={{fontFamily: MONO, fontSize: 34, color: c}}>{n}</b>
-      </div>
-    );
-    return (
-      <>
-        {stage(ren, 'Render', 'React calls GuestList()', '×2', AMBER)}
-        <div style={{fontSize: 40, color: GREY, textAlign: 'center', margin: '6px 0', opacity: com}}>↓</div>
-        {stage(com, 'Commit', 'React updates the page', '×1', GREEN)}
-      </>
-    );
-  },
-  5: (f) => (
-    <>
-      <CodeBox o={r(f, W('Q5', 1, 'push'))} title={<span style={{color: RED}}>❌ changes the old array</span>} size={25}
-        lines={[{t: 'setGuests((g) => {'}, {t: '  g.push(newGuest)', hl: r(f, W('Q5', 1, 'push')), hc: RED}, {t: '  return [...g]'}, {t: '})'}]} />
-      <Note o={r(f, W('Q5', 1, 'twice'))} color={RED}>Strict Mode: two calls → two Neha rows</Note>
-      <CodeBox o={r(f, W('Q5', 1, 'Create'))} title={<span style={{color: GREEN}}>✅ a new array</span>} size={25} lines={[{t: 'setGuests((g) => [...g, newGuest])', hl: r(f, W('Q5', 1, 'Create')), hc: GREEN}]} />
-    </>
-  ),
-  7: (f) => {
-    const css = [
-      cluster('Q7', 'DEV', ramp(f, W('Q7', 1, 'appears', 0), 14)),
-      show('Q7', 'd1', ramp(f, W('Q7', 1, 'runs', 0), 12)), hot('Q7', 'd1', win(f, W('Q7', 1, 'runs', 0), W('Q7', 1, 'cleanup', 2), 8), BLUE),
-      show('Q7', 'd2', ramp(f, W('Q7', 1, 'cleanup', 2), 12)), edge('Q7', 'L_d1_d2_0', ramp(f, W('Q7', 1, 'cleanup', 2), 14)), hot('Q7', 'd2', win(f, W('Q7', 1, 'cleanup', 2), W('Q7', 1, 'again', 1), 8), AMBER),
-      show('Q7', 'd3', ramp(f, W('Q7', 1, 'again', 1), 12)), edge('Q7', 'L_d2_d3_0', ramp(f, W('Q7', 1, 'again', 1), 14)), hot('Q7', 'd3', win(f, W('Q7', 1, 'again', 1), W('Q7', 1, 'production'), 8), BLUE),
-      cluster('Q7', 'PROD', ramp(f, W('Q7', 1, 'production'), 14)), show('Q7', 'p1', ramp(f, W('Q7', 1, 'once'), 12)), hot('Q7', 'p1', ramp(f, W('Q7', 1, 'once'), 12), GREEN),
-    ].join('\n');
-    return (
-      <>
-        <CodeBox o={r(f, W('Q7', 1, 'cleanup', 0))} size={22} lines={[{t: 'useEffect(() => {'}, {t: <>{'  '}<span style={{color: BLUE}}>connect()</span>{'  // setup'}</>},
-          {t: <>{'  return () => '}<span style={{color: AMBER}}>disconnect()</span></>, hl: r(f, W('Q7', 1, 'cleanup', 1)), hc: AMBER}, {t: '}, [roomId])'}]} />
-        <Mermaid name="Q7" css={css} w={700} h={230} />
-      </>
-    );
-  },
-  6: (f) => (
-    <>
-      <CodeBox o={r(f, W('Q6', 1, 'memo'))} lines={[{t: <>const Card = <span style={{color: '#DCDCAA'}}>memo</span>(GuestCard)</>}]} />
-      <Note o={r(f, W('Q6', 1, 'skip'))} color={T}>same props → React can <b>skip</b> the re-render</Note>
-      <Note o={r(f, W('Q6', 1, 'safe', 1))} color={GREEN}>safe only if the same inputs give the same JSX</Note>
-    </>
-  ),
-};
-const Q = (n: number, question: string, answer: string, notes: [number, string][]): Part => (f, o) => (
-  <QCard f={f} o={o} n={n} question={question} answer={answer} notes={notes} visual={QV[n](f)} />
-);
 const PARTS: Record<string, Part> = {
-  A7: (f, o) => <AnswerCard f={f} opacity={o} size={35} question="Why does my component render twice?" qAt={at('A7', 0)}
-    lines={ans('A7', 1, [['My'], ['So', 0], ['React', 1], ['production'], ['So', 1]], [
-      'My app is inside Strict Mode, and I am in development.',
-      'So in development, Strict Mode makes React call my component function two times.',
-      'React does this on purpose, to help me find bugs.',
-      'In the production build, this extra check is off.',
-      'So my real users never get the extra call.'])} />,
   B4,
-  B9: (f, o) => <AnswerCard f={f} opacity={o} size={33} question="What is a pure component?" qAt={at('B9', 0)}
-    lines={ans('B9', 1, [['A', 0], ['During'], ['example'], ['development'], ['If'], ["That's"]], [
-      'A pure component returns the same JSX for the same props, state and context.',
-      'During render, it does not change anything that existed before the render.',
-      'For example, it does not change a variable outside the component.',
-      'In development, Strict Mode calls my component two times.',
-      'If the component is not pure, the two calls can give different results.',
-      "That's how I can see the bug early."])} />,
   C3,
-  C5: (f, o) => <AnswerCard f={f} opacity={o} size={34} question="Is it okay to change a variable during render?" qAt={at('C5', 0)}
-    lines={ans('C5', 1, [['depends'], ['If', 0], ['local'], ['But'], ['If', 1]], [
-      'It depends on where the variable was created.',
-      'If I create it during the same render, I can change it.',
-      'This is called local mutation, and the component is still pure.',
-      'But I must not change anything that existed before the render, like a variable outside my component.',
-      'If I do, every call can give a different result.'])} />,
-  D8: (f, o) => <AnswerCard f={f} opacity={o} size={33} question="Where should side effects go in React?" qAt={at('D8', 0)}
-    lines={ans('D8', 1, [['Side'], ['Usually'], ['If'], ['updater'], ['development']], [
-      'Side effects should not run during render.',
-      'Usually, I put them in event handlers, because React runs them when the user does something.',
-      'If I need to keep my component in sync with an external system, I can use the useEffect hook, because it runs after render.',
-      'And updater functions must be pure, because React calls them during render.',
-      'In development, Strict Mode calls them two times.'])} />,
-  Q0: (f, o) => <TitleOnlyCard f={f} opacity={o} title="Interview questions" sub="Try to answer each one yourself first" subAt={W('Q0', 0, 'try')} />,
-  Q1: Q(1, 'Which functions does Strict Mode call two times?', 'Components, updaters, initializers.',
-    [[W('Q1', 1, 'memo'), 'Also useMemo calculations and reducers.'], [W('Q1', 1, 'event'), 'Not event handlers.']]),
-  Q2: Q(2, 'Does Strict Mode run in production?', 'No. Development only.',
-    [[W('Q2', 1, 'production'), 'The production build printed our log once.']]),
-  Q3: Q(3, 'Should I remove Strict Mode to stop the double render?', 'No. It shows the bug, it is not the bug.',
-    [[W('Q3', 1, 'keep'), 'Keep Strict Mode on and fix the component.']]),
-  Q4: Q(4, 'Does Strict Mode update the page two times?', 'No. Two renders, one commit.',
-    [[W('Q4', 1, 'commit'), 'Render = React calls your function. Commit = React updates the page.']]),
-  Q5: Q(5, 'Why should I not push into a state array?', 'push changes the old array: an impure updater.',
-    [[W('Q5', 1, 'Create'), 'Create a new array: [...g, newGuest]']]),
-  Q6: Q(6, 'Why does React want pure components?', 'They are safe to call again.',
-    [[W('Q6', 1, 'same', 0), 'Same inputs → same result, so React can call it again or skip it (memo).']]),
-  Q7: Q(7, 'Why does my useEffect run two times?', 'Strict Mode, in development only: it checks your cleanup.',
-    [[W('Q7', 1, 'cleanup', 1), 'The cleanup stops what the effect started.'], [W('Q7', 1, 'dependencies'), 'Later, it runs again when its dependencies change.']]),
   Z1,
 };
 // a part that starts inside its scene (C3: the first beat stays on the editor)
@@ -777,10 +624,10 @@ const CALL_AT = W('S1', 0, 'call');
 const TWO_AT = W('S1', 0, 'two');
 const ONCE_AT = W('S1', 0, 'once');
 const PURPOSE_AT = W('S1', 0, 'purpose');
-const Q_AT = W('S1', 0, 'why', 1); // #0 is "That's why"
+const Q_AT = W('S1', 0, 'why', 0); // "That's why interviewers…" was cut (2027-01-01)
 const PURE_AT = W('S1', 0, 'pure');
 const WEAK_AT = W('S1', 0, 'because');
-const WHY2_AT = W('S1', 0, 'why', 2);
+const WHY2_AT = W('S1', 0, 'why', 1);
 const BUG_AT = W('S1', 0, 'bug', 0);
 const CH_AT = at('S1', 1);
 const LIKE_AT = W('S1', 1, 'like');
