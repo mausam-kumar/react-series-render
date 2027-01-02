@@ -1,0 +1,596 @@
+{
+ "fps": 30,
+ "total": 50503,
+ "scenes": [
+  {
+   "id": "S1",
+   "from": 0,
+   "dur": 713,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 0
+  },
+  {
+   "id": "T1",
+   "from": 713,
+   "dur": 193,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 713
+  },
+  {
+   "id": "L1",
+   "from": 906,
+   "dur": 1359,
+   "cues": {},
+   "sents": [
+    0,
+    389,
+    1032
+   ],
+   "problems": [],
+   "voiceFrom": 906
+  },
+  {
+   "id": "L2",
+   "from": 2265,
+   "dur": 2128,
+   "cues": {},
+   "sents": [
+    0,
+    215,
+    596,
+    972,
+    1640
+   ],
+   "problems": [],
+   "voiceFrom": 2265
+  },
+  {
+   "id": "L3",
+   "from": 4393,
+   "dur": 1599,
+   "cues": {},
+   "sents": [
+    0,
+    682,
+    1256
+   ],
+   "problems": [],
+   "voiceFrom": 4284
+  },
+  {
+   "id": "A1",
+   "from": 5992,
+   "dur": 614,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 5814
+  },
+  {
+   "id": "A2",
+   "from": 6606,
+   "dur": 587,
+   "cues": {},
+   "sents": [
+    0,
+    85
+   ],
+   "problems": [],
+   "voiceFrom": 6428
+  },
+  {
+   "id": "A3",
+   "from": 7193,
+   "dur": 1734,
+   "cues": {},
+   "sents": [
+    0,
+    551,
+    1024
+   ],
+   "problems": [],
+   "voiceFrom": 7015
+  },
+  {
+   "id": "A4",
+   "from": 8927,
+   "dur": 1215,
+   "cues": {},
+   "sents": [
+    0,
+    448
+   ],
+   "problems": [],
+   "voiceFrom": 8749
+  },
+  {
+   "id": "A5",
+   "from": 10142,
+   "dur": 1047,
+   "cues": {},
+   "sents": [
+    0,
+    183
+   ],
+   "problems": [],
+   "voiceFrom": 9862
+  },
+  {
+   "id": "A6",
+   "from": 11189,
+   "dur": 3204,
+   "cues": {},
+   "sents": [
+    0,
+    353,
+    890,
+    1722,
+    2296,
+    2712
+   ],
+   "problems": [],
+   "voiceFrom": 10909
+  },
+  {
+   "id": "B1",
+   "from": 14393,
+   "dur": 2444,
+   "cues": {},
+   "sents": [
+    0,
+    372,
+    811,
+    1506
+   ],
+   "problems": [],
+   "voiceFrom": 14044
+  },
+  {
+   "id": "B2",
+   "from": 16837,
+   "dur": 2793,
+   "cues": {},
+   "sents": [
+    0,
+    134,
+    635,
+    1259,
+    1843,
+    2446
+   ],
+   "problems": [],
+   "voiceFrom": 16401
+  },
+  {
+   "id": "B3",
+   "from": 19630,
+   "dur": 1106,
+   "cues": {},
+   "sents": [
+    0,
+    189,
+    912
+   ],
+   "problems": [],
+   "voiceFrom": 19194
+  },
+  {
+   "id": "B4",
+   "from": 20736,
+   "dur": 387,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 20239
+  },
+  {
+   "id": "B5",
+   "from": 21123,
+   "dur": 485,
+   "cues": {},
+   "sents": [
+    0,
+    70
+   ],
+   "problems": [],
+   "voiceFrom": 20626
+  },
+  {
+   "id": "B6",
+   "from": 21608,
+   "dur": 1339,
+   "cues": {},
+   "sents": [
+    0,
+    487,
+    988
+   ],
+   "problems": [],
+   "voiceFrom": 21111
+  },
+  {
+   "id": "C1",
+   "from": 22947,
+   "dur": 1878,
+   "cues": {},
+   "sents": [
+    0,
+    479,
+    1226,
+    1569
+   ],
+   "problems": [],
+   "voiceFrom": 22450
+  },
+  {
+   "id": "C2",
+   "from": 24825,
+   "dur": 301,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 24242
+  },
+  {
+   "id": "C3",
+   "from": 25126,
+   "dur": 434,
+   "cues": {},
+   "sents": [
+    0,
+    79,
+    196
+   ],
+   "problems": [],
+   "voiceFrom": 24543
+  },
+  {
+   "id": "C4",
+   "from": 25560,
+   "dur": 2027,
+   "cues": {},
+   "sents": [
+    0,
+    649,
+    985,
+    1207
+   ],
+   "problems": [],
+   "voiceFrom": 24977
+  },
+  {
+   "id": "C5",
+   "from": 27587,
+   "dur": 1209,
+   "cues": {},
+   "sents": [
+    0,
+    359,
+    814
+   ],
+   "problems": [],
+   "voiceFrom": 27004
+  },
+  {
+   "id": "C5b",
+   "from": 28796,
+   "dur": 560,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 28213
+  },
+  {
+   "id": "C5c",
+   "from": 29356,
+   "dur": 1802,
+   "cues": {},
+   "sents": [
+    0,
+    221,
+    500,
+    898,
+    1343
+   ],
+   "problems": [],
+   "voiceFrom": 28773
+  },
+  {
+   "id": "C6",
+   "from": 31158,
+   "dur": 1705,
+   "cues": {},
+   "sents": [
+    0,
+    339,
+    1080
+   ],
+   "problems": [],
+   "voiceFrom": 30575
+  },
+  {
+   "id": "C7",
+   "from": 32863,
+   "dur": 2233,
+   "cues": {},
+   "sents": [
+    0,
+    645,
+    1041,
+    1260,
+    1792
+   ],
+   "problems": [
+    "doubled 'and'"
+   ],
+   "voiceFrom": 32280
+  },
+  {
+   "id": "C8",
+   "from": 35096,
+   "dur": 1739,
+   "cues": {},
+   "sents": [
+    0,
+    547,
+    944,
+    1468
+   ],
+   "problems": [],
+   "voiceFrom": 34513
+  },
+  {
+   "id": "D1",
+   "from": 36835,
+   "dur": 2142,
+   "cues": {},
+   "sents": [
+    0,
+    290,
+    710,
+    1045,
+    1395
+   ],
+   "problems": [],
+   "voiceFrom": 36252
+  },
+  {
+   "id": "D2",
+   "from": 38977,
+   "dur": 1566,
+   "cues": {},
+   "sents": [
+    0,
+    448,
+    1280
+   ],
+   "problems": [],
+   "voiceFrom": 38394
+  },
+  {
+   "id": "D3",
+   "from": 40543,
+   "dur": 299,
+   "cues": {},
+   "sents": [
+    0
+   ],
+   "problems": [],
+   "voiceFrom": 39703
+  },
+  {
+   "id": "D4",
+   "from": 40842,
+   "dur": 2675,
+   "cues": {},
+   "sents": [
+    0,
+    60,
+    1030,
+    1929,
+    2245
+   ],
+   "problems": [
+    "words not heard: fixed"
+   ],
+   "voiceFrom": 40002
+  },
+  {
+   "id": "E1",
+   "from": 43517,
+   "dur": 2861,
+   "cues": {},
+   "sents": [
+    0,
+    488,
+    1428,
+    2380
+   ],
+   "problems": [],
+   "voiceFrom": 42576
+  },
+  {
+   "id": "F1",
+   "from": 46378,
+   "dur": 1497,
+   "cues": {},
+   "sents": [
+    0,
+    1193
+   ],
+   "problems": [],
+   "voiceFrom": 45437
+  },
+  {
+   "id": "Z1",
+   "from": 47875,
+   "dur": 2628,
+   "cues": {},
+   "sents": [
+    0,
+    95,
+    465,
+    778,
+    1282,
+    1505,
+    1829
+   ],
+   "problems": [],
+   "voiceFrom": 46807
+  }
+ ],
+ "gaps": [
+  {
+   "at": 2832,
+   "dur": 18,
+   "why": "the three tasks \u2192 import useState"
+  },
+  {
+   "at": 3024,
+   "dur": 11,
+   "why": "tasks state \u2192 text state"
+  },
+  {
+   "at": 3279,
+   "dur": 40,
+   "why": "function handleAdd \u2192 setTasks([...tasks])"
+  },
+  {
+   "at": 3988,
+   "dur": 40,
+   "why": "the New task input \u2192 value + onChange"
+  },
+  {
+   "at": 4448,
+   "dur": 51,
+   "why": "function TaskList \u2192 <TaskList tasks={tasks} />"
+  },
+  {
+   "at": 5463,
+   "dur": 18,
+   "why": "console.log('TaskBoard render') \u2192 save"
+  },
+  {
+   "at": 9381,
+   "dur": 37,
+   "why": "function slowDown \u2192 the empty loop"
+  },
+  {
+   "at": 9452,
+   "dur": 65,
+   "why": "function slowDown \u2192 the empty loop"
+  },
+  {
+   "at": 12590,
+   "dur": 40,
+   "why": "Math.round + console.log \u2192 import Profiler"
+  },
+  {
+   "at": 12764,
+   "dur": 29,
+   "why": "<Profiler> around TaskList \u2192 id + onRender"
+  },
+  {
+   "at": 14954,
+   "dur": 23,
+   "why": "import memo + wrap TaskList \u2192 focus memo("
+  },
+  {
+   "at": 15080,
+   "dur": 64,
+   "why": "import memo + wrap TaskList \u2192 focus memo("
+  },
+  {
+   "at": 19544,
+   "dur": 17,
+   "why": "function handleDelete \u2192 setTasks(filter)"
+  },
+  {
+   "at": 19868,
+   "dur": 44,
+   "why": "onDelete={handleDelete} \u2192 onDelete in TaskListProps"
+  },
+  {
+   "at": 23005,
+   "dur": 34,
+   "why": "import useCallback \u2192 useCallback("
+  },
+  {
+   "at": 23147,
+   "dur": 52,
+   "why": "useCallback( \u2192 , [])"
+  },
+  {
+   "at": 38962,
+   "dur": 11,
+   "why": "NewTask, the text state, the input + Add \u2192 handleClick, onAdd, empty the box, log"
+  },
+  {
+   "at": 39067,
+   "dur": 52,
+   "why": "NewTask, the text state, the input + Add \u2192 handleClick, onAdd, empty the box, log"
+  },
+  {
+   "at": 39150,
+   "dur": 59,
+   "why": "NewTask, the text state, the input + Add \u2192 handleClick, onAdd, empty the box, log"
+  },
+  {
+   "at": 39285,
+   "dur": 1,
+   "why": "handleClick, onAdd, empty the box, log \u2192 handleAdd(title)"
+  },
+  {
+   "at": 39325,
+   "dur": 75,
+   "why": "handleClick, onAdd, empty the box, log \u2192 handleAdd(title)"
+  },
+  {
+   "at": 39407,
+   "dur": 59,
+   "why": "handleClick, onAdd, empty the box, log \u2192 handleAdd(title)"
+  },
+  {
+   "at": 41145,
+   "dur": 43,
+   "why": "remove memo \u2192 save"
+  },
+  {
+   "at": 41251,
+   "dur": 58,
+   "why": "remove memo \u2192 save"
+  },
+  {
+   "at": 45859,
+   "dur": 33,
+   "why": "delete the logs, logTime, the Profiler \u2192 handleDelete + sorted: plain code"
+  },
+  {
+   "at": 46037,
+   "dur": 60,
+   "why": "delete the logs, logTime, the Profiler \u2192 handleDelete + sorted: plain code"
+  },
+  {
+   "at": 46496,
+   "dur": 34,
+   "why": "StrictMode back \u2192 save"
+  }
+ ],
+ "note": "voice timing + the recorder's silent gaps (lessons/E06I/apply_gaps.py)"
+}

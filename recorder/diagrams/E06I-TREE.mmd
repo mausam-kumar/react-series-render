@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"rankSpacing": 120, "nodeSpacing": 70, "wrappingWidth": 420}}}%%
+flowchart TB
+  subgraph ROW1[" "]
+    direction LR
+    s["<b>setText('m')</b>"]
+    tb["<b>TaskBoard renders</b>"]
+    tl["<b>TaskList renders</b><br/>(same tasks)"]
+    s --> tb
+    tb -->|"by#160;default:<br/>parent#160;renders#160;→#160;children#160;render"| tl
+  end
+  subgraph ROW2[" "]
+    direction LR
+    r["<b>render</b> = React calls<br/>the component"]
+    c["compare with<br/>the last result"]
+    k["<b>commit</b> = update the page:<br/>nothing to change in the list"]
+    r --> c
+    c --> k
+  end
+  ROW1 ~~~ ROW2

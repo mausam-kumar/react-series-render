@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"rankSpacing": 90, "nodeSpacing": 60}}}%%
+flowchart LR
+  q1["Does the child run often<br/>with the same props?"]
+  n1["memo not needed"]
+  q2["Is it slow?<br/>(you can feel the lag)"]
+  n2["memo not needed"]
+  y["<b>memo + stable props</b><br/>(useCallback / useMemo)"]
+  q1 -->|"no"| n1
+  q1 -->|"yes"| q2
+  q2 -->|"no"| n2
+  q2 -->|"yes"| y

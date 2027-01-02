@@ -1,0 +1,9 @@
+%%{init: {"flowchart": {"rankSpacing": 80, "nodeSpacing": 50}}}%%
+flowchart LR
+  src["your components<br/>and hooks"]
+  rc["<b>React Compiler</b><br/>(build time)"]
+  out["code with<br/>caching added"]
+  br["browser"]
+  src --> rc
+  rc --> out
+  out --> br

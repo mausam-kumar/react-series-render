@@ -1,0 +1,24 @@
+%%{init: {"flowchart": {"rankSpacing": 70, "nodeSpacing": 34}}}%%
+flowchart LR
+  a["It feels slow"]
+  m["Measure<br/>(Profiler)"]
+  q["Can the state move<br/>closer to where<br/>it is used?"]
+  mv["Move state down"]
+  w["Where is the<br/>time spent?"]
+  me["memo"]
+  cb["new function prop?<br/><b>useCallback</b>"]
+  um["new calculated prop?<br/><b>useMemo</b>"]
+  um2["<b>useMemo</b>"]
+  ag["Measure again"]
+  a --> m
+  m --> q
+  q -->|"yes"| mv
+  q -->|"no"| w
+  w -->|"slow child render"| me
+  me --> cb
+  me --> um
+  w -->|"slow calculation"| um2
+  mv --> ag
+  cb --> ag
+  um --> ag
+  um2 --> ag

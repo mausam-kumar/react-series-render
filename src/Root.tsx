@@ -28,6 +28,7 @@ import {E02I, E02I_TOTAL} from './lessons/E02I/E02I';
 import {E03I, E03I_TOTAL} from './lessons/E03I/E03I';
 import {E04I, E04I_TOTAL} from './lessons/E04I/E04I';
 import {E05I, E05I_TOTAL} from './lessons/E05I/E05I';
+import {E06I, E06I_TOTAL} from './lessons/E06I/E06I';
 import {E02, E02_TOTAL} from './lessons/E02/E02';
 import {E03, E03_TOTAL} from './lessons/E03/E03';
 import {E04, E04_TOTAL} from './lessons/E04/E04';
@@ -69,6 +70,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="E04I" component={E04I} durationInFrames={E04I_TOTAL} fps={30} width={1920} height={1080} />
     {/* 2027-01-01: fifth interview video, useEffect loops (lessons/E05I), real recordings */}
     <Composition id="E05I" component={E05I} durationInFrames={E05I_TOTAL} fps={30} width={1920} height={1080} />
+    {/* 2027-01-02: sixth interview video, useMemo vs useCallback vs React.memo (lessons/E06I), real recordings */}
+    <Composition id="E06I" component={E06I} durationInFrames={E06I_TOTAL} fps={30} width={1920} height={1080} />
     <Composition id="E02" component={E02} durationInFrames={E02_TOTAL} fps={30} width={1920} height={1080} />
     <Still id="E02Thumb" component={E02Thumb} width={1280} height={720} />
     <Still id="E03Thumb" component={E03Thumb} width={1280} height={720} />

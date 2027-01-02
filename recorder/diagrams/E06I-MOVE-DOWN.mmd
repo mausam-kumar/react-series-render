@@ -1,0 +1,17 @@
+%%{init: {"flowchart": {"rankSpacing": 70, "nodeSpacing": 40}}}%%
+flowchart LR
+  subgraph BEFORE["before"]
+    direction TB
+    b1["<b>TaskBoard</b><br/>(tasks + text)"]
+    b2["TaskList"]
+    b1 --> b2
+  end
+  subgraph AFTER["after"]
+    direction TB
+    a1["<b>TaskBoard</b><br/>(tasks)"]
+    a2["<b>NewTask</b><br/>(text)"]
+    a3["TaskList"]
+    a1 --> a2
+    a1 --> a3
+  end
+  BEFORE ~~~ AFTER

@@ -1,0 +1,142 @@
+{
+ "note": "silent gaps put into the voice (voice frames); written by video/recorder/rec-E06I.mjs",
+ "provisional": false,
+ "voiceTotal": 49435,
+ "gaps": [
+  {
+   "at": 2832,
+   "dur": 18,
+   "why": "the three tasks → import useState"
+  },
+  {
+   "at": 3024,
+   "dur": 11,
+   "why": "tasks state → text state"
+  },
+  {
+   "at": 3279,
+   "dur": 40,
+   "why": "function handleAdd → setTasks([...tasks])"
+  },
+  {
+   "at": 3988,
+   "dur": 40,
+   "why": "the New task input → value + onChange"
+  },
+  {
+   "at": 4448,
+   "dur": 51,
+   "why": "function TaskList → <TaskList tasks={tasks} />"
+  },
+  {
+   "at": 5463,
+   "dur": 18,
+   "why": "console.log('TaskBoard render') → save"
+  },
+  {
+   "at": 9381,
+   "dur": 37,
+   "why": "function slowDown → the empty loop"
+  },
+  {
+   "at": 9452,
+   "dur": 65,
+   "why": "function slowDown → the empty loop"
+  },
+  {
+   "at": 12590,
+   "dur": 40,
+   "why": "Math.round + console.log → import Profiler"
+  },
+  {
+   "at": 12764,
+   "dur": 29,
+   "why": "<Profiler> around TaskList → id + onRender"
+  },
+  {
+   "at": 14954,
+   "dur": 23,
+   "why": "import memo + wrap TaskList → focus memo("
+  },
+  {
+   "at": 15080,
+   "dur": 64,
+   "why": "import memo + wrap TaskList → focus memo("
+  },
+  {
+   "at": 19544,
+   "dur": 17,
+   "why": "function handleDelete → setTasks(filter)"
+  },
+  {
+   "at": 19868,
+   "dur": 44,
+   "why": "onDelete={handleDelete} → onDelete in TaskListProps"
+  },
+  {
+   "at": 23005,
+   "dur": 34,
+   "why": "import useCallback → useCallback("
+  },
+  {
+   "at": 23147,
+   "dur": 52,
+   "why": "useCallback( → , [])"
+  },
+  {
+   "at": 38962,
+   "dur": 11,
+   "why": "NewTask, the text state, the input + Add → handleClick, onAdd, empty the box, log"
+  },
+  {
+   "at": 39067,
+   "dur": 52,
+   "why": "NewTask, the text state, the input + Add → handleClick, onAdd, empty the box, log"
+  },
+  {
+   "at": 39150,
+   "dur": 59,
+   "why": "NewTask, the text state, the input + Add → handleClick, onAdd, empty the box, log"
+  },
+  {
+   "at": 39285,
+   "dur": 1,
+   "why": "handleClick, onAdd, empty the box, log → handleAdd(title)"
+  },
+  {
+   "at": 39325,
+   "dur": 75,
+   "why": "handleClick, onAdd, empty the box, log → handleAdd(title)"
+  },
+  {
+   "at": 39407,
+   "dur": 59,
+   "why": "handleClick, onAdd, empty the box, log → handleAdd(title)"
+  },
+  {
+   "at": 41145,
+   "dur": 43,
+   "why": "remove memo → save"
+  },
+  {
+   "at": 41251,
+   "dur": 58,
+   "why": "remove memo → save"
+  },
+  {
+   "at": 45859,
+   "dur": 33,
+   "why": "delete the logs, logTime, the Profiler → handleDelete + sorted: plain code"
+  },
+  {
+   "at": 46037,
+   "dur": 60,
+   "why": "delete the logs, logTime, the Profiler → handleDelete + sorted: plain code"
+  },
+  {
+   "at": 46496,
+   "dur": 34,
+   "why": "StrictMode back → save"
+  }
+ ]
+}

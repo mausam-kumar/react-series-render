@@ -1,0 +1,21 @@
+%%{init: {"flowchart": {"rankSpacing": 70, "nodeSpacing": 50}}}%%
+flowchart TB
+  subgraph TASKS["tasks"]
+    direction LR
+    t1["<b>render 1</b><br/>the tasks array"]
+    t2["<b>render 2</b><br/>the same tasks array"]
+    ct["<span class='ok'><b>Object.is → true ✅</b></span>"]
+    t1 ~~~ t2
+    t2 ~~~ ct
+  end
+  subgraph FN["onDelete"]
+    direction LR
+    f1["<b>render 1</b><br/>handleDelete (function 1)"]
+    f2["<b>render 2</b><br/>handleDelete (function 2)"]
+    cf["same code, but<br/><span class='bad'><b>Object.is → false ❌</b></span>"]
+    f1 ~~~ f2
+    f2 ~~~ cf
+  end
+  res["one prop changed → <b>TaskList renders</b>"]
+  TASKS ~~~ FN
+  FN --> res
