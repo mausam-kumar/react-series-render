@@ -15,8 +15,8 @@
  * No answer cards, no pause beats, no interview-questions chapter; the channel line is at the end of B2.
  */
 import React from 'react';
-import {AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {Desk, FONT, K, Label, MONO, fade, makeClock} from '../../codealong';
+import {AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {CodeLine, Desk, FONT, K, Label, MONO, fade, makeClock} from '../../codealong';
 import timingJson from './timing-final.json';
 import wordsJson from './words-final.json';
 import wordTimesJson from './wordtimes-final.json';
@@ -479,25 +479,223 @@ const Table: React.FC<{cols: React.ReactNode[]; rows: {cells: React.ReactNode[];
 };
 type Part = (f: number, o: number) => React.ReactNode;
 
-/** A3: the parent renders its children; render vs commit. */
-const TREE: Part = (f, o) => {
-  const s = ramp(f, W('A3', 0, 'set'), 12);
-  const tb = ramp(f, W('A3', 0, 'calls', 1), 12);
-  const tl = ramp(f, W('A3', 0, 'inside'), 12);
-  const rule = ramp(f, W('A3', 1, 'default'), 12);
-  const same = ramp(f, W('A3', 1, 'same'), 12);
-  const r = ramp(f, W('A3', 2, 'Render'), 12);
-  const c = ramp(f, W('A3', 2, 'compares'), 12);
-  const k = ramp(f, W('A3', 2, 'commit'), 12);
-  const css = [
-    cluster('TREE', 'ROW1', 1), show('TREE', 's', s), show('TREE', 'tb', tb), edge('TREE', 'L_s_tb_0', tb), show('TREE', 'tl', tl), edge('TREE', 'L_tb_tl_0', tl, rule > 0 ? AMBER : undefined, rule > 0 ? 2 : 0),
-    elabel('TREE', 'L_tb_tl_0', rule), hot('TREE', 'tl', same, AMBER),
-    cluster('TREE', 'ROW2', r), show('TREE', 'r', r), show('TREE', 'c', c), edge('TREE', 'L_r_c_0', c), show('TREE', 'k', k), edge('TREE', 'L_c_k_0', k), hot('TREE', 'k', k, GREEN),
-    noClusterBox('TREE'), arrows('TREE'),
-  ].join('\n');
+/**
+ * A3: the parent renders its children; render vs commit. Built in React (no Mermaid): every element has its final place
+ * from the first frame and only fades / highlights in, so nothing moves. Left stage: the real app (frozen frames of the
+ * A2 typing) → the TaskBoard code → the four TaskList renders. Right column: the component tree; under it the rule card
+ * (beat 1), then the render → compare → commit steps (beat 2).
+ */
+const A3_SEG = 'SA';
+const A3_BEFORE = 6638; // recorded frame: the box is still empty, two console lines (the load)
+const A3_AFTER = 6644;  // recorded frame: "m" typed, TaskBoard render + TaskList render printed again
+const A3_CODE: [number, string][] = [
+  [18, 'function TaskBoard() {'],
+  [19, '  const [tasks, setTasks] = useState(FIRST_TASKS)'],
+  [20, "  const [text, setText] = useState('')"],
+  [21, "  console.log('TaskBoard render')"],
+  [22, ''],
+  [23, '  function handleAdd() { ··· }'],
+  [30, ''],
+  [31, '  return ('],
+  [32, '    <main>'],
+  [33, '      <h1>My tasks</h1>'],
+  [34, '      <div className="add">'],
+  [35, '        <input'],
+  [36, '          placeholder="New task"'],
+  [37, '          value={text}'],
+  [38, '          onChange={(e) => setText(e.target.value)}'],
+  [39, '        />'],
+  [40, '        <button onClick={handleAdd}>Add</button>'],
+  [41, '      </div>'],
+  [42, '      <TaskList tasks={tasks} />'],
+  [43, '    </main>'],
+  [44, '  )'],
+  [45, '}'],
+];
+const A3_FS = 26, A3_LH = 34;
+const A3_STAGE = {x: 70, y: 150, w: 1090, h: 830};
+const A3_NODE = {x: 1310, w: 440, h: 120, tb: 180, tl: 390};
+const A3_RX = 1215, A3_RW = 630; // the card / steps under the tree
+
+const FrozenClip: React.FC<{kind: string; at: number; w: number; h: number}> = ({kind, at: fr, w, h}) => {
+  const s = REC.segs[A3_SEG];
+  if (!s?.clips?.[kind]) return <div style={{width: w, height: h, background: blankOf(kind)}} />;
   return (
-    <DiagramCard o={o} title={<>Why does the child component {grad('re-render')}?</>} name="TREE" css={css} top={170} h={640}
-      caption={<>a re-render does <b style={{color: '#FFFFFF'}}>not</b> always change the page</>} capO={ramp(f, W('A3', 2, 'So', 0), 12)} />
+    <Freeze frame={fr - s.a}>
+      <OffthreadVideo src={staticFile(DIR + s.clips[kind])} style={{width: w, height: h, display: 'block'}} muted />
+    </Freeze>
+  );
+};
+const Box3: React.FC<{x: number; y: number; w: number; h: number; o: number; color: string; pad?: number}> = ({x, y, w, h, o, color, pad = 4}) =>
+  o > 0 ? <div style={{position: 'absolute', left: x - pad, top: y - pad, width: w + pad * 2, height: h + pad * 2, border: `4px solid ${color}`, borderRadius: 10, opacity: o, boxShadow: `0 0 0 4px ${color}33`, boxSizing: 'border-box'}} /> : null;
+const Arrow3: React.FC<{x: number; y1: number; y2: number; o: number; color?: string}> = ({x, y1, y2, o, color = '#5EC8FF'}) =>
+  o > 0 ? (
+    <svg style={{position: 'absolute', left: x - 14, top: y1, opacity: o}} width={28} height={y2 - y1}>
+      <line x1={14} y1={0} x2={14} y2={y2 - y1 - 12} stroke={color} strokeWidth={4} />
+      <path d={`M3 ${y2 - y1 - 14} L14 ${y2 - y1} L25 ${y2 - y1 - 14} Z`} fill={color} />
+    </svg>
+  ) : null;
+
+const TREE: Part = (f, o) => {
+  const w0 = (word: string, nth = 0) => W('A3', 0, word, nth);
+  const w1 = (word: string, nth = 0) => W('A3', 1, word, nth);
+  const w2 = (word: string, nth = 0) => W('A3', 2, word, nth);
+  const B1 = at('A3', 1), B2 = at('A3', 2);
+  // ---- beat 0: the app, then the code
+  const typed = f >= w0('M');
+  const codeIn = ramp(f, w0('input'), 10);
+  const app = 1 - codeIn;
+  const s = 1.25, APPC = 290, DTC = 250;
+  const bw = BR.w * s, bh = (CH + APPC + DTC) * s;
+  const bx = (1920 - bw) / 2, by = A3_STAGE.y + 4; // nothing else is on screen yet: centred
+  const inputO = ramp(f, w0('M'), 6), logO = ramp(f, w0('M') + 4, 8);
+  const code = codeIn * (1 - fade(f, B2 - 12, 12));
+  const band: [number, number, string][] = [ // [line index, opacity, colour]
+    [14, win(f, w0('calls'), w0('when'), 8), BLUE],
+    [2, win(f, w0('text', 1), w0('when'), 8), BLUE],
+    [0, win(f, w0('renders'), w0('returns'), 8), BLUE],
+    [7, win(f, w0('returns'), w0('TaskList'), 8), BLUE],
+    [18, win(f, w0('TaskList'), B2, 8), AMBER],
+  ];
+  const badge = win(f, w0('state'), B1, 10);
+  const cardTop = A3_STAGE.y + 2;
+  const lineY = (i: number) => cardTop + 52 + 12 + i * A3_LH;
+  // ---- the tree
+  const tbO = ramp(f, w0('renders'), 10);
+  const pulse = win(f, w0('calls', 1), w0('calls', 1) + 36, 8);
+  const tlO = ramp(f, w0('TaskList'), 10);
+  const tlHot = ramp(f, w1('TaskList'), 10);
+  const same = ramp(f, w1('same'), 10);
+  const node = (y: number, name: string, op: number, ring: number, ringC: string, cap: React.ReactNode) =>
+    op > 0 ? (
+      <div style={{position: 'absolute', left: A3_NODE.x, top: y, width: A3_NODE.w, height: A3_NODE.h, boxSizing: 'border-box', borderRadius: 16, opacity: op,
+        background: '#15203A', border: `3px solid ${ring > 0 ? ringC : '#3A4A6A'}`, boxShadow: ring > 0 ? `0 0 ${10 + 30 * ring}px ${ringC}${Math.round(0x99 * ring).toString(16).padStart(2, '0')}` : 'none',
+        fontFamily: FONT, textAlign: 'center'}}>
+        <div style={{marginTop: 16, fontFamily: MONO, fontSize: 38, fontWeight: 700, color: K.comp}}>{name}</div>
+        <div style={{marginTop: 8, fontSize: 27, height: 34}}>{cap}</div>
+      </div>
+    ) : null;
+  // ---- beat 1: the rule card
+  const rule = ramp(f, w1('rule'), 10) * (1 - fade(f, B2 - 12, 12));
+  const r1 = ramp(f, w1('default'), 10), r2 = ramp(f, w1('does'), 10);
+  // ---- beat 2: four renders, No, render → compare → commit
+  const cnt = ramp(f, B2, 10);
+  const q = ramp(f, w2('updates'), 10), no = ramp(f, w2('No'), 8);
+  const rd = ramp(f, w2('Render'), 10);
+  const cp = ramp(f, w2('compares'), 10), sm = ramp(f, w2('same'), 10), nth = ramp(f, w2('nothing'), 10);
+  const up = ramp(f, w2('Updating'), 10), cm = ramp(f, w2('commit'), 10);
+  const endO = ramp(f, w2('so', 1), 12);
+  const stepBox = (y: number, h: number, op: number, color: string, children: React.ReactNode) =>
+    op > 0 ? (
+      <div style={{position: 'absolute', left: A3_RX, top: y, width: A3_RW, height: h, boxSizing: 'border-box', padding: '12px 22px', borderRadius: 14, opacity: op,
+        background: `${color}1A`, border: `3px solid ${color}`, fontFamily: FONT, color: T}}>{children}</div>
+    ) : null;
+  const tlBottom = A3_NODE.tl + A3_NODE.h;
+  return (
+    <Card o={o} title={<>Why does the child component {grad('re-render')}?</>}>
+      {/* left stage: the real app, frozen on the moment of the letter */}
+      {app > 0 ? (
+        <div style={{position: 'absolute', left: bx, top: by, width: BR.w, height: CH + APPC + DTC, transform: `scale(${s})`, transformOrigin: '0 0', opacity: app,
+          borderRadius: 12, overflow: 'hidden', boxShadow: shadow, background: '#FFFFFF'}}>
+          <div style={{position: 'absolute', left: 0, top: CH, width: BR.w, height: APPC, overflow: 'hidden'}}>
+            <FrozenClip kind="app" at={typed ? A3_AFTER : A3_BEFORE} w={BR.w} h={APP_H} />
+          </div>
+          <div style={{position: 'absolute', left: 0, top: CH + APPC, width: BR.w, height: DTC, overflow: 'hidden', background: '#282828'}}>
+            <FrozenClip kind="devtools" at={typed ? A3_AFTER : A3_BEFORE} w={BR.w} h={DT_H} />
+          </div>
+          <BrowserChrome press={0} />
+          <Box3 x={32} y={CH + 69} w={608} h={44} o={inputO} color={BLUE} />
+          <Box3 x={6} y={CH + APPC + 148} w={746} h={70} o={logO} color={AMBER} pad={2} />
+        </div>
+      ) : null}
+      {/* left stage: the TaskBoard code (App.tsx, as typed in L03) */}
+      {code > 0 ? (
+        <div style={{position: 'absolute', left: A3_STAGE.x, top: cardTop, width: A3_STAGE.w, height: 52 + 24 + A3_CODE.length * A3_LH, opacity: code,
+          borderRadius: 12, overflow: 'hidden', background: K.win, boxShadow: shadow}}>
+          <div style={{height: 52, background: K.side, display: 'flex', alignItems: 'flex-end'}}>
+            <div style={{height: 44, padding: '0 22px', display: 'flex', alignItems: 'center', gap: 10, background: K.win, borderTop: `2px solid ${BLUE}`, fontFamily: FONT, fontSize: 22, color: '#E8EAED'}}>
+              <span style={{color: '#4FC1FF', fontWeight: 700, fontSize: 18}}>TSX</span> App.tsx
+            </div>
+          </div>
+          {band.map(([i, op, c]) => (op > 0 ? (
+            <div key={i} style={{position: 'absolute', left: 0, top: lineY(i) - cardTop - 2, width: A3_STAGE.w, height: A3_LH + 4, opacity: op, background: `${c}2E`, borderLeft: `6px solid ${c}`, boxSizing: 'border-box'}} />
+          ) : null))}
+          {A3_CODE.map(([n, t], i) => (
+            <div key={i} style={{position: 'absolute', left: 0, top: lineY(i) - cardTop, height: A3_LH, display: 'flex', alignItems: 'center', fontFamily: MONO, fontSize: A3_FS, whiteSpace: 'pre'}}>
+              <span style={{width: 70, textAlign: 'right', color: K.gutter, marginRight: 28}}>{n}</span>
+              <CodeLine text={t} lang="tsx" />
+            </div>
+          ))}
+          {badge > 0 ? (
+            <div style={{position: 'absolute', left: 700, top: lineY(2) - cardTop - 6, opacity: badge, padding: '2px 16px', borderRadius: 10, background: '#0B1222', border: `3px solid ${GREEN}`,
+              fontFamily: MONO, fontSize: 26, color: '#FFFFFF'}}>text: <span style={{color: K.str}}>''</span> → <span style={{color: K.str}}>'m'</span></div>
+          ) : null}
+        </div>
+      ) : null}
+      {/* left stage, beat 2: the four TaskList renders from the typing */}
+      {cnt > 0 ? (
+        <div style={{opacity: cnt}}>
+          <div style={{position: 'absolute', left: 110, top: 210, width: 580, borderRadius: 12, overflow: 'hidden', background: '#282828', boxShadow: shadow}}>
+            <div style={{height: 50, background: '#3C3C3C', display: 'flex', alignItems: 'center', padding: '0 22px', fontFamily: FONT, fontSize: 24, color: '#A8C7FA'}}>Console</div>
+            {[0, 1, 2, 3].map((i) => {
+              const n = ramp(f, w2('four') + i * 5, 6);
+              return (
+                <div key={i} style={{height: 66, display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', borderTop: '1px solid #3A3A3A', fontFamily: MONO, fontSize: 32, color: '#E8EAED'}}>
+                  <div style={{width: 44, height: 44, borderRadius: 22, background: AMBER, color: '#111', fontFamily: FONT, fontWeight: 700, fontSize: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: n,
+                    transform: `scale(${0.6 + 0.4 * n})`}}>{i + 1}</div>
+                  TaskList render
+                </div>
+              );
+            })}
+          </div>
+          <div style={{position: 'absolute', left: 740, top: 225, width: 400, fontFamily: FONT, fontSize: 38, lineHeight: 1.3, color: T, opacity: q}}>
+            React updates the list on the page <b style={{color: AMBER}}>4 times</b>?
+          </div>
+          <div style={{position: 'absolute', left: 740, top: 420, fontFamily: FONT, fontSize: 110, fontWeight: 800, color: RED, opacity: no, transform: `scale(${0.85 + 0.15 * no})`, transformOrigin: 'left center'}}>No</div>
+          <div style={{position: 'absolute', left: A3_STAGE.x, width: A3_STAGE.w, top: 720, textAlign: 'center', fontFamily: FONT, fontSize: 46, fontWeight: 700, color: '#FFFFFF', opacity: endO,
+            padding: '26px 0', borderRadius: 16, background: 'rgba(255,255,255,0.05)', border: '2px solid rgba(255,255,255,0.16)'}}>
+            a re-render does <span style={{color: AMBER}}>not</span> always<br />change the page
+          </div>
+        </div>
+      ) : null}
+      {/* right column: the component tree */}
+      {node(A3_NODE.tb, 'TaskBoard', tbO, pulse, BLUE, <span style={{color: '#B9D3FF'}}>renders again</span>)}
+      <Arrow3 x={A3_NODE.x + A3_NODE.w / 2} y1={A3_NODE.tb + A3_NODE.h} y2={A3_NODE.tl} o={tlO} />
+      {tlO > 0 ? <div style={{position: 'absolute', left: A3_NODE.x + A3_NODE.w / 2 + 26, top: A3_NODE.tb + A3_NODE.h + 20, fontFamily: FONT, fontSize: 25, color: GREY, opacity: tlO}}>child in its JSX</div> : null}
+      {node(A3_NODE.tl, 'TaskList', tlO, tlHot, AMBER, <>
+        <span style={{color: '#FFD58A', opacity: tlHot}}>renders again</span>
+        <span style={{color: GREY, opacity: same}}>  ·  </span>
+        <span style={{color: GREEN, opacity: same}}>tasks: same</span>
+      </>)}
+      {/* beat 1: the rule */}
+      {rule > 0 ? (
+        <div style={{position: 'absolute', left: A3_RX, top: 570, width: A3_RW, height: 350, boxSizing: 'border-box', padding: '26px 30px', borderRadius: 18, opacity: rule,
+          background: 'rgba(245,158,11,0.10)', border: `3px solid ${AMBER}`, fontFamily: FONT, color: T}}>
+          <div style={{fontSize: 26, fontWeight: 700, letterSpacing: 3, color: AMBER}}>THE RULE</div>
+          <div style={{marginTop: 14, fontSize: 36, fontWeight: 700, lineHeight: 1.3, color: '#FFFFFF', opacity: r1}}>By default, when a component renders, React also renders every child in its JSX.</div>
+          <div style={{marginTop: 20, fontSize: 32, lineHeight: 1.3, color: '#FFD58A', opacity: r2}}>It does not check if the child's props changed.</div>
+        </div>
+      ) : null}
+      {/* beat 2: render → compare → commit, joined to the TaskList node */}
+      <Arrow3 x={A3_RX + A3_RW / 2} y1={tlBottom + 6} y2={572} o={rd} color={BLUE} />
+      {stepBox(575, 100, rd, BLUE, <>
+        <div style={{fontSize: 33, fontWeight: 800, color: '#9CC9FF'}}>1. Render</div>
+        <div style={{fontSize: 27, marginTop: 2}}>React calls the components → JSX</div>
+      </>)}
+      <Arrow3 x={A3_RX + A3_RW / 2} y1={677} y2={707} o={cp} color={GREY} />
+      {stepBox(709, 104, cp, GREY, <>
+        <div style={{fontSize: 29, fontWeight: 700}}>compare old vs new: <span style={{color: GREEN, opacity: sm}}>same list</span></div>
+        <div style={{fontSize: 26, marginTop: 4, color: '#B9F5D0', opacity: nth}}>→ nothing to change in the list</div>
+      </>)}
+      <Arrow3 x={A3_RX + A3_RW / 2} y1={815} y2={845} o={up} color={GREEN} />
+      {stepBox(847, 118, up, GREEN, <>
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
+          <div style={{fontSize: 33, fontWeight: 800, color: '#B9F5D0'}}>2. Update the page</div>
+          <div style={{fontSize: 30, fontWeight: 800, color: '#111', background: GREEN, borderRadius: 10, padding: '2px 14px', opacity: cm}}>= commit</div>
+        </div>
+        <div style={{fontSize: 27, marginTop: 4, color: '#B9F5D0', opacity: cm}}>this list: nothing to change</div>
+      </>)}
+    </Card>
   );
 };
 /** B6: a new function on every render. */
@@ -678,7 +876,7 @@ const WHEN: Part = (f, o) => {
 /** E1: the React Compiler. */
 const COMPILER: Part = (f, o) => {
   const css = [
-    show('COMPILER', 'src', ramp(f, W('E1', 1, 'reads'), 12)),
+    show('COMPILER', 'src', 1), // on screen from the scene start (the question: writing memo / useMemo / useCallback by hand in our components)
     show('COMPILER', 'rc', ramp(f, W('E1', 0, 'Compiler'), 12)), hot('COMPILER', 'rc', ramp(f, W('E1', 1, 'build'), 12), AMBER), edge('COMPILER', 'L_src_rc_0', ramp(f, W('E1', 1, 'reads'), 14)),
     show('COMPILER', 'out', ramp(f, W('E1', 1, 'adds'), 12)), edge('COMPILER', 'L_rc_out_0', ramp(f, W('E1', 1, 'adds'), 14)),
     show('COMPILER', 'br', ramp(f, W('E1', 1, 'browser'), 12)), edge('COMPILER', 'L_out_br_0', ramp(f, W('E1', 1, 'adds'), 14)),
@@ -702,7 +900,38 @@ const COMPILER: Part = (f, o) => {
     </DiagramCard>
   );
 };
-/** Z1: the decision flow, revealed with the story (beats 1–5) and walked through (beat 6). */
+/** Z1: the decision flow, revealed with the story (beats 1–5) and walked through (beat 6). Same boxes, words and cues as
+ * the Mermaid SUMMARY diagram, but drawn here on three rows so the text is large enough for a phone. Fixed positions:
+ * boxes and arrows only fade in and light up. */
+type ZN = {x: number; y: number; w: number; h: number; lines: React.ReactNode[]};
+const ZN_: Record<string, ZN> = {
+  a: {x: 60, y: 225, w: 230, h: 90, lines: ['It feels slow']},
+  m: {x: 350, y: 215, w: 230, h: 110, lines: ['Measure', '(Profiler)']},
+  q: {x: 640, y: 190, w: 340, h: 160, lines: ['Can the state move', 'closer to where', 'it is used?']},
+  mv: {x: 1190, y: 225, w: 290, h: 90, lines: ['Move state down']},
+  ag: {x: 1560, y: 225, w: 280, h: 90, lines: ['Measure again']},
+  w: {x: 640, y: 445, w: 340, h: 110, lines: ['Where is the', 'time spent?']},
+  me: {x: 1230, y: 455, w: 200, h: 90, lines: [<b key="b">memo</b>]},
+  cb: {x: 1510, y: 400, w: 330, h: 110, lines: ['new function prop?', <b key="b">useCallback</b>]},
+  um: {x: 1510, y: 540, w: 330, h: 110, lines: ['new calculated prop?', <b key="b">useMemo</b>]},
+  um2: {x: 1230, y: 665, w: 200, h: 90, lines: [<b key="b">useMemo</b>]},
+};
+const RAIL = 1868;
+// edges: points (the last one gets the arrow head), label, label position
+const ZE: Record<string, {pts: [number, number][]; label?: string; lx?: number; ly?: number}> = {
+  am: {pts: [[290, 270], [350, 270]]},
+  mq: {pts: [[580, 270], [640, 270]]},
+  qmv: {pts: [[980, 270], [1190, 270]], label: 'yes', lx: 1085, ly: 254},
+  qw: {pts: [[810, 350], [810, 445]], label: 'no', lx: 842, ly: 406},
+  wme: {pts: [[980, 500], [1230, 500]], label: 'slow child render', lx: 1105, ly: 484},
+  mecb: {pts: [[1430, 500], [1470, 500], [1470, 455], [1510, 455]]},
+  meum: {pts: [[1430, 500], [1470, 500], [1470, 595], [1510, 595]]},
+  wum2: {pts: [[810, 555], [810, 710], [1230, 710]], label: 'slow calculation', lx: 1020, ly: 694},
+  mvag: {pts: [[1480, 270], [1560, 270]]},
+  cbag: {pts: [[1700, 400], [1700, 315]]},
+  umag: {pts: [[1840, 595], [RAIL, 595], [RAIL, 270], [1840, 270]]},
+  um2ag: {pts: [[1430, 710], [RAIL, 710], [RAIL, 600]]},
+};
 const SUMMARY: Part = (f, o) => {
   const s = (w: number) => ramp(f, w, 12);
   const a = s(W('Z1', 2, 'Profiler')), m = a, me = s(W('Z1', 2, 'memo'));
@@ -711,26 +940,59 @@ const SUMMARY: Part = (f, o) => {
   const w6 = at('Z1', 6);
   const w = s(W('Z1', 6, 'If', 1)), um2 = s(W('Z1', 6, 'calculation')), ag = s(W('Z1', 6, 'measure', 1));
   const walk = (a0: number, b0: number) => win(f, a0, b0, 6);
-  const css = [
-    show('SUMMARY', 'a', a), show('SUMMARY', 'm', m), edge('SUMMARY', 'L_a_m_0', m),
-    show('SUMMARY', 'q', q), edge('SUMMARY', 'L_m_q_0', Math.min(q, m)), show('SUMMARY', 'mv', mv), edge('SUMMARY', 'L_q_mv_0', mv), elabel('SUMMARY', 'L_q_mv_0', mv),
-    show('SUMMARY', 'w', Math.max(w, me * 0.999)), edge('SUMMARY', 'L_q_w_0', Math.max(w, q > 0 ? me : 0)), elabel('SUMMARY', 'L_q_w_0', Math.max(w, q > 0 ? me : 0)),
-    show('SUMMARY', 'me', me), edge('SUMMARY', 'L_w_me_0', me), elabel('SUMMARY', 'L_w_me_0', me),
-    show('SUMMARY', 'cb', cb), edge('SUMMARY', 'L_me_cb_0', cb), show('SUMMARY', 'um', um), edge('SUMMARY', 'L_me_um_0', um),
-    show('SUMMARY', 'um2', um2), edge('SUMMARY', 'L_w_um2_0', um2), elabel('SUMMARY', 'L_w_um2_0', um2),
-    show('SUMMARY', 'ag', ag), edge('SUMMARY', 'L_mv_ag_0', ag), edge('SUMMARY', 'L_cb_ag_0', ag), edge('SUMMARY', 'L_um_ag_0', ag), edge('SUMMARY', 'L_um2_ag_0', ag),
-    // beat 6: the advice, one box at a time
-    hot('SUMMARY', 'm', walk(Math.max(w6, W('Z1', 6, 'measure')), W('Z1', 6, 'ask')), AMBER),
-    hot('SUMMARY', 'q', walk(W('Z1', 6, 'ask'), W('Z1', 6, 'If', 1)), AMBER), hot('SUMMARY', 'mv', walk(W('Z1', 6, 'closer'), W('Z1', 6, 'If', 1)), GREEN),
-    hot('SUMMARY', 'me', walk(W('Z1', 6, 'If', 1), W('Z1', 6, 'If', 2)), GREEN),
-    hot('SUMMARY', 'cb', walk(W('Z1', 6, 'If', 2), W('Z1', 6, 'if', 3)), GREEN),
-    hot('SUMMARY', 'um2', walk(W('Z1', 6, 'calculation'), W('Z1', 6, 'And', 1)), GREEN), hot('SUMMARY', 'um', walk(W('Z1', 6, 'result'), W('Z1', 6, 'And', 1)), GREEN),
-    hot('SUMMARY', 'ag', walk(W('Z1', 6, 'And', 1), W('Z1', 6, 'Good')), AMBER),
-    arrows('SUMMARY'),
-  ].join('\n');
+  const wShow = Math.max(w, me);
+  const qw = Math.max(w, q > 0 ? me : 0);
+  const nodeO: Record<string, number> = {a, m, q, mv, w: wShow, me, cb, um, um2, ag};
+  const hotO: Record<string, [number, string]> = {
+    m: [walk(Math.max(w6, W('Z1', 6, 'measure')), W('Z1', 6, 'ask')), AMBER],
+    q: [walk(W('Z1', 6, 'ask'), W('Z1', 6, 'If', 1)), AMBER],
+    mv: [walk(W('Z1', 6, 'closer'), W('Z1', 6, 'If', 1)), GREEN],
+    me: [walk(W('Z1', 6, 'If', 1), W('Z1', 6, 'If', 2)), GREEN],
+    cb: [walk(W('Z1', 6, 'If', 2), W('Z1', 6, 'if', 3)), GREEN],
+    um2: [walk(W('Z1', 6, 'calculation'), W('Z1', 6, 'And', 1)), GREEN],
+    um: [walk(W('Z1', 6, 'result'), W('Z1', 6, 'And', 1)), GREEN],
+    ag: [walk(W('Z1', 6, 'And', 1), W('Z1', 6, 'Good')), AMBER],
+  };
+  const edgeO: Record<string, number> = {am: m, mq: Math.min(q, m), qmv: mv, qw, wme: me, mecb: cb, meum: um, wum2: um2, mvag: ag, cbag: ag, umag: ag, um2ag: ag};
+  const C = '#5EC8FF';
   return (
-    <DiagramCard o={o} title="When something feels slow" name="SUMMARY" css={css} left={60} top={170} w={1800} h={560}
-      caption={<>the React Compiler can add this caching for you  ·  Good luck with your interview!</>} capO={Math.max(win(f, W('Z1', 5, 'Compiler'), w6, 10), ramp(f, W('Z1', 6, 'Good'), 12))} />
+    <Card o={o} title="When something feels slow"
+      caption={<>the React Compiler can add this caching for you  ·  Good luck with your interview!</>} capO={Math.max(win(f, W('Z1', 5, 'Compiler'), w6, 10), ramp(f, W('Z1', 6, 'Good'), 12))}>
+      <div style={{position: 'absolute', left: 0, top: 40, width: 1920, height: 1040}}>{/* fixed offset: centres the rows on the stage */}
+      <svg style={{position: 'absolute', left: 0, top: 0}} width={1920} height={1080}>
+        {Object.entries(ZE).map(([k, e]) => {
+          const op = edgeO[k];
+          if (op <= 0) return null;
+          const [x1, y1] = e.pts[e.pts.length - 2], [x2, y2] = e.pts[e.pts.length - 1];
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const hx = (d: number, s2: number) => x2 - 14 * Math.cos(ang) + d * s2 * Math.sin(ang);
+          const hy = (d: number, s2: number) => y2 - 14 * Math.sin(ang) - d * s2 * Math.cos(ang);
+          const arrow = k !== 'um2ag'; // joins the rail of umag
+          return (
+            <g key={k} opacity={op}>
+              <polyline points={e.pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={C} strokeWidth={3} />
+              {arrow ? <path d={`M${x2} ${y2} L${hx(7, 1)} ${hy(7, 1)} L${hx(7, -1)} ${hy(7, -1)} Z`} fill={C} /> : null}
+            </g>
+          );
+        })}
+      </svg>
+      {Object.entries(ZE).map(([k, e]) => (e.label && edgeO[k] > 0 ? (
+        <div key={k} style={{position: 'absolute', left: e.lx! - 200, width: 400, top: e.ly! - 34, textAlign: 'center', opacity: edgeO[k], fontFamily: FONT, fontSize: 27, color: '#B9D3FF'}}>{e.label}</div>
+      ) : null))}
+      {Object.entries(ZN_).map(([k, n]) => {
+        const op = nodeO[k];
+        if (op <= 0) return null;
+        const [h, hc] = hotO[k] ?? [0, BLUE];
+        return (
+          <div key={k} style={{position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h, boxSizing: 'border-box', borderRadius: 12, opacity: op,
+            background: '#15203A', border: `${3 + 2 * h}px solid ${h > 0 ? hc : '#4A5C80'}`, boxShadow: h > 0 ? `0 0 ${24 * h}px ${hc}88` : 'none',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontSize: 30, lineHeight: 1.25, color: '#EAF2FF', textAlign: 'center'}}>
+            {n.lines.map((l, i) => <div key={i}>{l}</div>)}
+          </div>
+        );
+      })}
+      </div>
+    </Card>
   );
 };
 /** B2 (last beat): the channel line, like + subscribe. */
