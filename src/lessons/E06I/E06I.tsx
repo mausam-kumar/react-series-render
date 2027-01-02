@@ -280,8 +280,8 @@ const CounterA2: React.FC<{f: number; dtTop: number}> = ({f, dtTop}) => {
   const o = win(f, W('A2', 1, 'four'), end('A2'), 10);
   if (o <= 0) return null;
   return (
-    <div style={{position: 'absolute', right: 18, top: dtTop + 56, opacity: o}}>
-      <Chip o={1} color={AMBER} size={30}>TaskList: 4 renders, tasks changed: 0</Chip>
+    <div style={{position: 'absolute', right: 18, top: CH + APP_H - 80, opacity: o}}>{/* in the empty part of the page, not over the console lines */}
+      <div style={{padding: '10px 22px', borderRadius: 14, border: `3px solid ${AMBER}`, background: '#0B1222', fontFamily: FONT, fontSize: 30, fontWeight: 700, color: '#FFFFFF'}}>TaskList: 4 renders, tasks changed: 0</div>
     </div>
   );
 };
@@ -304,7 +304,7 @@ const ProfilerCard: React.FC<{f: number}> = ({f}) => {
 };
 /** A6 beat 5: three ways to look at the app. */
 const ThreeWays: React.FC<{f: number}> = ({f}) => {
-  const o = win(f, at('A6', 5), end('A6'), 12);
+  const o = win(f, W('A6', 5, 'render') - 8, end('A6'), 12); // no empty panel before the first row
   if (o <= 0) return null;
   const row = (o2: number, a: string, b: string, c: string) => (
     <Step o={o2} size={32} mt={26}><span style={{color: c, fontWeight: 700, minWidth: 190}}>{a}</span><span style={{color: GREY}}>→</span><span>{b}</span></Step>
@@ -319,7 +319,7 @@ const ThreeWays: React.FC<{f: number}> = ({f}) => {
 };
 /** B1 beat 3: the Object.is card (NOT typed into the file) and the a / b / c reference picture. */
 const ObjectIsCard: React.FC<{f: number}> = ({f}) => {
-  const o = win(f, at('B1', 3), end('B1'), 12);
+  const o = win(f, W('B1', 3, 'strings') - 8, end('B1'), 12); // no empty panel before the first line
   if (o <= 0) return null;
   const l1 = ramp(f, W('B1', 3, 'strings'), 8);
   const l2 = ramp(f, W('B1', 3, 'arrays'), 8);
@@ -707,7 +707,7 @@ const OBJECTIS: Part = (f, o) => {
   const ok = ramp(f, W('B6', 1, 'passes'), 12);
   const res = ramp(f, W('B6', 1, 'One'), 12);
   const css = [
-    cluster('OBJECT-IS', 'FN', a), show('OBJECT-IS', 'f1', a), show('OBJECT-IS', 'f2', b), show('OBJECT-IS', 'cf', bad), span('OBJECT-IS', 'bad', bad, RED), hot('OBJECT-IS', 'cf', bad, RED),
+    cluster('OBJECT-IS', 'FN', ramp(f, W('B6', 0, 'Delete'), 12)), show('OBJECT-IS', 'f1', a), show('OBJECT-IS', 'f2', b), show('OBJECT-IS', 'cf', bad), span('OBJECT-IS', 'bad', bad, RED), hot('OBJECT-IS', 'cf', bad, RED),
     cluster('OBJECT-IS', 'TASKS', t), show('OBJECT-IS', 't1', t), show('OBJECT-IS', 't2', t), show('OBJECT-IS', 'ct', ok), span('OBJECT-IS', 'ok', ok, GREEN), hot('OBJECT-IS', 'ct', ok, GREEN),
     show('OBJECT-IS', 'res', res), edge('OBJECT-IS', 'L_FN_res_0', res), hot('OBJECT-IS', 'res', res, AMBER),
     arrows('OBJECT-IS'),
@@ -721,83 +721,259 @@ const OBJECTIS: Part = (f, o) => {
     </DiagramCard>
   );
 };
-/** C4 beats 0–2: what the cached function sees (STALE-TABLE). */
+/** C4 beats 0–2: why Buy milk came back (a stale closure). Fixed layout, built in React: the handleDelete code (L07) and
+ * what it sees (left), one snapshot card per render (right), the Call mom delete step by step (bottom), then the name.
+ * Every element has its place from the first frame and only fades in or lights up. Runs until "So here is the rule". */
 const STALE_TO = at('C4', 3);
+const C4_R = {x: 1010, w: 790, h: 165, y1: 160, y2: 362};
 const STALE: Part = (f, o) => {
-  const r0 = ramp(f, W('C4', 0, 'first'), 12);
-  const r1 = ramp(f, W('C4', 0, 'deleted'), 12);
-  const r2 = ramp(f, at('C4', 1), 12);
-  const cur = (s: string) => <span style={{color: GREEN}}>{s}</span>;
-  const old = (s: string) => <span style={{color: RED}}>{s}</span>;
-  return (
-    <Card o={o} title={<>{mono('useCallback(…, [ ])', '#FFD58A')}: a {grad('stale closure')}</>}
-      caption={<>stale closure = an old function that still sees old values</>} capO={ramp(f, at('C4', 2), 12)}>
-      <Table widths={[300, 580, 860]} top={220} size={33}
-        cols={['', <span key="a" style={{color: GREEN}}>Current state</span>, <>Tasks seen by the cached function <span style={{color: RED}}>(old values red)</span></>]}
-        rows={[
-          {o: r0, cells: ['Initially', cur('Pay rent, Buy milk, Call mom'), <span key="x">Pay rent, Buy milk, Call mom</span>]},
-          {o: r1, cells: ['Delete Buy milk', cur('Pay rent, Call mom'), <span key="x">Pay rent, {old('Buy milk')}, Call mom</span>]},
-          {o: r2, hot: RED, cells: ['Delete Call mom', <span key="y" style={{color: GREEN}}>Pay rent, Buy milk <span style={{color: RED}}>❌</span></span>, <span key="x">Pay rent, {old('Buy milk')}, Call mom</span>]},
-        ]} />
-    </Card>
+  const w0 = (word: string, nth = 0) => W('C4', 0, word, nth);
+  const w1 = (word: string, nth = 0) => W('C4', 1, word, nth);
+  const w2 = (word: string, nth = 0) => W('C4', 2, word, nth);
+  // beat 0
+  const r1 = ramp(f, w0('calls'), 10), r1t = ramp(f, w0('own'), 10), snap = ramp(f, w0('snapshot'), 10);
+  const codeO = ramp(f, w0('function'), 10), made = ramp(f, w0('function'), 10);
+  const hiTasks = Math.max(win(f, w0('sees'), w0('After'), 8), win(f, w1('took'), w1('It'), 8));
+  const r2 = ramp(f, w0('After'), 10), r2t = ramp(f, w0('two'), 10);
+  const old = ramp(f, w0('returned'), 10);
+  const hiArr = win(f, w0('empty'), w0('So'), 8);
+  const scr = ramp(f, w0('screen'), 10), fnw = ramp(f, w0('while'), 10);
+  // beat 1
+  const del = ramp(f, at('C4', 1), 10);
+  const s1 = ramp(f, w1('took'), 10), s2 = ramp(f, w1('removed'), 10), s3 = ramp(f, w1('gave'), 10), s4 = ramp(f, w1('came'), 10);
+  // beat 2
+  const name = ramp(f, w2('stale'), 12);
+  const glow = ramp(f, w2('created'), 10);
+  const chip = (t: string, c = '#EAF2FF', strike = 0) => (
+    <span key={t} style={{display: 'inline-block', padding: '3px 14px', marginRight: 10, borderRadius: 10, background: 'rgba(255,255,255,0.08)', border: '2px solid rgba(255,255,255,0.18)', color: c,
+      textDecoration: strike > 0.5 ? 'line-through' : 'none', textDecorationThickness: 3}}>{t}</span>
   );
-};
-/** C5b: useCallback returns the cached function (CALLBACK-CACHE). */
-const CACHE: Part = (f, o) => {
-  const rows: [string, string, string, number, string?][] = [
-    ['first', 'A', 'A', ramp(f, W('C5b', 0, 'JavaScript', 1), 12)],
-    ['second', 'B', 'A', ramp(f, W('C5b', 0, 'creates'), 12)],
-    ['third', 'C', 'A', ramp(f, W('C5b', 0, 'every'), 12)],
-    ['tasks change', 'D', 'D', ramp(f, W('C5b', 0, 'dependencies'), 12), AMBER],
-  ];
-  const fn = (s: string, same: boolean) => <span style={{fontFamily: MONO, fontWeight: 700, color: same ? GREEN : '#FFD58A'}}>{s}</span>;
+  const card = (y: number, op: number, head: React.ReactNode, tasks: React.ReactNode, tOp: number, slot: React.ReactNode, sOp: number, glowO = 0) =>
+    op > 0 ? (
+      <div style={{position: 'absolute', left: C4_R.x, top: y, width: C4_R.w, height: C4_R.h, boxSizing: 'border-box', padding: '14px 24px', borderRadius: 16, opacity: op,
+        background: '#15203A', border: `3px solid ${glowO > 0 ? AMBER : '#3A4A6A'}`, boxShadow: glowO > 0 ? `0 0 ${30 * glowO}px ${AMBER}88` : 'none', fontFamily: FONT, color: T}}>
+        <div style={{fontSize: 31, fontWeight: 700}}>{head}</div>
+        <div style={{marginTop: 10, fontSize: 28, opacity: tOp}}><span style={{color: GREY, marginRight: 12}}>tasks:</span>{tasks}</div>
+        <div style={{marginTop: 12, fontSize: 27, opacity: sOp}}>{slot}</div>
+      </div>
+    ) : null;
+  const ring = (on: number, c: string, s: string) => <Ring o={on} color={c} pad="0"><CodeLine text={s} lang="tsx" /></Ring>;
+  const step = (x: number, w: number, op: number, c: string, children: React.ReactNode) =>
+    op > 0 ? (
+      <div style={{position: 'absolute', left: x, top: 640, width: w, height: 120, boxSizing: 'border-box', padding: '12px 18px', borderRadius: 14, opacity: op, background: `${c}1A`, border: `3px solid ${c}`,
+        display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', fontFamily: FONT, fontSize: 28, lineHeight: 1.3, color: T}}>{children}</div>
+    ) : null;
+  const sArrow = (x: number, op: number) => (op > 0 ? <div style={{position: 'absolute', left: x, top: 672, width: 50, textAlign: 'center', fontFamily: FONT, fontSize: 40, color: '#5EC8FF', opacity: op}}>→</div> : null);
+  const slotY1 = C4_R.y1 + 128, slotY2 = C4_R.y2 + 128;
   return (
-    <Card o={o} title={<>Does {mono('useCallback', '#5EC8FF')} stop {grad('function creation')}?</>}
-      caption={<>JavaScript still creates a new function · React returns the <b style={{color: '#FFFFFF'}}>cached</b> one</>} capO={ramp(f, W('C5b', 0, 'returns'), 12)}>
-      <Table widths={[380, 420, 420]} top={230} size={36} cols={['Render', 'Function created', 'Function returned']}
-        rows={rows.map(([a, b, c, op, h]) => ({o: op, hot: h, cells: [a, fn(b, false), fn(c, c === 'A' || h !== undefined)]}))} />
-    </Card>
-  );
-};
-/** C5c: the updater version, read (NOT typed): Approach 1, Approach 2, the three functions, then the UPDATER table. */
-const UPDATER: Part = (f, o) => {
-  const a1 = ramp(f, at('C5c', 1), 12);
-  const h1 = win(f, W('C5c', 1, 'reads'), at('C5c', 2), 8);
-  const a2 = ramp(f, at('C5c', 2), 12);
-  const h2 = win(f, W('C5c', 2, 'function'), at('C5c', 3), 8);
-  const f1 = win(f, W('C5c', 3, 'Delete'), W('C5c', 3, 'React'), 8);
-  const f2 = win(f, W('C5c', 3, 'React'), W('C5c', 3, 'filter'), 8);
-  const f3 = win(f, W('C5c', 3, 'filter'), at('C5c', 4), 8);
-  const tab = ramp(f, at('C5c', 4), 12);
-  const code = (op: number, title: string, body: React.ReactNode, left: number) => (
-    <div style={{position: 'absolute', left, top: 170, width: 830, opacity: op * (1 - 0.55 * tab), transform: `translateY(${(1 - op) * 10}px)`}}>
-      <div style={{fontFamily: FONT, fontSize: 32, fontWeight: 700, color: '#9CC9FF', marginBottom: 12}}>{title}</div>
-      <div style={{padding: '22px 26px', borderRadius: 14, background: '#1B1B1B', border: '1px solid #3C3C3C', fontFamily: MONO, fontSize: 26, lineHeight: 1.6, color: '#E8EAED', whiteSpace: 'pre'}}>{body}</div>
-    </div>
-  );
-  const notes: [number, string, string][] = [[f1, 'the Delete button calls it', BLUE], [f2, 'React calls it with the previous tasks', AMBER], [f3, 'filter calls it for each task', GREEN]];
-  return (
-    <Card o={o} title={<>Another way: the {grad('updater function')}</>}>
-      {code(a1, 'Approach 1', <>
-        {'useCallback((id: string) => {\n  '}<Ring o={h1}>{'setTasks(tasks.filter((t) => t.id !== id))'}</Ring>{'\n}, [tasks])'}
-      </>, 90)}
-      {code(a2, 'Approach 2', <>
-        {'useCallback('}<Ring o={f1} color={BLUE}>{'(id: string) => {'}</Ring>{'\n  setTasks('}<Ring o={Math.max(h2, f2)} color={AMBER}>{'(previous) =>'}</Ring>
-        {'\n    previous.filter('}<Ring o={f3} color={GREEN}>{'(t) => t.id !== id'}</Ring>{'),'}{'\n  )\n}, [])'}
-      </>, 990)}
-      {notes.map(([op, text, c]) => (op > 0 ? (
-        <div key={text} style={{position: 'absolute', left: 990, top: 470, width: 830, textAlign: 'center', opacity: op, fontFamily: FONT, fontSize: 34, fontWeight: 700, color: c}}>↑ {text}</div>
-      ) : null))}
-      {tab > 0 ? (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 560, opacity: tab}}>
-          <Table widths={[440, 460, 460]} top={0} size={33} cols={['', 'Approach 1', 'Approach 2']}
-            rows={[
-              {o: 1, cells: ['Who gives the tasks?', 'the component render', 'React']},
-              {o: ramp(f, W('C5c', 4, 'dependency'), 10), cells: ['Dependencies', mono('[tasks]', '#FFD58A'), mono('[]', '#FFD58A')]},
-              {o: ramp(f, W('C5c', 4, 'Both'), 10), cells: ['Deletes correctly?', '✅', '✅']},
-            ]} />
+    <Card o={o} title={<>Why did {grad('Buy milk')} come back?</>}>
+      {/* the code (L07-callback-empty App.tsx, lines 53–55) */}
+      {codeO > 0 ? (
+        <div style={{position: 'absolute', left: 70, top: 160, width: 900, borderRadius: 12, overflow: 'hidden', background: K.win, boxShadow: shadow, opacity: codeO}}>
+          <div style={{height: 44, background: K.side, display: 'flex', alignItems: 'center', padding: '0 22px', fontFamily: FONT, fontSize: 21, color: '#E8EAED'}}>
+            <span style={{color: '#4FC1FF', fontWeight: 700, fontSize: 17, marginRight: 10}}>TSX</span>App.tsx
+          </div>
+          <div style={{padding: '14px 0 16px', fontFamily: MONO, fontSize: 26, lineHeight: '40px', whiteSpace: 'pre', fontVariantLigatures: 'none'}}>
+            {[[53, <CodeLine key="a" text="const handleDelete = useCallback((id: string) => {" lang="tsx" />],
+              [54, <><span>{'  '}</span><CodeLine text="setTasks(" lang="tsx" />{ring(hiTasks, AMBER, 'tasks')}<CodeLine text=".filter((t) => t.id !== id))" lang="tsx" /></>],
+              [55, <><CodeLine text="}, " lang="tsx" />{ring(hiArr, AMBER, '[]')}<CodeLine text=")" lang="tsx" /></>]].map(([n, el]) => (
+              <div key={n as number} style={{display: 'flex'}}><span style={{width: 60, textAlign: 'right', color: K.gutter, marginRight: 24}}>{n as number}</span><span>{el as React.ReactNode}</span></div>
+            ))}
+          </div>
         </div>
       ) : null}
+      {/* what the screen shows vs what the function uses */}
+      <div style={{position: 'absolute', left: 70, top: 380, width: 900, fontFamily: FONT, fontSize: 30, color: T}}>
+        <div style={{opacity: scr, padding: '12px 20px', borderRadius: 12, background: 'rgba(52,211,153,0.10)', border: `2px solid ${GREEN}88`}}>
+          <b style={{color: GREEN}}>screen</b> (Render 2): Pay rent, Call mom
+        </div>
+        <div style={{opacity: fnw, marginTop: 14, padding: '12px 20px', borderRadius: 12, background: 'rgba(245,158,11,0.10)', border: `2px solid ${AMBER}88`}}>
+          <b style={{color: AMBER}}>function</b> (Render 1): Pay rent, Buy milk, Call mom
+        </div>
+      </div>
+      {/* one snapshot per render */}
+      {card(C4_R.y1, r1, <>Render 1 <span style={{fontSize: 25, fontWeight: 500, color: GREY, opacity: snap}}>· a snapshot</span></>,
+        <>{chip('Pay rent')}{chip('Buy milk')}{chip('Call mom')}</>, r1t,
+        <><span style={{fontFamily: MONO, color: K.fn}}>handleDelete</span>: <b style={{color: '#FFD58A'}}>created here</b></>, made, glow)}
+      {card(C4_R.y2, r2, <>Render 2 <span style={{fontSize: 25, fontWeight: 500, color: GREY}}>· after deleting Buy milk</span></>,
+        <>{chip('Pay rent')}{chip('Call mom')}</>, r2t,
+        <><span style={{fontFamily: MONO, color: K.fn}}>handleDelete</span>: <b style={{color: '#FFD58A'}}>same old function from Render 1</b></>, old)}
+      {old > 0 ? (
+        <svg style={{position: 'absolute', left: 0, top: 0, opacity: old}} width={1920} height={1080}>
+          <polyline points={`1790,${slotY2} 1840,${slotY2} 1840,${slotY1} 1806,${slotY1}`} fill="none" stroke={AMBER} strokeWidth={4} />
+          <path d={`M1794 ${slotY1} L1810 ${slotY1 - 9} L1810 ${slotY1 + 9} Z`} fill={AMBER} />
+        </svg>
+      ) : null}
+      {/* the Call mom delete, step by step */}
+      {del > 0 ? <div style={{position: 'absolute', left: 70, top: 592, fontFamily: FONT, fontSize: 30, fontWeight: 700, color: '#9CC9FF', opacity: del}}>Delete Call mom:</div> : null}
+      {step(70, 520, s1, AMBER, <><span>old function uses Render 1 tasks:</span><span style={{fontWeight: 700}}>Pay rent, Buy milk, Call mom</span></>)}
+      {sArrow(595, s2)}
+      {step(650, 330, s2, BLUE, <span>removes <s style={{textDecorationThickness: 3}}>Call mom</s></span>)}
+      {sArrow(985, s3)}
+      {step(1040, 360, s3, GREY, <b>Pay rent, Buy milk</b>)}
+      {sArrow(1405, s4)}
+      {step(1460, 380, s4, RED, <b style={{fontSize: 34, color: '#FFD0D0'}}>Buy milk is back!</b>)}
+      {/* the name */}
+      {name > 0 ? (
+        <div style={{position: 'absolute', left: 70, width: 1780, top: 805, textAlign: 'center', padding: '22px 0', borderRadius: 16, opacity: name, background: 'rgba(245,158,11,0.10)', border: `3px solid ${AMBER}`,
+          fontFamily: FONT, fontSize: 40, color: '#FFFFFF'}}>
+          <b style={{color: AMBER}}>stale closure</b> = a function that still uses values from an old render
+        </div>
+      ) : null}
+    </Card>
+  );
+};
+/** A code card drawn here (not typed): each line is a list of pieces; a piece [text, o, colour] gets an outline when o > 0,
+ * a piece [text, o, colour, n] also a numbered badge (kept once shown). No ligatures, so => and !== look as typed. */
+type Piece = string | [string, number, string] | [string, number, string, number, number];
+const CodeBox: React.FC<{x: number; y: number; w: number; o: number; head: React.ReactNode; lines: Piece[][]; nums?: number[]; size?: number; lh?: number}> = ({x, y, w, o, head, lines, nums, size = 28, lh = 44}) =>
+  o <= 0 ? null : (
+    <div style={{position: 'absolute', left: x, top: y, width: w, borderRadius: 12, overflow: 'hidden', background: K.win, boxShadow: shadow, opacity: o}}>
+      <div style={{height: 50, background: K.side, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 22px', fontFamily: FONT, fontSize: 26, color: '#E8EAED'}}>{head}</div>
+      <div style={{padding: '14px 0 18px', fontFamily: MONO, fontSize: size, lineHeight: `${lh}px`, whiteSpace: 'pre', fontVariantLigatures: 'none'}}>
+        {lines.map((ln, i) => (
+          <div key={i} style={{display: 'flex'}}>
+            {nums ? <span style={{width: 56, textAlign: 'right', color: K.gutter, marginRight: 22}}>{nums[i]}</span> : (() => {
+              const bp = ln.find((p) => typeof p !== 'string' && p[3] && p[4]) as [string, number, string, number, number] | undefined;
+              return (
+                <span style={{width: 50, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                  {bp ? <span style={{width: 34, height: 34, borderRadius: 17, background: bp[2], color: '#111', fontFamily: FONT, fontWeight: 800, fontSize: 22, display: 'flex', alignItems: 'center',
+                    justifyContent: 'center', opacity: bp[4], lineHeight: 1}}>{bp[3]}</span> : null}
+                </span>
+              );
+            })()}
+            <span>
+              {ln.map((p, j) => {
+                if (typeof p === 'string') return <CodeLine key={j} text={p} lang="tsx" />;
+                const [t, po, c] = p;
+                return (
+                  <span key={j}>
+                    <Ring o={po} color={c} pad="0"><CodeLine text={t} lang="tsx" /></Ring>
+                  </span>
+                );
+              })}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+const Note: React.FC<{o: number; color?: string; size?: number; mt?: number; children: React.ReactNode}> = ({o, color = T, size = 30, mt = 10, children}) => (
+  <div style={{opacity: o, marginTop: mt, fontFamily: FONT, fontSize: size, lineHeight: 1.3, color}}>{children}</div>
+);
+
+/** C5b: useCallback does not stop function creation; React returns the cached function. Fixed layout, one row per sentence. */
+const CACHE: Part = (f, o) => {
+  const w = (word: string, nth = 0) => W('C5b', 0, word, nth);
+  const code = ramp(f, w('Does'), 10);
+  const no = ramp(f, w('No'), 8);
+  const r1 = ramp(f, w('JavaScript', 1), 10);
+  const r2 = ramp(f, w('dependencies'), 10), r2b = ramp(f, w('returns'), 10);
+  const r3 = ramp(f, w('TaskList'), 10);
+  const dep = win(f, w('dependencies'), w("That's"), 8);
+  const row = (y: number, op: number, n: string, left: React.ReactNode, right: React.ReactNode, rOp: number, c: string) =>
+    op > 0 ? (
+      <div style={{position: 'absolute', left: 110, top: y, width: 1700, height: 110, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 26, padding: '0 30px', borderRadius: 16, opacity: op,
+        background: `${c}14`, border: `3px solid ${c}88`, fontFamily: FONT, fontSize: 36, color: T}}>
+        <div style={{width: 54, height: 54, borderRadius: 27, background: c, color: '#111', fontWeight: 800, fontSize: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>{n}</div>
+        <div>{left}</div>
+        <div style={{fontSize: 40, color: GREY, opacity: rOp}}>→</div>
+        <div style={{opacity: rOp}}>{right}</div>
+      </div>
+    ) : null;
+  return (
+    <Card o={o} title={<>Does {mono('useCallback', '#5EC8FF')} stop {grad('function creation')}?</>}>
+      <CodeBox x={110} y={160} w={1240} o={code} nums={[53, 54, 55]} size={32} lh={48} head={<span><span style={{color: '#4FC1FF', fontWeight: 700, fontSize: 20, marginRight: 10}}>TSX</span>App.tsx</span>}
+        lines={[['const handleDelete = useCallback((id: string) => {'], ['  setTasks(tasks.filter((t) => t.id !== id))'], ['}, ', ['[tasks]', dep, AMBER], ')']]} />
+      {no > 0 ? (
+        <div style={{position: 'absolute', left: 1410, top: 160, width: 400, height: 244, boxSizing: 'border-box', borderRadius: 16, border: `3px solid ${RED}`, background: 'rgba(248,113,113,0.10)', opacity: no,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontSize: 120, fontWeight: 800, color: RED}}>No</div>
+      ) : null}
+      {row(460, r1, '1', <>TaskBoard runs</>, <>JavaScript creates a <b style={{color: '#FFD58A'}}>new function</b> every time</>, r1, AMBER)}
+      {row(600, r2, '2', <>{mono('[tasks]', '#FFD58A')} did not change</>, <>React returns the <b style={{color: '#B9F5D0'}}>cached function</b></>, r2b, GREEN)}
+      {row(740, r3, '3', <>TaskList gets</>, <>the <b style={{color: '#B9F5D0'}}>same function reference</b></>, r3, GREEN)}
+    </Card>
+  );
+};
+/** C5c: the updater version, read (NOT typed). Both cards have fixed slots; notes under each; the three functions numbered. */
+const UPDATER: Part = (f, o) => {
+  const w0 = (word: string, nth = 0) => W('C5c', 0, word, nth);
+  const w1 = (word: string, nth = 0) => W('C5c', 1, word, nth);
+  const w2 = (word: string, nth = 0) => W('C5c', 2, word, nth);
+  const w3 = (word: string, nth = 0) => W('C5c', 3, word, nth);
+  const w4 = (word: string, nth = 0) => W('C5c', 4, word, nth);
+  const B2 = at('C5c', 2), B3 = at('C5c', 3), B4 = at('C5c', 4);
+  const v1 = ramp(f, w0('another'), 10);
+  const v2 = ramp(f, w2('second'), 10);
+  // version 1
+  const line1 = win(f, w1('Look'), w1('reads'), 8);
+  const t1 = win(f, w1('reads'), w1("That's"), 8);
+  const dep1 = win(f, w1("That's"), B2, 8);
+  // version 2
+  const fnArg = Math.max(win(f, w2('take'), w2('Then'), 8));
+  const ret = win(f, w2('returns'), B3, 8);
+  const f1 = win(f, w3('Delete'), w3('React'), 8), f2 = win(f, w3('React'), w3('and', 1), 8), f3 = win(f, w3('and', 1), B4, 8);
+  const n1 = ramp(f, w3('Delete'), 8), n2 = ramp(f, w3('React'), 8), n3 = ramp(f, w3('and', 1), 8);
+  const empty = win(f, w4('means'), w4('and'), 8);
+  const setT = win(f, w4('set'), w4('Both'), 8);
+  // notes
+  const old1 = ramp(f, w1('if'), 10);
+  const notes2 = 1 - fade(f, B3 - 10, 10);
+  const a2 = ramp(f, w2('take'), 10), b2 = ramp(f, w2('latest'), 10), p2 = ramp(f, w2('previous'), 10), c2 = ramp(f, w2('returns'), 10);
+  const leg = ramp(f, B3, 10), l1 = ramp(f, w3('Delete'), 10), l2 = ramp(f, w3('React'), 10), l3 = ramp(f, w3('filter'), 10);
+  const who1 = ramp(f, w1('reads'), 10), who2 = ramp(f, w2('Does'), 10);
+  const d1 = ramp(f, w1('dependency'), 10), d2 = ramp(f, w4('dependency'), 10);
+  const st = ramp(f, w4('always'), 10), st2 = ramp(f, w4('need'), 10);
+  const ok = ramp(f, w4('Both'), 10);
+  const head = (name: string) => (
+    <>
+      <span style={{fontWeight: 700}}>{name}</span>
+      <span style={{color: GREEN, fontWeight: 700, opacity: ok}}>✓ deletes correctly</span>
+    </>
+  );
+  const cell = (x: number, y: number, op: number, c: string, children: React.ReactNode) =>
+    op > 0 ? (
+      <div style={{position: 'absolute', left: x, top: y, width: 860, boxSizing: 'border-box', padding: '12px 22px', borderRadius: 12, opacity: op, background: `${c}14`, border: `2px solid ${c}88`,
+        fontFamily: FONT, fontSize: 30, lineHeight: 1.3, color: T}}>{children}</div>
+    ) : null;
+  const X1 = 70, X2 = 990;
+  return (
+    <Card o={o} title={<>Another way to write {mono('handleDelete', '#5EC8FF')}</>}>
+      <CodeBox x={X1} y={150} w={860} o={v1} head={head('version 1')}
+        lines={[['useCallback((id: string) => {'], ['  ', ['setTasks(', line1, BLUE], ['tasks', Math.max(line1, t1), t1 > 0 ? AMBER : BLUE], ['.filter((t) => t.id !== id))', line1, BLUE]], ['}, ', ['[tasks]', dep1, AMBER], ')']]} />
+      <CodeBox x={X2} y={150} w={860} o={v2} head={head('version 2')}
+        lines={[
+          ['useCallback(', ['(id: string) => {', f1, BLUE, 1, n1]],
+          ['  ', ['setTasks', setT, GREEN], '(', ['(previous) =>', Math.max(fnArg, f2), AMBER, 2, n2]],
+          ['    ', ['previous.filter(', ret, GREEN], ['(t) => t.id !== id', Math.max(ret, f3), ret > 0 && f3 <= 0 ? GREEN : PINK, 3, n3], [')', ret, GREEN], ','],
+          ['  )'],
+          ['}, ', ['[]', empty, AMBER], ')'],
+        ]} />
+      {/* notes under version 1 */}
+      <div style={{position: 'absolute', left: X1 + 10, top: 480, width: 840}}>
+        <Note o={old1} color="#FFD58A">If this function were old, it would see old tasks.</Note>
+      </div>
+      {/* notes under version 2: the updater (beat 2), then the three functions (beat 3) */}
+      {notes2 > 0 ? (
+        <div style={{position: 'absolute', left: X2 + 10, top: 480, width: 840, opacity: notes2}}>
+          <Note o={a2} mt={0}>{mono('setTasks', '#DCDCAA')} can also take a function</Note>
+          <Note o={b2}>React calls it with the latest tasks <span style={{opacity: p2}}>→ {mono('previous', '#9CDCFE')}</span></Note>
+          <Note o={c2}>it returns the new array</Note>
+        </div>
+      ) : null}
+      {leg > 0 ? (
+        <div style={{position: 'absolute', left: X2 + 10, top: 480, width: 840, opacity: leg}}>
+          <Note o={l1} mt={0}><b style={{color: BLUE}}>1</b>  {mono('handleDelete', '#DCDCAA')}: the Delete button calls it</Note>
+          <Note o={l2}><b style={{color: AMBER}}>2</b>  the updater: React calls it with the previous tasks</Note>
+          <Note o={l3}><b style={{color: PINK}}>3</b>  filter calls it for each task</Note>
+        </div>
+      ) : null}
+      {/* summary rows */}
+      {cell(X1, 650, who1, BLUE, <>tasks come from: <b>the component</b></>)}
+      {cell(X2, 650, who2, BLUE, <>tasks come from: <b>React</b></>)}
+      {cell(X1, 735, d1, AMBER, <>{mono('[tasks]', '#FFD58A')}: tasks must be a dependency</>)}
+      {cell(X2, 735, d2, AMBER, <>{mono('[]', '#FFD58A')}: tasks is not read from the component → not a dependency</>)}
+      {cell(X2, 855, st, GREEN, <>{mono('setTasks', '#DCDCAA')}: always the same function (React keeps it stable) <span style={{opacity: st2}}>→ not in the array</span></>)}
     </Card>
   );
 };
@@ -810,8 +986,7 @@ const TOOLS: Part = (f, o) => {
   const yes = <span style={{color: GREEN}}>✅</span>;
   const no = <span style={{color: RED}}>❌</span>;
   const code = (s: string) => mono(s, '#FFD58A');
-  const memoCol = full ? 1 : 0;
-  const colW = full ? [360, 400, 400, 420] : [360, 0, 440, 460];
+  const colW = [360, 400, 400, 420]; // fixed: the React.memo column keeps its place (empty) until it is talked about
   const cells = (a: React.ReactNode, m: React.ReactNode, c: React.ReactNode, u: React.ReactNode) => (full ? [a, m, c, u] : [a, null, c, u]);
   const threeRows = [
     {o: full ? ramp(f, b2, 10) : 1, cells: cells('What is it?', 'wraps a component', 'hook', 'hook')},
@@ -835,9 +1010,9 @@ const TOOLS: Part = (f, o) => {
       ) : null}
       {f < b1 || f >= b2 ? (
         <div style={{opacity: three * (f < b1 ? 1 - fade(f, b1 - 10, 10) : 1)}}>
-          <Table widths={colW} top={full ? 190 : 210} size={31}
-            cols={full ? ['', code('React.memo'), code('useCallback'), code('useMemo')] : ['', null, code('useCallback'), code('useMemo')]}
-            rows={threeRows.map((r) => ({...r, cells: r.cells.map((c, i) => (i === memoCol && !full ? null : c))}))} />
+          <Table widths={colW} top={190} size={31}
+            cols={['', full ? code('React.memo') : null, code('useCallback'), code('useMemo')]}
+            rows={threeRows} />
         </div>
       ) : null}
       {cmp > 0 ? (
@@ -865,8 +1040,28 @@ const WHEN: Part = (f, o) => {
     arrows('WHEN'),
   ].join('\n');
   const side = ramp(f, at('D1', 4), 12);
+  // beats 0–1 (before the diagram): the question, then the first task list (four renders, no lag)
+  const intro = 1 - fade(f, W('D1', 2, 'Memo') - 12, 12);
+  const iq = ramp(f, W('D1', 0, 'Should'), 12), i4 = ramp(f, W('D1', 1, 'four'), 12), iNo = ramp(f, W('D1', 1, 'No'), 12), iSlow = ramp(f, W('D1', 1, 'problem'), 12);
   return (
     <DiagramCard o={o} title={<>Do we {grad('always')} need them?</>} name="WHEN" css={css} left={120} top={170} w={1680} h={560}>
+      {intro > 0 ? (
+        <div style={{position: 'absolute', left: 160, right: 160, top: 200, opacity: intro, fontFamily: FONT, color: T, textAlign: 'center'}}>
+          <div style={{opacity: iq, fontSize: 46, fontWeight: 700, lineHeight: 1.3, color: '#FFFFFF'}}>
+            Wrap every component in {mono('memo', '#5EC8FF')}<br />and every function in {mono('useCallback', '#5EC8FF')}?
+          </div>
+          <div style={{marginTop: 80, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 36, fontSize: 38}}>
+            <div style={{opacity: i4, padding: '18px 30px', borderRadius: 14, background: '#282828', border: '2px solid #3C3C3C', fontFamily: MONO, fontSize: 34, color: '#E8EAED'}}>
+              TaskList render <b style={{color: AMBER}}>× 4</b> <span style={{fontFamily: FONT, fontSize: 28, color: GREY}}>(typing milk)</span>
+            </div>
+            <div style={{opacity: iNo, fontSize: 44, color: GREY}}>→</div>
+            <div style={{opacity: iNo, padding: '18px 30px', borderRadius: 14, background: 'rgba(52,211,153,0.10)', border: `3px solid ${GREEN}`}}>
+              did we feel it? <b style={{color: GREEN}}>No</b>
+            </div>
+          </div>
+          <div style={{opacity: iSlow, marginTop: 70, fontSize: 38, color: '#FFD58A'}}>the problem started only after we made each render slow</div>
+        </div>
+      ) : null}
       <div style={{position: 'absolute', left: 0, right: 0, top: 790, textAlign: 'center', opacity: side}}>
         <Chip o={1} color={BLUE} size={32}>measure during the slow action → try {mono('useMemo', '#B9D3FF')} → measure again · ~1 ms = rough starting point</Chip>
       </div>
@@ -1168,11 +1363,13 @@ export const E06I: React.FC = () => {
   const lab = f >= end('T1') && !inPart ? labelAt(f) : null;
   return (
     <Desk>
+      <div style={{display: 'contents', fontVariantLigatures: 'none'}}>
       {!timing.provisional && <Audio src={staticFile(VOICE)} />}
       <Screens />
       <Parts />
       <Opening />
       {lab ? <Label text={lab.text} opacity={lab.opacity} /> : null}
+      </div>
     </Desk>
   );
 };
